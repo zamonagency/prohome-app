@@ -1,0 +1,211 @@
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/common.dart';
+import '../../../common/widgets/location_picker.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/utils/media.dart';
+import '../../auth/auth_controller.dart';
+
+class EditProfilePage extends ConsumerStatefulWidget {
+  const EditProfilePage({super.key});
+
+  @override
+  ConsumerState<EditProfilePage> createState() => _EditProfilePageState();
+}
+
+class _EditProfilePageState extends ConsumerState<EditProfilePage> {
+  late final _first = TextEditingController();
+  late final _last = TextEditingController();
+  late int? _locationId;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = ref.read(currentUserProvider);
+    _first.text = user?.firstName ?? '';
+    _last.text = user?.lastName ?? '';
+    _locationId = user?.locationId;
+  }
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _last.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    HapticFeedback.mediumImpact();
+    setState(() => _busy = true);
+    try {
+      final patch = <String, dynamic>{
+        'firstName': _first.text.trim(),
+        'lastName': _last.text.trim(),
+        if (_locationId != null) 'locationId': _locationId,
+      };
+
+      await ref.read(authControllerProvider.notifier).updateProfile(patch);
+      if (!mounted) return;
+
+      final s = ref.read(stringsProvider);
+      await showCupertinoDialog(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: Text(s('common.success')),
+          content: Text(s('profile.update_success')),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              child: const Text('OK'),
+              onPressed: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        ),
+      );
+      if (mounted) Navigator.of(context).pop();
+    } on ApiException catch (e) {
+      if (mounted) showAppErrorDialog(context, e.message);
+    } catch (e) {
+      if (mounted) {
+        showAppErrorDialog(
+          context,
+          '${ref.read(stringsProvider)('common.error')}: $e',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final user = ref.watch(currentUserProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(s('profile.edit'))),
+      body: ListView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        children: [
+          // Avatar (faqat ko'rish: serverda avatar yuklash endpointi yo'q)
+          Center(
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primary.withValues(alpha: 0.12),
+                border: Border.all(
+                  color: context.border.withValues(alpha: 0.8),
+                  width: 2,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: ClipOval(
+                child: (user?.profileImg ?? '').isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: mediaUrl(user!.profileImg),
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) =>
+                            const CupertinoActivityIndicator(),
+                        errorWidget: (_, _, _) => const Icon(
+                          CupertinoIcons.person_fill,
+                          size: 48,
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : Text(
+                        user?.initials ?? 'U',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 32,
+                          color: context.primaryText,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Fields Card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: context.colors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: context.border.withValues(alpha: isDark ? 0.35 : 0.65),
+                width: 0.5,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _first,
+                  decoration: InputDecoration(
+                    labelText: s('auth.first_name'),
+                    prefixIcon: const Icon(CupertinoIcons.person, size: 20),
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _last,
+                  decoration: InputDecoration(
+                    labelText: s('auth.last_name'),
+                    prefixIcon: const Icon(CupertinoIcons.person, size: 20),
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                ),
+                const SizedBox(height: 14),
+                LocationField(
+                  locationId: _locationId,
+                  onChanged: (l) => setState(() => _locationId = l.id),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+
+          // Save Button
+          SizedBox(
+            height: 52,
+            child: CupertinoButton(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(16),
+              padding: EdgeInsets.zero,
+              onPressed: _busy ? null : _save,
+              child: _busy
+                  ? const CupertinoActivityIndicator(
+                      color: Colors.white,
+                      radius: 10,
+                    )
+                  : Text(
+                      s('common.save'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

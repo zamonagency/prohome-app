@@ -1,0 +1,421 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../wallet/widgets/wallet_widgets.dart';
+import '../../../app/router.dart';
+import '../../../app/settings_controller.dart';
+import '../../../l10n/strings.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/app_network_image.dart';
+import '../../../common/widgets/common.dart';
+import '../../../common/widgets/favorite_button.dart';
+import '../../../common/widgets/money_text.dart';
+import '../../../core/config/env.dart';
+import '../../../core/utils/actions.dart';
+import '../../../core/utils/formatters.dart';
+import '../../favorites/favorites_controller.dart';
+import '../real_estate_model.dart';
+
+String dealLabel(String deal, AppStrings s) =>
+    deal == 'RENT' ? s('estate.deal_rent') : s('estate.deal_sale');
+
+String propertyLabel(String type, AppStrings s) => switch (type) {
+  'HOUSE' => s('estate.type_house'),
+  'NEW_BUILDING' => s('estate.type_new_building'),
+  'DACHA' => s('estate.type_dacha'),
+  'DAILY_RENTAL' => s('estate.type_daily'),
+  'LAND' => s('estate.type_land'),
+  'OFFICE' => s('estate.type_office'),
+  'RETAIL' => s('estate.type_retail'),
+  'GARAGE_WAREHOUSE' => s('estate.type_garage'),
+  _ => s('estate.type_apartment'),
+};
+
+/// To'liq kenglikdagi ro'yxat kartasi (OLX uslubi).
+class RealEstateCard extends ConsumerWidget {
+  const RealEstateCard({super.key, required this.item});
+  final RealEstate item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return AppPressable(
+      onTap: () => context.push(Routes.estate(item.id)),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: context.border.withValues(
+              alpha: context.isDark ? 0.35 : 0.65,
+            ),
+            width: 0.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: AppNetworkImage(raw: item.cover, radius: 0),
+                ),
+                Positioned(
+                  left: 10,
+                  top: 10,
+                  child: Pill(
+                    label: dealLabel(item.dealType, s),
+                    filled: true,
+                    color: item.isRent ? AppColors.accent : AppColors.primary,
+                    dense: true,
+                  ),
+                ),
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: FavoriteButton(kind: FavKind.estate, id: item.id),
+                ),
+                if (item.isBoosted)
+                  const Positioned(left: 10, bottom: 10, child: TopBadge()),
+                if (item.isNew)
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: Pill(
+                      label: s('badge.new'),
+                      filled: true,
+                      color: AppColors.info,
+                      dense: true,
+                    ),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MoneyText(
+                    item.price,
+                    style: context.texts.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: context.primaryText,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.texts.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (item.roomCount > 0)
+                        _mini('${item.roomCount} ${s('estate.rooms')}'),
+                      if (item.areaSize > 0) _mini(formatArea(item.areaSize)),
+                      if (item.floor != null)
+                        _mini(
+                          '${item.floor}/${item.totalFloors ?? '—'} ${s('estate.floor')}',
+                        ),
+                    ],
+                  ),
+                  if (item.locationName.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.location_solid,
+                          size: 13,
+                          color: context.muted,
+                        ),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            item.locationName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.texts.bodySmall?.copyWith(
+                              color: context.muted,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          formatDate(item.createdAt),
+                          style: context.texts.bodySmall?.copyWith(
+                            color: context.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  StatCounters(
+                    viewCount: item.viewCount,
+                    likeCount: item.likeCount,
+                  ),
+                  if (item.contactPhone.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    _ActionIcons(item: item),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _mini(String text) => Builder(
+    builder: (context) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: context.isDark
+            ? const Color(0xFF2C2C2E)
+            : const Color(0xFFF2F2F7),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: context.border.withValues(alpha: context.isDark ? 0.35 : 0.65),
+          width: 0.5,
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+          color: context.muted,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Kompakt karusel kartasi (uy sahifasi).
+class RealEstateMiniCard extends ConsumerWidget {
+  const RealEstateMiniCard({super.key, required this.item});
+  final RealEstate item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return AppPressable(
+      onTap: () => context.push(Routes.estate(item.id)),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: context.border.withValues(
+              alpha: context.isDark ? 0.35 : 0.65,
+            ),
+            width: 0.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: AppNetworkImage(raw: item.cover),
+                ),
+                if (item.isBoosted)
+                  const Positioned(
+                    left: 8,
+                    top: 8,
+                    child: TopBadge(dense: true),
+                  ),
+                if (item.isNew)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: Pill(
+                      label: s('badge.new'),
+                      filled: true,
+                      color: AppColors.info,
+                      dense: true,
+                    ),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MoneyText(
+                    item.price,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: context.primaryText,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Builder(
+                    builder: (context) {
+                      final area = formatArea(item.areaSize);
+                      final parts = [
+                        if (item.roomCount > 0)
+                          '${item.roomCount} ${s('estate.rooms')}',
+                        if (area.isNotEmpty) area,
+                        if (item.locationName.isNotEmpty) item.locationName,
+                      ];
+                      if (parts.isEmpty) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          parts.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: context.muted,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  StatCounters(
+                    viewCount: item.viewCount,
+                    likeCount: item.likeCount,
+                    size: 11,
+                  ),
+                  const SizedBox(height: 6),
+                  // Balandlik har doim BIR XIL bo'lishi shart — `HScroller`
+                  // butun qatorga bitta qat'iy balandlik beradi
+                  // (`real_estate_card.dart`). Agar bu qator shartli
+                  // (`if contactPhone.isNotEmpty`) ko'rsatilsa, telefonsiz
+                  // e'lonlarning kartasi qisqarib, qutining ostida bo'sh
+                  // joy qolib ketadi (asosiy/o'xshash/yaqin ro'yxatlarda
+                  // ko'zga tashlangan xato).
+                  SizedBox(
+                    height: 28,
+                    child: item.contactPhone.isNotEmpty
+                        ? _ActionIcons(item: item, compact: true)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Qo'ng'iroq / Telegram / Ulashish — har biri o'z sabab bilan alohida ishlaydi:
+/// ulashish tizim "share" varag'ini ochadi (Telegram, WhatsApp, X va h.k. —
+/// qurilmada o'rnatilgan barcha ilovalar, shu jumladan "nusxa olish").
+class _ActionIcons extends ConsumerWidget {
+  const _ActionIcons({required this.item, this.compact = false});
+  final RealEstate item;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Avval `Row` standart (`start`) tekislanardi — 3 ta tugma kartaning
+    // chap chetiga "yopishib", o'ng tomonda foydalanilmagan bo'sh joy
+    // qolardi. Endi butun kenglik bo'yicha tekis taqsimlanadi.
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _btn(
+          context,
+          CupertinoIcons.phone_fill,
+          AppColors.success,
+          () => dialPhone(context, item.contactPhone),
+        ),
+        _btn(
+          context,
+          CupertinoIcons.paperplane_fill,
+          const Color(0xFF229ED9),
+          () => openTelegram(context, item.contactPhone),
+        ),
+        _btn(
+          context,
+          CupertinoIcons.share,
+          context.muted,
+          () => shareText(
+            '${item.title}\n${moneyOf(item.price, ref.read(settingsProvider))}\n'
+            '${Env.webBaseUrl}/real-estates/${item.id}',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _btn(
+    BuildContext context,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return _ActionScaleButton(
+      icon: icon,
+      color: color,
+      compact: compact,
+      onTap: onTap,
+    );
+  }
+}
+
+class _ActionScaleButton extends StatelessWidget {
+  const _ActionScaleButton({
+    required this.icon,
+    required this.color,
+    required this.compact,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final bool compact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      child: Container(
+        padding: EdgeInsets.all(compact ? 6.5 : 9.5),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: compact ? 15 : 18, color: color),
+      ),
+    );
+  }
+}

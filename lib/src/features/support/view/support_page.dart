@@ -1,0 +1,340 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/photo_source_sheet.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/providers.dart';
+import '../../auth/auth_controller.dart';
+import '../support_model.dart';
+import '../support_repository.dart';
+
+/// Foydalanuvchi ↔ admin support suhbati. Yangilanish: har 10 soniyada polling.
+class SupportPage extends ConsumerStatefulWidget {
+  const SupportPage({super.key});
+
+  @override
+  ConsumerState<SupportPage> createState() => _SupportPageState();
+}
+
+class _SupportPageState extends ConsumerState<SupportPage>
+    with WidgetsBindingObserver {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final List<SupportMessage> _messages = [];
+  int? _chatId;
+  bool _loading = true;
+  bool _sending = false;
+  bool _isPolling = false;
+  Timer? _timer;
+  String? _token;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _init();
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _init() async {
+    _token = await ref.read(tokenStorageProvider).readAccess();
+    try {
+      final repo = ref.read(supportRepositoryProvider);
+      final chat = await repo.myChat();
+      if (chat != null) {
+        _chatId = chat.id;
+        await _loadMessages();
+      }
+    } catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadMessages() async {
+    final id = _chatId;
+    if (id == null) return;
+    final items = await ref.read(supportRepositoryProvider).messages(id);
+    if (!mounted) return;
+    setState(() {
+      _messages
+        ..clear()
+        ..addAll(items);
+    });
+    _scrollToEnd();
+  }
+
+  /// Jim yangilash (xato bo'lsa e'tibor bermaymiz — keyingi polling urinadi).
+  Future<void> _refresh() async {
+    if (!mounted || _isPolling || _loading || _chatId == null) return;
+    _isPolling = true;
+    try {
+      await _loadMessages();
+    } catch (_) {
+    } finally {
+      _isPolling = false;
+    }
+  }
+
+  void _scrollToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  void _appendSent(SupportSendResult r) {
+    _chatId ??= r.chat.id;
+    if (_messages.every((m) => m.id != r.message.id)) {
+      _messages.add(r.message);
+    }
+  }
+
+  Future<void> _sendText() async {
+    final text = _input.text.trim();
+    if (text.isEmpty || _sending) return;
+    HapticFeedback.selectionClick();
+    setState(() => _sending = true);
+    try {
+      final r = await ref
+          .read(supportRepositoryProvider)
+          .sendText(text, chatId: _chatId);
+      if (!mounted) return;
+      _input.clear();
+      setState(() => _appendSent(r));
+      _scrollToEnd();
+    } catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _sendImage() async {
+    if (_sending) return;
+    final source = await pushPhotoSourcePicker(
+      context,
+      title: ref.read(stringsProvider)('support.pick_source'),
+    );
+    if (source == null) return;
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _sending = true);
+    try {
+      final caption = _input.text.trim();
+      final r = await ref
+          .read(supportRepositoryProvider)
+          .sendImage(
+            File(picked.path),
+            content: caption.isEmpty ? null : caption,
+            chatId: _chatId,
+          );
+      if (!mounted) return;
+      _input.clear();
+      setState(() => _appendSent(r));
+      _scrollToEnd();
+    } catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  void _showError(Object e) {
+    if (!mounted) return;
+    final msg = e is ApiException
+        ? e.message
+        : ref.read(stringsProvider)('common.error');
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        content: Text(msg),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(ref.read(stringsProvider)('common.ok')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isMine(SupportMessage m) {
+    final me = ref.read(currentUserProvider);
+    return me != null && m.senderId == me.id && !m.isFromAdmin;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      appBar: AppBar(title: Text(ref.watch(stringsProvider)('support.title'))),
+      body: Column(
+        children: [
+          Expanded(
+            child: _loading
+                ? const Center(child: CupertinoActivityIndicator())
+                : _messages.isEmpty
+                ? _emptyState(isDark)
+                : ListView.builder(
+                    controller: _scroll,
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                    itemCount: _messages.length,
+                    itemBuilder: (_, i) => _bubble(_messages[i], isDark),
+                  ),
+          ),
+          _composer(isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyState(bool isDark) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Text(
+        ref.read(stringsProvider)('support.empty'),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: isDark ? AppColors.darkMuted : AppColors.lightMuted,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  );
+
+  Widget _bubble(SupportMessage m, bool isDark) {
+    final mine = _isMine(m);
+    final bg = mine
+        ? AppColors.primary
+        : (isDark ? AppColors.darkSurfaceAlt : Colors.white);
+    final fg = mine ? Colors.white : (isDark ? AppColors.darkText : AppColors.lightText);
+
+    final children = <Widget>[
+      if (m.isImage)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: CachedNetworkImage(
+            imageUrl: supportFileUrl(m.fileUrl!),
+            httpHeaders: {
+              if (_token != null) 'Authorization': 'Bearer $_token',
+            },
+            width: 220,
+            fit: BoxFit.cover,
+            placeholder: (_, _) => const SizedBox(
+              width: 220,
+              height: 160,
+              child: Center(child: CupertinoActivityIndicator()),
+            ),
+            errorWidget: (_, _, _) => const Padding(
+              padding: EdgeInsets.all(12),
+              child: Icon(CupertinoIcons.photo),
+            ),
+          ),
+        ),
+      if ((m.content ?? '').isNotEmpty)
+        Padding(
+          padding: EdgeInsets.only(top: m.isImage ? 6 : 0),
+          child: Text(m.content!, style: TextStyle(color: fg, fontSize: 15)),
+        ),
+    ];
+
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+        ),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: children,
+        ),
+      ),
+    );
+  }
+
+  Widget _composer(bool isDark) => SafeArea(
+    top: false,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+            width: 0.5,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: _sending ? null : _sendImage,
+            icon: const Icon(CupertinoIcons.photo, color: AppColors.primary),
+          ),
+          Expanded(
+            child: TextField(
+              controller: _input,
+              minLines: 1,
+              maxLines: 4,
+              maxLength: 5000,
+              decoration: InputDecoration(
+                counterText: '',
+                hintText: ref.read(stringsProvider)('support.hint'),
+                border: InputBorder.none,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: _sending ? null : _sendText,
+            icon: _sending
+                ? const CupertinoActivityIndicator()
+                : const Icon(CupertinoIcons.paperplane_fill, color: AppColors.primary),
+          ),
+        ],
+      ),
+    ),
+  );
+}

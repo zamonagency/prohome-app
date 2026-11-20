@@ -1,0 +1,168 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/common.dart';
+import '../../../common/widgets/image_gallery.dart';
+import '../../../common/widgets/state_views.dart';
+import '../../../core/config/env.dart';
+import '../../../core/utils/actions.dart';
+import '../../../core/utils/formatters.dart';
+import '../news_repository.dart';
+
+class NewsDetailPage extends ConsumerWidget {
+  const NewsDetailPage({super.key, required this.id});
+  final int id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(newsDetailProvider(id));
+    final s = ref.watch(stringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s('cat.news')),
+        actions: [
+          IconButton(
+            onPressed: () => async.whenData(
+              (p) => shareText('${p.title}\n${Env.webBaseUrl}/blog/$id'),
+            ),
+            icon: const Icon(CupertinoIcons.share),
+          ),
+        ],
+      ),
+      body: async.when(
+        loading: () => const LoadingView(),
+        error: (e, _) => ErrorView(
+          error: e,
+          onRetry: () => ref.invalidate(newsDetailProvider(id)),
+        ),
+        data: (post) {
+          final text = (post.content?.trim().isNotEmpty ?? false)
+              ? post.content!.trim()
+              : (post.excerpt ?? '');
+          final words = text.split(RegExp(r'\s+')).length;
+          final readMinutes = (words / 150).ceil().clamp(1, 30);
+          final paragraphs = text.split(RegExp(r'\n\s*\n'));
+
+          return ListView(
+            padding: EdgeInsets.zero,
+            physics: const BouncingScrollPhysics(),
+            children: [
+              if (post.cover.isNotEmpty)
+                ImageGallery(images: [post.cover], aspectRatio: 16 / 9),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 36),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (post.category != null) ...[
+                          Pill(
+                            label: post.category!,
+                            color: AppColors.primary,
+                            dense: true,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Icon(
+                          CupertinoIcons.time,
+                          size: 13,
+                          color: context.muted,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          s(
+                            'news.read_minutes',
+                          ).replaceAll('{minutes}', readMinutes.toString()),
+                          style: TextStyle(color: context.muted, fontSize: 12),
+                        ),
+                        const Spacer(),
+                        Text(
+                          formatDate(post.publishedAt),
+                          style: TextStyle(color: context.muted, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      post.title,
+                      style: context.texts.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    ...paragraphs.map(
+                      (p) => Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          p.trim(),
+                          style: context.texts.bodyLarge?.copyWith(
+                            height: 1.7,
+                            fontSize: 15.5,
+                            color: isDark
+                                ? const Color(0xFFD1D5DB)
+                                : const Color(0xFF334155),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Ulashish tugmasi
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: CupertinoButton(
+                        color: isDark
+                            ? const Color(0xFF2C2C2E)
+                            : const Color(0xFFF2F2F7),
+                        borderRadius: BorderRadius.circular(14),
+                        padding: EdgeInsets.zero,
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          shareText(
+                            '${post.title}\n${Env.webBaseUrl}/blog/$id',
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              CupertinoIcons.share,
+                              size: 18,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF1C1C1E),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              s('news.share_button'),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF1C1C1E),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

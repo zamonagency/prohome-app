@@ -1,0 +1,452 @@
+import 'dart:async';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/app_network_image.dart';
+import '../../../common/widgets/common.dart';
+import '../../../common/widgets/protected_network_image.dart';
+import '../../../common/widgets/state_views.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/utils/formatters.dart';
+import '../../auth/auth_controller.dart';
+import '../chat_model.dart';
+import '../chat_repository.dart';
+
+class ChatThreadPage extends ConsumerStatefulWidget {
+  const ChatThreadPage({super.key, required this.chatId, this.title});
+  final int chatId;
+  final String? title;
+
+  @override
+  ConsumerState<ChatThreadPage> createState() => _ChatThreadPageState();
+}
+
+class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
+    with WidgetsBindingObserver {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final List<ChatMessage> _messages = [];
+  bool _loading = true;
+  bool _sending = false;
+  Object? _error;
+  Timer? _pollTimer;
+  bool _isPolling = false;
+  static const _maxPollPages = 10;
+
+  int _page = 1;
+  bool _hasMoreOlder = true;
+  bool _loadingOlder = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scroll.addListener(_onScroll);
+    _load();
+    _startPolling();
+  }
+
+  void _onScroll() {
+    if (_scroll.hasClients &&
+        _scroll.position.pixels < 80 &&
+        !_loadingOlder &&
+        _hasMoreOlder &&
+        !_loading) {
+      _loadOlder();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_onScroll);
+    WidgetsBinding.instance.removeObserver(this);
+    _pollTimer?.cancel();
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startPolling();
+      _pollSilent();
+    } else if (state == AppLifecycleState.paused) {
+      _pollTimer?.cancel();
+    }
+  }
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    // Har 10 soniyada yangi xabarlarni tekshiradi (batareya tejaydi).
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 10),
+      (_) => _pollSilent(),
+    );
+  }
+
+  Future<void> _loadOlder() async {
+    if (_loadingOlder || !_hasMoreOlder) return;
+    _loadingOlder = true;
+    try {
+      final nextPage = _page + 1;
+      final res = await ref
+          .read(chatRepositoryProvider)
+          .messages(widget.chatId, page: nextPage, limit: 30);
+      if (!mounted) return;
+      if (res.items.isEmpty) {
+        setState(() => _hasMoreOlder = false);
+      } else {
+        final existingIds = _messages.map((m) => m.id).toSet();
+        final uniqueOlder = res.items
+            .where((m) => !existingIds.contains(m.id))
+            .toList();
+        // Yangi xabarlar sahifalarni siljitishi mumkin: faqat dublikat
+        // chiqsa ham tarix tugagan degani emas — keyingi sahifaga o'tamiz.
+        if (uniqueOlder.isEmpty) {
+          setState(() {
+            _page = nextPage;
+            _hasMoreOlder = res.hasMore && res.items.length >= 30;
+          });
+        } else {
+          final oldScrollExtent = _scroll.position.maxScrollExtent;
+          final oldPixels = _scroll.position.pixels;
+          setState(() {
+            _page = nextPage;
+            _hasMoreOlder = res.hasMore && res.items.length >= 30;
+            _messages.insertAll(0, uniqueOlder);
+          });
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_scroll.hasClients) {
+              final newScrollExtent = _scroll.position.maxScrollExtent;
+              _scroll.jumpTo(oldPixels + (newScrollExtent - oldScrollExtent));
+            }
+          });
+        }
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingOlder = false);
+    }
+  }
+
+  Future<void> _pollSilent() async {
+    if (!mounted || _isPolling || _loading) return;
+    _isPolling = true;
+    try {
+      final repo = ref.read(chatRepositoryProvider);
+      final knownIds = _messages.map((m) => m.id).toSet();
+      // 30 tadan ko'p yangi xabar bo'lsa, tanish xabarga yetguncha (cheklangan)
+      // sahifalab olamiz — aks holda o'rtadagi xabarlar yo'qolardi.
+      final fetched = <ChatMessage>[];
+      for (var page = 1; page <= _maxPollPages; page++) {
+        final res = await repo.messages(widget.chatId, page: page, limit: 30);
+        if (!mounted) return;
+        fetched.addAll(res.items.where((m) => !knownIds.contains(m.id)));
+        final reachedKnown = res.items.any((m) => knownIds.contains(m.id));
+        if (reachedKnown || res.items.length < 30 || !res.hasMore) break;
+      }
+      final currentIds = _messages.map((m) => m.id).toSet();
+      final brandNew = fetched.where((m) => !currentIds.contains(m.id)).toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+
+      if (brandNew.isNotEmpty) {
+        final wasAtBottom =
+            !_scroll.hasClients ||
+            (_scroll.position.maxScrollExtent - _scroll.position.pixels) < 80;
+
+        setState(() {
+          _messages.addAll(brandNew);
+        });
+
+        if (wasAtBottom) {
+          _jumpToEnd();
+        }
+      }
+    } catch (_) {
+      // Fon polingdagi xatoliklar UI ga xalaqit bermasligi uchun jimgina yutiladi
+    } finally {
+      _isPolling = false;
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      _page = 1;
+      final res = await ref
+          .read(chatRepositoryProvider)
+          .messages(widget.chatId, page: 1, limit: 30);
+      if (!mounted) return;
+      setState(() {
+        _messages
+          ..clear()
+          ..addAll(res.items);
+        _hasMoreOlder = res.hasMore && res.items.length >= 30;
+        _loading = false;
+      });
+      _jumpToEnd();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
+  /// Yuborilmagan matnni qaytaradi (foydalanuvchi yozganini yo'qotmasin).
+  void _restoreInput(String text) {
+    if (_input.text.isEmpty) _input.text = text;
+  }
+
+  void _jumpToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
+    });
+  }
+
+  Future<void> _send() async {
+    final text = _input.text.trim();
+    if (text.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    _input.clear();
+    try {
+      final msg = await ref
+          .read(chatRepositoryProvider)
+          .sendText(widget.chatId, text);
+      if (!mounted) return;
+      setState(() {
+        // Poll bu xabarni send javobidan oldin olgan bo'lishi mumkin.
+        if (!_messages.any((m) => m.id == msg.id)) _messages.add(msg);
+      });
+      _jumpToEnd();
+    } on ApiException catch (e) {
+      if (mounted) {
+        showAppErrorDialog(context, e.message);
+        _restoreInput(text);
+      }
+    } catch (_) {
+      if (mounted) _restoreInput(text);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final me = ref.watch(currentUserProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title ?? s('nav.chats'))),
+      body: Column(
+        children: [
+          Expanded(
+            child: _loading
+                ? const LoadingView()
+                : _error != null && _messages.isEmpty
+                ? ErrorView(error: _error!, onRetry: _load)
+                : _messages.isEmpty
+                ? EmptyView(
+                    icon: CupertinoIcons.chat_bubble_2,
+                    message: s('chat.empty_thread'),
+                  )
+                : ListView.builder(
+                    controller: _scroll,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    itemCount: _messages.length + (_loadingOlder ? 1 : 0),
+                    itemBuilder: (_, i) {
+                      if (_loadingOlder && i == 0) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Center(
+                            child: CupertinoActivityIndicator(radius: 10),
+                          ),
+                        );
+                      }
+                      final m = _messages[_loadingOlder ? i - 1 : i];
+                      final mine =
+                          me != null &&
+                          m.senderId == me.id &&
+                          m.senderType == 'USER';
+                      return _Bubble(message: m, mine: mine, isDark: isDark);
+                    },
+                  ),
+          ),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF2C2C2E)
+                        : const Color(0xFFE5E5EA),
+                    width: 0.5,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF2C2C2E)
+                            : const Color(0xFFF2F2F7),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: TextField(
+                        controller: _input,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) {
+                          HapticFeedback.lightImpact();
+                          _send();
+                        },
+                        minLines: 1,
+                        maxLines: 4,
+                        style: const TextStyle(fontSize: 15),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          hintText: s('chat.message_hint'),
+                          hintStyle: const TextStyle(
+                            color: CupertinoColors.systemGrey,
+                            fontSize: 14,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(38, 38),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      _send();
+                    },
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: _sending
+                          ? const CupertinoActivityIndicator(
+                              color: Colors.white,
+                              radius: 8,
+                            )
+                          : const Icon(
+                              CupertinoIcons.arrow_up,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({
+    required this.message,
+    required this.mine,
+    required this.isDark,
+  });
+  final ChatMessage message;
+  final bool mine;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final bubbleColor = mine
+        ? AppColors.primary
+        : (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE9E9EB));
+    final textColor = mine
+        ? Colors.white
+        : (isDark ? Colors.white : const Color(0xFF000000));
+
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.74,
+        ),
+        decoration: BoxDecoration(
+          color: bubbleColor,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(18),
+            topRight: const Radius.circular(18),
+            bottomLeft: Radius.circular(mine ? 18 : 4),
+            bottomRight: Radius.circular(mine ? 4 : 18),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (message.isMedia)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: message.isProtectedFile
+                    ? ProtectedNetworkImage(
+                        url: message.protectedFileUrl,
+                        width: 200,
+                      )
+                    : AppNetworkImage(
+                        raw: message.mediaUrl,
+                        width: 200,
+                        fit: BoxFit.cover,
+                      ),
+              ),
+            if ((message.content ?? '').isNotEmpty)
+              Text(
+                message.content!,
+                style: TextStyle(color: textColor, fontSize: 15, height: 1.35),
+              ),
+            const SizedBox(height: 2),
+            Text(
+              formatDateTime(message.createdAt),
+              style: TextStyle(
+                fontSize: 10,
+                color: mine
+                    ? Colors.white.withValues(alpha: 0.75)
+                    : CupertinoColors.systemGrey,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,349 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/common.dart';
+import '../../../common/widgets/image_gallery.dart';
+import '../../../common/widgets/money_text.dart';
+import '../../../common/widgets/state_views.dart';
+import '../../../core/utils/actions.dart';
+import '../../../core/utils/formatters.dart';
+import '../newbuild_repository.dart';
+
+class RoomDetailPage extends ConsumerWidget {
+  const RoomDetailPage({super.key, required this.id});
+  final int id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(b2cRoomDetailProvider(id));
+    final s = ref.watch(stringsProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s('cat.newbuilds')),
+        actions: [
+          IconButton(
+            icon: const Icon(CupertinoIcons.share),
+            onPressed: () => async.maybeWhen(
+              data: (room) => shareText(
+                '${room.projectName} · ${room.roomNumber}-xonadon (${formatArea(room.size)})\n${room.projectAddress}',
+              ),
+              orElse: () {},
+            ),
+          ),
+        ],
+      ),
+      body: async.when(
+        loading: () => const LoadingView(),
+        error: (e, _) => ErrorView(
+          error: e,
+          onRetry: () => ref.invalidate(b2cRoomDetailProvider(id)),
+        ),
+        data: (room) {
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          return ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              ImageGallery(
+                images: room.gallery.isEmpty ? [room.cover] : room.gallery,
+                aspectRatio: 4 / 3,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pill(
+                      label: room.isAvailable
+                          ? s('filter.available')
+                          : s('filter.unavailable'),
+                      filled: true,
+                      color: room.isAvailable
+                          ? AppColors.primary
+                          : context.muted,
+                    ),
+                    const SizedBox(height: 12),
+                    MoneyText(
+                      room.price,
+                      style: context.texts.headlineSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(room.projectName, style: context.texts.titleMedium),
+                    if (room.projectAddress.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.location_solid,
+                            size: 16,
+                            color: context.muted,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              room.projectAddress,
+                              style: TextStyle(color: context.muted),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      childAspectRatio: 2.1,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      children: [
+                        _spec(
+                          context,
+                          CupertinoIcons.square_stack_3d_up,
+                          room.size > 0 ? formatArea(room.size) : '—',
+                          s('estate.area'),
+                        ),
+                        _spec(
+                          context,
+                          CupertinoIcons.layers_alt,
+                          room.floorNumber > 0
+                              ? '${room.floorNumber}-qavat'
+                              : '—',
+                          s('estate.floor'),
+                        ),
+                        if (room.block != null && room.block!.isNotEmpty)
+                          _spec(
+                            context,
+                            CupertinoIcons.building_2_fill,
+                            room.block!.contains('blok')
+                                ? room.block!
+                                : '${room.block}-blok',
+                            s('room.block_label'),
+                          )
+                        else
+                          _spec(
+                            context,
+                            CupertinoIcons.shield_lefthalf_fill,
+                            room.isAvailable
+                                ? s('filter.available')
+                                : s('filter.unavailable'),
+                            s('room.status_label'),
+                          ),
+                        _spec(
+                          context,
+                          CupertinoIcons.number,
+                          room.roomNumber > 0 ? '№ ${room.roomNumber}' : '—',
+                          s('room.unit_label'),
+                        ),
+                      ],
+                    ),
+                    if ((room.description ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      Text(
+                        s('estate.description'),
+                        style: context.texts.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: context.colors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: context.border.withValues(
+                              alpha: isDark ? 0.35 : 0.65,
+                            ),
+                            width: 0.5,
+                          ),
+                        ),
+                        child: Text(
+                          room.description!.trim(),
+                          style: context.texts.bodyMedium?.copyWith(
+                            height: 1.5,
+                            color: context.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    // Developer maslahati bloki
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E2822)
+                            : const Color(0xFFF0FDF4),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            CupertinoIcons.checkmark_seal_fill,
+                            color: AppColors.primary,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Quruvchi ma’lumoti',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Bo‘lib to‘lash (muddatli to‘lov), ipoteka va chegirmalar shartlarini bevosita sotuv bo‘limidan aniqlashtiring.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.muted,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      bottomNavigationBar: async.maybeWhen(
+        data: (room) {
+          if ((room.phoneNumber ?? '').isEmpty) return null;
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          return Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+              border: Border(
+                top: BorderSide(
+                  color: isDark
+                      ? const Color(0xFF38383A)
+                      : const Color(0xFFE5E5EA),
+                  width: 0.5,
+                ),
+              ),
+            ),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, context.bottomBarPadding),
+            child: SizedBox(
+              height: 50,
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(14),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  dialPhone(context, room.phoneNumber!);
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      CupertinoIcons.phone_fill,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${s('common.call')} · ${room.phoneNumber}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+        orElse: () => null,
+      ),
+    );
+  }
+
+  Widget _spec(
+    BuildContext context,
+    IconData icon,
+    String value,
+    String label,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: context.border.withValues(alpha: isDark ? 0.35 : 0.65),
+          width: 0.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 19),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10.5, color: context.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

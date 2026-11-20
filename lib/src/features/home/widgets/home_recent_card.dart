@@ -1,0 +1,77 @@
+import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/app_network_image.dart';
+import '../recently_viewed_controller.dart';
+
+class HomeRecentCard extends StatelessWidget {
+  const HomeRecentCard({super.key, required this.entry});
+  final RecentEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      onPressed: () => context.push(
+        entry.kind == RecentKind.master
+            ? Routes.master(entry.id)
+            : Routes.estate(entry.id),
+      ),
+      child: Container(
+        width: 148,
+        padding: const EdgeInsets.all(9),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: context.border.withValues(alpha: isDark ? 0.35 : 0.65),
+            width: 0.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: AppNetworkImage(
+                raw: entry.image,
+                height: 82,
+                width: double.infinity,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              entry.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 12.5,
+                letterSpacing: -0.2,
+                color: isDark ? CupertinoColors.white : CupertinoColors.black,
+              ),
+            ),
+            if (entry.subtitle.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                entry.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: -0.1,
+                  color: context.muted,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

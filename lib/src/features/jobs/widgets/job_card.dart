@@ -1,0 +1,271 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../wallet/widgets/wallet_widgets.dart';
+import '../../../app/router.dart';
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/common.dart';
+import '../../../common/widgets/money_text.dart';
+import '../job_model.dart';
+
+/// Ish e'lonlari uchun ham rasm/ikonka bilan grid ko'rinishi bo'lsin deb —
+/// e'londa surat bo'lmagani uchun mutaxassislik ikonkasi katta chiqariladi.
+class JobGridCard extends ConsumerWidget {
+  const JobGridCard({super.key, required this.job});
+  final Job job;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return AppPressable(
+      onTap: () => context.push(Routes.job(job.id)),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: context.border.withValues(
+              alpha: context.isDark ? 0.35 : 0.65,
+            ),
+            width: 0.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 1.5,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          const Color(
+                            0xFF5856D6,
+                          ).withValues(alpha: context.isDark ? 0.22 : 0.12),
+                          AppColors.primary.withValues(
+                            alpha: context.isDark ? 0.18 : 0.08,
+                          ),
+                        ],
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color:
+                            (context.isDark
+                                    ? const Color(0xFF2C2C2E)
+                                    : Colors.white)
+                                .withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: (context.isDark
+                              ? Colors.white12
+                              : const Color(0xFFDDE1E8)),
+                          width: 0.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        CupertinoIcons.briefcase_fill,
+                        color: Color(0xFF5856D6),
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
+                if (job.isBoosted)
+                  const Positioned(
+                    left: 8,
+                    top: 8,
+                    child: TopBadge(dense: true),
+                  ),
+                if (job.isNew)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: Pill(
+                      label: s('badge.new'),
+                      filled: true,
+                      color: AppColors.info,
+                      dense: true,
+                    ),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    job.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (job.price != null && job.price! > 0)
+                    MoneyText(
+                      job.price,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: context.primaryText,
+                        fontSize: 12.5,
+                      ),
+                    )
+                  else if (job.status == 'OPEN')
+                    Pill(
+                      label: s('job.status_open'),
+                      color: AppColors.success,
+                      dense: true,
+                    ),
+                  const SizedBox(height: 4),
+                  StatCounters(
+                    viewCount: job.viewCount,
+                    likeCount: job.likeCount,
+                    size: 11,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class JobCard extends ConsumerWidget {
+  const JobCard({super.key, required this.job});
+  final Job job;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return AppPressable(
+      onTap: () => context.push(Routes.job(job.id)),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: context.border.withValues(
+              alpha: context.isDark ? 0.35 : 0.65,
+            ),
+            width: 0.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (job.isBoosted) ...[
+                  const TopBadge(dense: true),
+                  const SizedBox(width: 8),
+                ],
+                if (job.isNew) ...[
+                  Pill(
+                    label: s('badge.new'),
+                    filled: true,
+                    color: AppColors.info,
+                    dense: true,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    job.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                if (job.status == 'OPEN')
+                  Pill(
+                    label: s('job.status_open'),
+                    color: AppColors.success,
+                    dense: true,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              job.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12.5, color: context.muted),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                if (job.price != null && job.price! > 0) ...[
+                  const Icon(
+                    CupertinoIcons.money_dollar_circle_fill,
+                    size: 15,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 4),
+                  MoneyText(
+                    job.price,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: context.primaryText,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                if (job.skillTypeName != null) ...[
+                  Icon(CupertinoIcons.wrench, size: 13, color: context.muted),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      job.skillTypeName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: context.muted),
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                if (job.locationName.isNotEmpty) ...[
+                  Icon(
+                    CupertinoIcons.location_solid,
+                    size: 13,
+                    color: context.muted,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    job.locationName,
+                    style: TextStyle(fontSize: 12, color: context.muted),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
+            StatCounters(viewCount: job.viewCount, likeCount: job.likeCount),
+          ],
+        ),
+      ),
+    );
+  }
+}

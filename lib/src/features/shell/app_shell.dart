@@ -1,0 +1,140 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/router.dart';
+import '../../app/settings_controller.dart';
+import '../../app/theme.dart';
+
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.state, required this.child});
+
+  final GoRouterState state;
+  final Widget child;
+
+  static const _tabs = [
+    Routes.home,
+    Routes.catalog,
+    Routes.map,
+    Routes.favorites,
+    Routes.profile,
+  ];
+
+  int get _index {
+    final loc = state.uri.path;
+    final i = _tabs.indexWhere((t) => t == loc);
+    return i < 0 ? 0 : i;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final isDark = context.isDark;
+    final currentIndex = _index;
+
+    final items = [
+      (CupertinoIcons.house, CupertinoIcons.house_fill, s('nav.home')),
+      (
+        CupertinoIcons.square_grid_2x2,
+        CupertinoIcons.square_grid_2x2_fill,
+        s('nav.catalog'),
+      ),
+      (CupertinoIcons.map, CupertinoIcons.map_fill, s('map.title')),
+      (CupertinoIcons.heart, CupertinoIcons.heart_fill, s('nav.favorites')),
+      (CupertinoIcons.person, CupertinoIcons.person_fill, s('nav.profile')),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      body: child,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            height: 64,
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E1E22) : Colors.white,
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: isDark
+                    ? const Color(0xFF38383A)
+                    : const Color(0xFFEBEBF0),
+                width: 1.0,
+              ),
+            ),
+            child: Row(
+              children: List.generate(items.length, (i) {
+                final isSelected = i == currentIndex;
+                final it = items[i];
+                return Expanded(
+                  child: _AppleTabBarItem(
+                    icon: isSelected ? it.$2 : it.$1,
+                    label: it.$3,
+                    isSelected: isSelected,
+                    onTap: () {
+                      if (i == currentIndex) return;
+                      HapticFeedback.selectionClick();
+                      context.go(_tabs[i]);
+                    },
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppleTabBarItem extends StatelessWidget {
+  const _AppleTabBarItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    final activeColor = isDark ? Colors.white : const Color(0xFF111111);
+    final inactiveColor = isDark
+        ? const Color(0xFF8E8E93)
+        : const Color(0xFFA1A1AA);
+    final color = isSelected ? activeColor : inactiveColor;
+
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      onPressed: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 24, color: color),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              letterSpacing: -0.2,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
