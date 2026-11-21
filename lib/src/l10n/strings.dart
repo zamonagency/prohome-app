@@ -2002,6 +2002,11 @@ class AppStrings {
       AppLang.ru: 'Сделка и категория',
       AppLang.en: 'Deal & category',
     },
+    'filter.posted_by': {
+      AppLang.uz: 'Kim joylashtirgan',
+      AppLang.ru: 'Кто разместил',
+      AppLang.en: 'Posted by',
+    },
     'filter.only_new_buildings': {
       AppLang.uz: 'Faqat yangi binolar',
       AppLang.ru: 'Только новостройки',

@@ -184,7 +184,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 10),
                     // Kim joylashtirgan (`postedBy`).
-                    _label(s('add_listing.posted_by')),
+                    _label(s('filter.posted_by')),
                     SizedBox(
                       width: double.infinity,
                       child: CupertinoSlidingSegmentedControl<String>(

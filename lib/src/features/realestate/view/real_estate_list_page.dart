@@ -104,6 +104,8 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
     _filter.rooms,
     _filter.minPrice,
     _filter.maxPrice,
+    _filter.postedBy,
+    _filter.buildingCondition,
   ].where((e) => e != null).length;
 
   @override
