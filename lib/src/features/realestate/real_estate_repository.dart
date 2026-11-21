@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import 'real_estate_model.dart';
 
@@ -21,9 +22,13 @@ class RealEstateFilter {
     this.userId,
     this.bbox,
     this.near,
+    this.buildingCondition,
   });
 
   final String? search;
+
+  /// `NEW` — faqat yangi binolar (`SECONDARY` — ikkilamchi).
+  final String? buildingCondition;
   final String? dealType;
   final String? propertyType;
   final num? minPrice;
@@ -55,6 +60,7 @@ class RealEstateFilter {
     if (userId != null) 'userId': userId,
     if (bbox != null) ...bbox!.toQuery(),
     if (near != null) ...near!.toQuery(),
+    'buildingCondition': ?buildingCondition,
   };
 
   RealEstateFilter copyWith({
@@ -69,6 +75,7 @@ class RealEstateFilter {
     Object? userId = _sentinel,
     Object? bbox = _sentinel,
     Object? near = _sentinel,
+    Object? buildingCondition = _sentinel,
   }) {
     return RealEstateFilter(
       search: search ?? this.search,
@@ -86,6 +93,9 @@ class RealEstateFilter {
       userId: userId == _sentinel ? this.userId : userId as int?,
       bbox: bbox == _sentinel ? this.bbox : bbox as GeoBounds?,
       near: near == _sentinel ? this.near : near as GeoPoint?,
+      buildingCondition: buildingCondition == _sentinel
+          ? this.buildingCondition
+          : buildingCondition as String?,
     );
   }
 
@@ -96,7 +106,8 @@ class RealEstateFilter {
       minPrice == null &&
       maxPrice == null &&
       rooms == null &&
-      locationId == null;
+      locationId == null &&
+      buildingCondition == null;
 
   static const _sentinel = Object();
 }
@@ -222,7 +233,34 @@ class RealEstateRepository {
 
   /// Yangi e'lon yaratish — birinchi majburiy rasm (`file`) bilan birga
   /// `multipart/form-data` orqali yuboriladi.
+  /// Yangi maydonlar (`postedBy`, `buildingCondition`) — yangi backend'da;
+  /// eski server ularni "should not exist" deb rad etsa, ularsiz qayta
+  /// yuboriladi (deploy oralig'ida e'lon qo'shish sinmasin).
+  static const _newFields = ['postedBy', 'buildingCondition'];
+
   Future<RealEstate> create(
+    Map<String, dynamic> body, {
+    List<int>? fileBytes,
+    String? filename,
+  }) async {
+    try {
+      return await _create(body, fileBytes: fileBytes, filename: filename);
+    } on ApiException catch (e) {
+      final text = [e.message, ...e.messages].join(' ');
+      final rejected =
+          e.statusCode == 400 &&
+          text.contains('should not exist') &&
+          _newFields.any(text.contains);
+      if (!rejected) rethrow;
+      return _create(
+        {...body}..removeWhere((k, _) => _newFields.contains(k)),
+        fileBytes: fileBytes,
+        filename: filename,
+      );
+    }
+  }
+
+  Future<RealEstate> _create(
     Map<String, dynamic> body, {
     List<int>? fileBytes,
     String? filename,
@@ -269,7 +307,10 @@ class RealEstateRepository {
   }
 
   /// Saqlangan e'lonlar ro'yxati, serverdan (`GET /real-estates/favorites`).
-  Future<Paginated<RealEstate>> favorites({int page = 1, int limit = 20}) async {
+  Future<Paginated<RealEstate>> favorites({
+    int page = 1,
+    int limit = 20,
+  }) async {
     final res = await _api.get(
       '/real-estates/favorites',
       query: {'page': page, 'limit': limit},
@@ -295,7 +336,6 @@ class RealEstateRepository {
   Future<void> setStatus(int id, String status) async {
     await _api.patch('/real-estates/$id/status', body: {'status': status});
   }
-
 }
 
 final realEstateRepositoryProvider = Provider<RealEstateRepository>(

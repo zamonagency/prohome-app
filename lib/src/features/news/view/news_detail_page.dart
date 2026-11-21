@@ -11,6 +11,8 @@ import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/network/api_exception.dart';
+import '../../auth/auth_controller.dart';
 import '../news_repository.dart';
 
 class NewsDetailPage extends ConsumerWidget {
@@ -27,6 +29,41 @@ class NewsDetailPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(s('cat.news')),
         actions: [
+          // O'z postim (usta/ish egasi) — o'chirish.
+          if (async.value case final p?
+              when (p.masterId != null &&
+                      p.masterId == ref.watch(currentUserProvider)?.masterId) ||
+                  (p.ownerUserId != null &&
+                      p.ownerUserId == ref.watch(currentUserProvider)?.id))
+            IconButton(
+              icon: const Icon(CupertinoIcons.trash),
+              onPressed: () async {
+                final ok = await showCupertinoDialog<bool>(
+                  context: context,
+                  builder: (c) => CupertinoAlertDialog(
+                    title: Text(s('news.delete_q')),
+                    actions: [
+                      CupertinoDialogAction(
+                        onPressed: () => Navigator.pop(c, false),
+                        child: Text(s('common.cancel')),
+                      ),
+                      CupertinoDialogAction(
+                        isDestructiveAction: true,
+                        onPressed: () => Navigator.pop(c, true),
+                        child: Text(s('common.delete')),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok != true || !context.mounted) return;
+                try {
+                  await ref.read(newsRepositoryProvider).delete(id);
+                  if (context.mounted) Navigator.of(context).maybePop();
+                } on ApiException catch (e) {
+                  if (context.mounted) showAppErrorDialog(context, e.message);
+                }
+              },
+            ),
           IconButton(
             onPressed: () => async.whenData(
               (p) => shareText('${p.title}\n${Env.webBaseUrl}/blog/$id'),

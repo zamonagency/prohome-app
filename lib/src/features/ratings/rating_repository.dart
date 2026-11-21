@@ -18,11 +18,21 @@ class RatingRepository {
     return Paginated.parse(res, MasterRating.fromJson);
   }
 
+  /// "Mening sharhlarim" sahifasi uchun — usta ma'lumoti bilan to'liq javob.
+  Future<List<Map<String, dynamic>>> mineRaw({int limit = 100}) async {
+    final res = await _api.get(
+      '/ratings/me',
+      query: {'page': 1, 'limit': limit},
+    );
+    final raw = res is List ? res : (res is Map ? res['data'] : null);
+    return [
+      if (raw is List)
+        for (final e in raw.whereType<Map>()) Map<String, dynamic>.from(e),
+    ];
+  }
+
   Future<void> update(int id, {int? rating, String? comment}) async {
-    final body = <String, dynamic>{
-      'rating': ?rating,
-      'comment': ?comment,
-    };
+    final body = <String, dynamic>{'rating': ?rating, 'comment': ?comment};
     if (body.isEmpty) return;
     await _api.patch('/ratings/$id', body: body);
   }

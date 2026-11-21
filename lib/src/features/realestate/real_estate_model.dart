@@ -35,6 +35,8 @@ class RealEstate {
     this.propertyType = 'APARTMENT',
     this.dealType = 'SALE',
     this.sellerType = 'INDIVIDUAL',
+    this.postedBy,
+    this.buildingCondition,
     this.contactPhone = '',
     this.companyName,
     this.companyLogo,
@@ -63,6 +65,14 @@ class RealEstate {
   final String propertyType;
   final String dealType;
   final String sellerType;
+
+  /// Kim joylashtirgan: `OWNER` (egasi) | `REALTOR`. Eski e'lonlarda null.
+  final String? postedBy;
+
+  /// `SECONDARY` (ikkilamchi) | `NEW` (yangi bino).
+  final String? buildingCondition;
+  bool get isNewBuilding =>
+      buildingCondition == 'NEW' || propertyType == 'NEW_BUILDING';
   final String contactPhone;
   final String? companyName;
   final String? companyLogo;
@@ -116,6 +126,8 @@ class RealEstate {
     propertyType: asString(j['propertyType'], 'APARTMENT'),
     dealType: asString(j['dealType'], 'SALE'),
     sellerType: asString(j['sellerType'], 'INDIVIDUAL'),
+    postedBy: j['postedBy']?.toString(),
+    buildingCondition: j['buildingCondition']?.toString(),
     contactPhone: asString(j['contactPhone']),
     companyName: j['companyName']?.toString(),
     companyLogo: j['companyLogo']?.toString(),

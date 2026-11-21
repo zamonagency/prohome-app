@@ -232,6 +232,9 @@ class _SpecGrid extends StatelessWidget {
     final isDark = context.isDark;
 
     String seller() {
+      // Yangi backend: kim joylashtirgani aniq ko'rsatiladi.
+      if (item.postedBy == 'OWNER') return s('add_listing.posted_owner');
+      if (item.postedBy == 'REALTOR') return s('add_listing.posted_realtor');
       if (item.sellerType == 'INDIVIDUAL' || item.sellerType == 'OWNER') {
         return 'Egasi';
       }
@@ -242,7 +245,7 @@ class _SpecGrid extends StatelessWidget {
     }
 
     String propType() {
-      if (item.propertyType == 'NEW_BUILDING') {
+      if (item.isNewBuilding) {
         return s('re.new_building');
       }
       if (item.propertyType == 'APARTMENT') {
@@ -266,10 +269,7 @@ class _SpecGrid extends StatelessWidget {
       if (item.floor != null)
         _SpecRowItem(label: 'Qavat', value: '${item.floor}'),
       if (item.totalFloors != null && item.totalFloors! > 0)
-        _SpecRowItem(
-          label: s('re.floors'),
-          value: '${item.totalFloors}',
-        ),
+        _SpecRowItem(label: s('re.floors'), value: '${item.totalFloors}'),
       if (item.areaSize > 0)
         _SpecRowItem(
           label: 'Maydon, m²',
@@ -282,7 +282,10 @@ class _SpecGrid extends StatelessWidget {
           value:
               '${item.plotSize! % 1 == 0 ? item.plotSize!.toInt() : item.plotSize}',
         ),
-      _SpecRowItem(label: s('re.deal_type'), value: dealLabel(item.dealType, s)),
+      _SpecRowItem(
+        label: s('re.deal_type'),
+        value: dealLabel(item.dealType, s),
+      ),
     ];
 
     if (rows.isEmpty) return const SizedBox.shrink();

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/settings_controller.dart';
+import '../../../l10n/strings.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../core/network/api_exception.dart';
@@ -13,9 +14,10 @@ import '../wallet_repository.dart';
 import '../widgets/wallet_widgets.dart';
 
 void _toast(BuildContext context, String msg) {
-  final s = ProviderScope.containerOf(context, listen: false).read(
-    stringsProvider,
-  );
+  final s = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(stringsProvider);
   showCupertinoDialog(
     context: context,
     builder: (ctx) => CupertinoAlertDialog(
@@ -462,6 +464,18 @@ class OwnerBoostBar extends ConsumerWidget {
   final String? boostedUntil;
   final VoidCallback onBoosted;
 
+  /// Faol boost bo'lsa — "Tepaga chiqarish · 3 kun qoldi".
+  String _label(AppStrings s) {
+    final until = DateTime.tryParse(boostedUntil ?? '')?.toLocal();
+    final now = DateTime.now();
+    if (until == null || !until.isAfter(now)) return s('wallet.boost');
+    final left = until.difference(now).inHours ~/ 24;
+    final tail = left == 0
+        ? s('account.boost_last_day')
+        : s('account.boost_days_left').replaceAll('{n}', '$left');
+    return '${s('wallet.boost')} · $tail';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
@@ -493,7 +507,7 @@ class OwnerBoostBar extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                s('wallet.boost'),
+                _label(s),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,

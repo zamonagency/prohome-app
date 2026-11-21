@@ -14,6 +14,7 @@ import '../../../core/utils/actions.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
 import 'auth_widgets.dart';
+import 'pending_deletion_sheet.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -70,6 +71,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         '${Routes.otp}?phone=${Uri.encodeComponent(_fullPhone)}&mode=login',
       );
       if (ok == true && mounted) context.pop(true);
+    } on PendingDeletionException {
+      if (mounted) {
+        final ok = await handlePendingDeletion(context, ref, phone: _fullPhone);
+        if (ok && mounted) context.pop(true);
+      }
     } on ApiException catch (e) {
       if (mounted) showAppErrorDialog(context, e.message);
     } catch (_) {
@@ -217,6 +223,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     try {
       await ref.read(authControllerProvider.notifier).loginWithTelegram(code);
       if (mounted) context.pop(true);
+    } on PendingDeletionException {
+      if (mounted) {
+        final ok = await handlePendingDeletion(context, ref, phone: null);
+        if (ok && mounted) context.pop(true);
+      }
     } on ApiException catch (e) {
       if (mounted) showAppErrorDialog(context, e.message);
     } catch (_) {

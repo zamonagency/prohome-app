@@ -24,6 +24,22 @@ class AuthResult {
   );
 }
 
+/// Login paytida hisob o'chirishga belgilangan (`PENDING_DELETION`) bo'lsa —
+/// server token o'rniga `{pendingDeletion: true, userId}` qaytaradi.
+/// UI "Tiklaymizmi yoki yangidan boshlaymizmi?" deb so'raydi.
+class PendingDeletionException implements Exception {
+  PendingDeletionException(this.userId);
+  final int? userId;
+}
+
+AuthResult _authResult(dynamic res) {
+  final m = expectMap(res);
+  if (m['pendingDeletion'] == true) {
+    throw PendingDeletionException(int.tryParse('${m['userId'] ?? ''}'));
+  }
+  return AuthResult.fromJson(m);
+}
+
 enum OtpPurpose { register, login, resetPassword }
 
 extension on OtpPurpose {
@@ -52,7 +68,7 @@ class AuthRepository {
       auth: false,
       body: {'phone': phone, 'otp': otp},
     );
-    return AuthResult.fromJson(expectMap(res));
+    return _authResult(res);
   }
 
   Future<AuthResult> loginPassword(String phone, String password) async {
@@ -61,7 +77,7 @@ class AuthRepository {
       auth: false,
       body: {'phone': phone, 'password': password},
     );
-    return AuthResult.fromJson(expectMap(res));
+    return _authResult(res);
   }
 
   /// Telegram bot (@prohome_bot) 6 xonali kodi orqali kirish (`POST /auth/telegram/verify`)
@@ -71,8 +87,27 @@ class AuthRepository {
       auth: false,
       body: {'otp': otp.trim()},
     );
+    return _authResult(res);
+  }
+
+  /// O'chirishga belgilangan hisobni tiklash (`POST /auth/restore-account`,
+  /// avval `send-otp` LOGIN) — oddiy login javobi qaytadi.
+  Future<AuthResult> restoreAccount(String phone, String otp) async {
+    final res = await _api.post(
+      '/auth/restore-account',
+      auth: false,
+      body: {'phone': phone, 'otp': otp},
+    );
     return AuthResult.fromJson(expectMap(res));
   }
+
+  /// "Yangidan boshlash": eski hisob butunlay arxivlanadi, telefon bo'shaydi
+  /// (`POST /auth/finalize-delete`). Qaytarib bo'lmaydi.
+  Future<void> finalizeDelete(String phone, String otp) => _api.post(
+    '/auth/finalize-delete',
+    auth: false,
+    body: {'phone': phone, 'otp': otp},
+  );
 
   Future<AuthResult> register({
     required String phone,

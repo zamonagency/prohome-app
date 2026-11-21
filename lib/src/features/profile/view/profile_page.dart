@@ -261,6 +261,39 @@ class ProfilePage extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
 
+          if (authed) ...[
+            // Faollik va maxfiylik: boost'lar, sharhlar, bloklanganlar, qurilmalar.
+            _AppleInsetGroup(
+              children: [
+                _AppleListTile(
+                  icon: CupertinoIcons.bolt_fill,
+                  iconColor: const Color(0xFFFF9500),
+                  title: s('account.boosts'),
+                  onTap: () => context.push(Routes.myBoosts),
+                ),
+                _AppleListTile(
+                  icon: CupertinoIcons.star_fill,
+                  iconColor: const Color(0xFFFFB300),
+                  title: s('account.my_reviews'),
+                  onTap: () => context.push(Routes.myReviews),
+                ),
+                _AppleListTile(
+                  icon: CupertinoIcons.hand_raised_fill,
+                  iconColor: const Color(0xFFFF3B30),
+                  title: s('account.blocked'),
+                  onTap: () => context.push(Routes.blockedUsers),
+                ),
+                _AppleListTile(
+                  icon: CupertinoIcons.device_phone_portrait,
+                  iconColor: const Color(0xFF8E8E93),
+                  title: s('account.devices'),
+                  onTap: () => context.push(Routes.devices),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
+
           // Inset Group 2: Settings (Language, Theme, Currency)
           _AppleSettingsGroup(settings: settings, s: s),
           const SizedBox(height: 16),

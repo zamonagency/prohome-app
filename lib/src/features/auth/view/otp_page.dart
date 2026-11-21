@@ -15,6 +15,7 @@ import '../../../l10n/strings.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
 import 'auth_widgets.dart';
+import 'pending_deletion_sheet.dart';
 
 class OtpPage extends ConsumerStatefulWidget {
   const OtpPage({super.key, required this.phone, this.mode = 'login'});
@@ -111,6 +112,15 @@ class _OtpPageState extends ConsumerState<OtpPage> {
             .read(authControllerProvider.notifier)
             .loginWithOtp(widget.phone, otp);
         if (mounted) context.pop(true);
+      }
+    } on PendingDeletionException {
+      if (mounted) {
+        final ok = await handlePendingDeletion(
+          context,
+          ref,
+          phone: widget.phone,
+        );
+        if (ok && mounted) context.pop(true);
       }
     } on ApiException catch (e) {
       if (mounted) showAppErrorDialog(context, e.message);

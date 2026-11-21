@@ -28,6 +28,11 @@ class NewsRepository {
     return Paginated.parse(res, NewsPost.fromJson);
   }
 
+  /// Egasi yoki admin o'chira oladi; boshqasi — 403.
+  Future<void> delete(int id) async {
+    await _api.delete('/news/$id');
+  }
+
   Future<NewsPost> byId(int id) async {
     final res = await _api.get('/news/$id');
     return NewsPost.fromJson(unwrap(res));
@@ -40,6 +45,9 @@ class NewsRepository {
       return (list is List ? list : const [])
           .whereType<Map>()
           .map((e) => NewsCategory.fromJson(Map<String, dynamic>.from(e)))
+          // Server "Hammasi" kategoriyasini birinchi qaytaradi — ilovada
+          // o'zimizning "Hammasi" chipi (filtrsiz) bor, ikki marta chiqmasin.
+          .where((c) => c.name.trim().toLowerCase() != 'hammasi')
           .toList();
     } catch (_) {
       return const [];
@@ -51,7 +59,6 @@ class NewsRepository {
     final res = await _api.get('/news/slug/$slug');
     return NewsPost.fromJson(unwrap(res));
   }
-
 }
 
 final newsRepositoryProvider = Provider<NewsRepository>(

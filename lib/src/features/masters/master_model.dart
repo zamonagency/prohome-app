@@ -80,6 +80,7 @@ class Master {
     this.ratings = const [],
     this.similar = const [],
     this.boostedUntil,
+    this.isHidden = false,
   });
 
   final int id;
@@ -104,6 +105,9 @@ class Master {
 
   /// Coin bilan "eng tepaga" chiqarilgan muddat (null — chiqarilmagan).
   final String? boostedUntil;
+
+  /// Usta profilini vaqtincha yashirgan (public ro'yxatda ko'rinmaydi).
+  final bool isHidden;
   bool get isBoosted => isBoostActive(boostedUntil);
 
   String get name => user?.fullName ?? 'Usta';
@@ -150,6 +154,7 @@ class Master {
         .map((e) => MasterRating.fromJson(Map<String, dynamic>.from(e)))
         .toList(),
     boostedUntil: j['boostedUntil']?.toString(),
+    isHidden: j['isHidden'] == true,
     similar: (j['similar'] is List ? j['similar'] as List : const [])
         .whereType<Map>()
         .map((e) => Master.fromJson(Map<String, dynamic>.from(e)))

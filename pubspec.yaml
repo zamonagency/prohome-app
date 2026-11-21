@@ -1,7 +1,7 @@
 name: prohome_b2c
 description: ProHome B2C — ko'chmas mulk, ustalar va ish e'lonlari mobil ilovasi.
 publish_to: "none"
-version: 2.0.3+19
+version: 2.0.3+20
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -51,6 +51,7 @@ dependencies:
   firebase_crashlytics: ^6.0.1
   package_info_plus: ^10.2.2
   in_app_review: ^2.0.12
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:

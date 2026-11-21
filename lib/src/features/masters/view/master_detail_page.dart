@@ -100,6 +100,7 @@ class _Body extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
       children: [
         if (isOwner) _MasterFreeStatusToggle(master: master),
+        if (isOwner) _MasterHiddenToggle(master: master),
 
         // Profile Header Card
         Container(
@@ -773,6 +774,90 @@ class _MasterSocialsSection extends ConsumerWidget {
         );
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Usta "oddiy foydalanuvchi bo'laman" deb profilini vaqtincha yashiradi —
+/// ma'lumot o'chmaydi, qayta yoqilsa yana ko'rinadi.
+class _MasterHiddenToggle extends ConsumerStatefulWidget {
+  const _MasterHiddenToggle({required this.master});
+  final Master master;
+
+  @override
+  ConsumerState<_MasterHiddenToggle> createState() =>
+      _MasterHiddenToggleState();
+}
+
+class _MasterHiddenToggleState extends ConsumerState<_MasterHiddenToggle> {
+  late bool _hidden = widget.master.isHidden;
+  bool _busy = false;
+
+  Future<void> _toggle(bool v) async {
+    setState(() {
+      _busy = true;
+      _hidden = v;
+    });
+    try {
+      await ref.read(masterRepositoryProvider).toggleHidden(widget.master.id);
+      ref.invalidate(masterDetailProvider(widget.master.id));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _hidden = !v);
+      showAppErrorDialog(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.border.withValues(alpha: 0.8)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _hidden ? CupertinoIcons.eye_slash_fill : CupertinoIcons.eye_fill,
+            color: _hidden ? context.muted : AppColors.primary,
+            size: 22,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _hidden
+                      ? s('master.profile_hidden')
+                      : s('master.profile_visible'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  s('master.profile_hidden_hint'),
+                  style: TextStyle(fontSize: 11.5, color: context.muted),
+                ),
+              ],
+            ),
+          ),
+          CupertinoSwitch(
+            // Yoqilgan — profil ko'rinadi.
+            value: !_hidden,
+            activeTrackColor: AppColors.primary,
+            onChanged: _busy ? null : (v) => _toggle(!v),
+          ),
+        ],
+      ),
     );
   }
 }

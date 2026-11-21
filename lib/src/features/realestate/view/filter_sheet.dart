@@ -36,6 +36,7 @@ class FilterSheet extends ConsumerStatefulWidget {
 
 class _FilterSheetState extends ConsumerState<FilterSheet> {
   late String? _deal = widget.initial.dealType;
+  late bool _onlyNew = widget.initial.buildingCondition == 'NEW';
   late String? _type = widget.initial.propertyType;
   late int? _rooms = widget.initial.rooms;
   late final _minCtrl = TextEditingController(
@@ -179,6 +180,29 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                           setState(() => _deal = v == 'ALL' ? null : v);
                         },
                       ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Faqat yangi binolar (`buildingCondition=NEW`).
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            s('filter.only_new_buildings'),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        CupertinoSwitch(
+                          value: _onlyNew,
+                          activeTrackColor: AppColors.primary,
+                          onChanged: (v) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _onlyNew = v);
+                          },
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 18),
 
@@ -345,6 +369,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         rooms: _rooms,
                         minPrice: min,
                         maxPrice: max,
+                        buildingCondition: _onlyNew ? 'NEW' : null,
                       ),
                     );
                   },

@@ -226,6 +226,12 @@ class MasterRepository {
   }
 
   /// Ustaning bo'sh / band holatini almashtirish (`PATCH /masters/{id}/toggle-free`)
+  /// Profilni yashirish / qayta ko'rsatish (`PATCH /masters/{id}/toggle-hidden`)
+  /// — ma'lumot o'chmaydi, faqat public ro'yxat va qidiruvdan chiqadi.
+  Future<void> toggleHidden(int id) async {
+    await _api.patch('/masters/$id/toggle-hidden');
+  }
+
   Future<void> toggleFree(int id) async {
     await _api.patch('/masters/$id/toggle-free');
   }

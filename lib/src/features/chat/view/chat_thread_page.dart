@@ -13,6 +13,7 @@ import '../../../common/widgets/protected_network_image.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
+import '../../account/account_pages.dart';
 import '../../auth/auth_controller.dart';
 import '../chat_model.dart';
 import '../chat_repository.dart';
@@ -103,9 +104,10 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
         setState(() => _hasMoreOlder = false);
       } else {
         final existingIds = _messages.map((m) => m.id).toSet();
-        final uniqueOlder = res.items
-            .where((m) => !existingIds.contains(m.id))
-            .toList();
+        // Server eng yangisini birinchi beradi — ekranda eskisi tepada.
+        final uniqueOlder =
+            res.items.where((m) => !existingIds.contains(m.id)).toList()
+              ..sort((a, b) => a.id.compareTo(b.id));
         // Yangi xabarlar sahifalarni siljitishi mumkin: faqat dublikat
         // chiqsa ham tarix tugagan degani emas — keyingi sahifaga o'tamiz.
         if (uniqueOlder.isEmpty) {
@@ -183,9 +185,11 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
           .messages(widget.chatId, page: 1, limit: 30);
       if (!mounted) return;
       setState(() {
+        // Server eng yangi xabarni BIRINCHI qaytaradi; ekranda esa yangisi
+        // pastda bo'lishi kerak — id bo'yicha o'sish tartibida.
         _messages
           ..clear()
-          ..addAll(res.items);
+          ..addAll([...res.items]..sort((a, b) => a.id.compareTo(b.id)));
         _hasMoreOlder = res.hasMore && res.items.length >= 30;
         _loading = false;
       });
@@ -239,6 +243,55 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     }
   }
 
+  /// Suhbatdoshning `User.id`si: mijoz bo'lsam — usta egasi, usta
+  /// bo'lsam — mijoz. "Mening suhbatlarim" ro'yxatidan aniqlanadi.
+  Future<int?> _peerUserId() async {
+    final me = ref.read(currentUserProvider);
+    if (me == null) return null;
+    final chats = await ref.read(chatRepositoryProvider).myChats(limit: 100);
+    final chat = chats.items.where((c) => c.id == widget.chatId).firstOrNull;
+    if (chat == null) return null;
+    final peer = chat.userId == me.id ? chat.master?.user?.id : chat.userId;
+    return peer == null || peer == 0 || peer == me.id ? null : peer;
+  }
+
+  Future<void> _openMenu() async {
+    final s = ref.read(stringsProvider);
+    final action = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        actions: [
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.pop(ctx, 'block'),
+            child: Text('${s('account.block')} / ${s('account.unblock')}'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(s('common.cancel')),
+        ),
+      ),
+    );
+    if (action != 'block' || !mounted) return;
+    try {
+      final peer = await _peerUserId();
+      if (!mounted) return;
+      if (peer == null) {
+        showAppErrorDialog(context, s('common.error'));
+        return;
+      }
+      await toggleBlockUser(
+        context,
+        ref,
+        userId: peer,
+        name: widget.title ?? s('nav.chats'),
+      );
+    } on ApiException catch (e) {
+      if (mounted) showAppErrorDialog(context, e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
@@ -246,7 +299,16 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? s('nav.chats'))),
+      appBar: AppBar(
+        title: Text(widget.title ?? s('nav.chats')),
+        actions: [
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            onPressed: _openMenu,
+            child: const Icon(CupertinoIcons.ellipsis_circle, size: 24),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(

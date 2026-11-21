@@ -111,9 +111,12 @@ class AppStrings {
       AppLang.en: 'You do not have access to this section',
     },
     'job.safety_note': {
-      AppLang.uz: 'Ish beruvchi bilan xavfsiz kelishuv: Bajariladigan ish hajmi, muddat va to‘lov tartibini oldindan aniq kelishib oling.',
-      AppLang.ru: 'Безопасная договорённость с работодателем: заранее согласуйте объём работ, сроки и порядок оплаты.',
-      AppLang.en: 'Agree on a safe deal with the employer: confirm the scope of work, deadline and payment terms in advance.',
+      AppLang.uz:
+          'Ish beruvchi bilan xavfsiz kelishuv: Bajariladigan ish hajmi, muddat va to‘lov tartibini oldindan aniq kelishib oling.',
+      AppLang.ru:
+          'Безопасная договорённость с работодателем: заранее согласуйте объём работ, сроки и порядок оплаты.',
+      AppLang.en:
+          'Agree on a safe deal with the employer: confirm the scope of work, deadline and payment terms in advance.',
     },
     'wallet.no_data': {
       AppLang.uz: 'Hamyon maʼlumotlari topilmadi',
@@ -146,8 +149,10 @@ class AppStrings {
       AppLang.en: 'Rate the quality of service',
     },
     'master.rate_hint_sub': {
-      AppLang.uz: 'Sizning fikringiz boshqa mijozlarga to‘g‘ri tanlov qilishda yordam beradi',
-      AppLang.ru: 'Ваше мнение поможет другим клиентам сделать правильный выбор',
+      AppLang.uz:
+          'Sizning fikringiz boshqa mijozlarga to‘g‘ri tanlov qilishda yordam beradi',
+      AppLang.ru:
+          'Ваше мнение поможет другим клиентам сделать правильный выбор',
       AppLang.en: 'Your opinion helps other clients make the right choice',
     },
     'master.rate_submit': {
@@ -220,21 +225,13 @@ class AppStrings {
       AppLang.ru: 'Частный дом',
       AppLang.en: 'Cottage',
     },
-    'cat.rent': {
-      AppLang.uz: 'Ijara',
-      AppLang.ru: 'Аренда',
-      AppLang.en: 'Rent',
-    },
+    'cat.rent': {AppLang.uz: 'Ijara', AppLang.ru: 'Аренда', AppLang.en: 'Rent'},
     'cat.new_building': {
       AppLang.uz: 'Yangi bino',
       AppLang.ru: 'Новостройка',
       AppLang.en: 'New building',
     },
-    'cat.dacha': {
-      AppLang.uz: 'Dacha',
-      AppLang.ru: 'Дача',
-      AppLang.en: 'Dacha',
-    },
+    'cat.dacha': {AppLang.uz: 'Dacha', AppLang.ru: 'Дача', AppLang.en: 'Dacha'},
     'cat.daily': {
       AppLang.uz: 'Mehmonxona',
       AppLang.ru: 'Гостиница',
@@ -265,11 +262,7 @@ class AppStrings {
       AppLang.ru: 'Рекомендации для вас',
       AppLang.en: 'Recommended for you',
     },
-    'common.ok': {
-      AppLang.uz: 'OK',
-      AppLang.ru: 'OK',
-      AppLang.en: 'OK',
-    },
+    'common.ok': {AppLang.uz: 'OK', AppLang.ru: 'OK', AppLang.en: 'OK'},
     'support.title': {
       AppLang.uz: 'Yordam',
       AppLang.ru: 'Поддержка',
@@ -928,11 +921,7 @@ class AppStrings {
       AppLang.ru: 'Аренда',
       AppLang.en: 'Rent',
     },
-    'badge.new': {
-      AppLang.uz: 'YANGI',
-      AppLang.ru: 'НОВОЕ',
-      AppLang.en: 'NEW',
-    },
+    'badge.new': {AppLang.uz: 'YANGI', AppLang.ru: 'НОВОЕ', AppLang.en: 'NEW'},
     'estate.type_apartment': {
       AppLang.uz: 'Kvartira',
       AppLang.ru: 'Квартира',
@@ -1122,6 +1111,213 @@ class AppStrings {
     },
 
     // ── Auth ─────────────────────────────────────────────────────────────
+    'auth.pending_deletion_title': {
+      AppLang.uz: 'Hisobingiz o‘chirishga belgilangan',
+      AppLang.ru: 'Аккаунт помечен на удаление',
+      AppLang.en: 'Your account is marked for deletion',
+    },
+    'auth.pending_deletion_body': {
+      AppLang.uz:
+          'Hisobni tiklab, avvalgidek davom etishingiz yoki uni butunlay yopib, shu raqam bilan yangidan boshlashingiz mumkin.',
+      AppLang.ru:
+          'Можно восстановить аккаунт и продолжить как раньше или закрыть его навсегда и начать заново с этим номером.',
+      AppLang.en:
+          'Restore the account and continue as before, or close it for good and start over with this number.',
+    },
+    'auth.restore_account': {
+      AppLang.uz: 'Hisobni tiklash',
+      AppLang.ru: 'Восстановить аккаунт',
+      AppLang.en: 'Restore account',
+    },
+    'auth.start_over': {
+      AppLang.uz: 'Yangidan boshlash',
+      AppLang.ru: 'Начать заново',
+      AppLang.en: 'Start over',
+    },
+    'auth.start_over_warning': {
+      AppLang.uz:
+          'Eski hisob, e’lonlar va ma’lumotlar butunlay yopiladi. Buni qaytarib bo‘lmaydi.',
+      AppLang.ru:
+          'Старый аккаунт, объявления и данные будут закрыты навсегда. Это нельзя отменить.',
+      AppLang.en:
+          'The old account, listings and data will be closed for good. This cannot be undone.',
+    },
+    'auth.start_over_done': {
+      AppLang.uz:
+          'Eski hisob yopildi. Endi shu raqam bilan yangidan ro‘yxatdan o‘tishingiz mumkin.',
+      AppLang.ru:
+          'Старый аккаунт закрыт. Теперь можно зарегистрироваться заново с этим номером.',
+      AppLang.en:
+          'The old account is closed. You can now sign up again with this number.',
+    },
+    'auth.confirm_with_code': {
+      AppLang.uz: 'Tasdiqlash uchun raqamingizga SMS kod yuboramiz.',
+      AppLang.ru: 'Для подтверждения отправим SMS-код на ваш номер.',
+      AppLang.en: 'We will text a code to your number to confirm.',
+    },
+    'auth.send_code': {
+      AppLang.uz: 'Kod yuborish',
+      AppLang.ru: 'Отправить код',
+      AppLang.en: 'Send code',
+    },
+    'story.open': {
+      AppLang.uz: 'Batafsil',
+      AppLang.ru: 'Подробнее',
+      AppLang.en: 'Learn more',
+    },
+    'common.delete': {
+      AppLang.uz: 'O‘chirish',
+      AppLang.ru: 'Удалить',
+      AppLang.en: 'Delete',
+    },
+    'account.section': {
+      AppLang.uz: 'Faollik va maxfiylik',
+      AppLang.ru: 'Активность и приватность',
+      AppLang.en: 'Activity & privacy',
+    },
+    'account.blocked': {
+      AppLang.uz: 'Bloklanganlar',
+      AppLang.ru: 'Заблокированные',
+      AppLang.en: 'Blocked users',
+    },
+    'account.blocked_empty': {
+      AppLang.uz:
+          'Hech kimni bloklamagansiz. Chatda ⋯ → "Bloklash" orqali bloklash mumkin.',
+      AppLang.ru:
+          'Вы никого не блокировали. Заблокировать можно в чате: ⋯ → «Заблокировать».',
+      AppLang.en: 'You haven\'t blocked anyone. Block from a chat: ⋯ → Block.',
+    },
+    'account.block': {
+      AppLang.uz: 'Bloklash',
+      AppLang.ru: 'Заблокировать',
+      AppLang.en: 'Block',
+    },
+    'account.unblock': {
+      AppLang.uz: 'Blokdan chiqarish',
+      AppLang.ru: 'Разблокировать',
+      AppLang.en: 'Unblock',
+    },
+    'account.block_q': {
+      AppLang.uz: '{name} bloklansinmi?',
+      AppLang.ru: 'Заблокировать {name}?',
+      AppLang.en: 'Block {name}?',
+    },
+    'account.unblock_q': {
+      AppLang.uz: '{name} blokdan chiqarilsinmi?',
+      AppLang.ru: 'Разблокировать {name}?',
+      AppLang.en: 'Unblock {name}?',
+    },
+    'account.block_body': {
+      AppLang.uz:
+          'Ikkalangiz ham bir-biringizga yoza olmaysiz va yangi chat ocha olmaysiz.',
+      AppLang.ru: 'Вы оба не сможете писать друг другу и открывать новый чат.',
+      AppLang.en:
+          'Neither of you will be able to message each other or start a new chat.',
+    },
+    'account.devices': {
+      AppLang.uz: 'Faol qurilmalar',
+      AppLang.ru: 'Активные устройства',
+      AppLang.en: 'Active devices',
+    },
+    'account.devices_empty': {
+      AppLang.uz: 'Bildirishnoma oladigan qurilma yo‘q.',
+      AppLang.ru: 'Нет устройств, получающих уведомления.',
+      AppLang.en: 'No devices receive notifications.',
+    },
+    'account.device_since': {
+      AppLang.uz: 'Ulangan:',
+      AppLang.ru: 'Подключено:',
+      AppLang.en: 'Since',
+    },
+    'account.boosts': {
+      AppLang.uz: 'Faol reklamalar',
+      AppLang.ru: 'Активное продвижение',
+      AppLang.en: 'Active boosts',
+    },
+    'account.boosts_empty': {
+      AppLang.uz: 'Hozir tepaga chiqarilgan e’lon yo‘q.',
+      AppLang.ru: 'Сейчас нет продвигаемых объявлений.',
+      AppLang.en: 'Nothing is boosted right now.',
+    },
+    'account.boost_estate': {
+      AppLang.uz: 'E’lon',
+      AppLang.ru: 'Объявление',
+      AppLang.en: 'Listing',
+    },
+    'account.boost_job': {
+      AppLang.uz: 'Ish',
+      AppLang.ru: 'Работа',
+      AppLang.en: 'Job',
+    },
+    'account.boost_master': {
+      AppLang.uz: 'Usta profili',
+      AppLang.ru: 'Профиль мастера',
+      AppLang.en: 'Pro profile',
+    },
+    'account.boost_news': {
+      AppLang.uz: 'Yangilik',
+      AppLang.ru: 'Новость',
+      AppLang.en: 'News',
+    },
+    'account.boost_days_left': {
+      AppLang.uz: '{n} kun qoldi',
+      AppLang.ru: 'Осталось {n} дн.',
+      AppLang.en: '{n} days left',
+    },
+    'account.boost_last_day': {
+      AppLang.uz: 'Bugun tugaydi',
+      AppLang.ru: 'Заканчивается сегодня',
+      AppLang.en: 'Ends today',
+    },
+    'account.days': {AppLang.uz: 'kun', AppLang.ru: 'дн.', AppLang.en: 'days'},
+    'account.until': {
+      AppLang.uz: 'tugaydi',
+      AppLang.ru: 'до',
+      AppLang.en: 'until',
+    },
+    'account.my_reviews': {
+      AppLang.uz: 'Mening sharhlarim',
+      AppLang.ru: 'Мои отзывы',
+      AppLang.en: 'My reviews',
+    },
+    'account.my_reviews_empty': {
+      AppLang.uz: 'Hali hech bir ustaga sharh yozmagansiz.',
+      AppLang.ru: 'Вы ещё не оставляли отзывов мастерам.',
+      AppLang.en: 'You haven\'t reviewed any pros yet.',
+    },
+    'account.master': {
+      AppLang.uz: 'Usta',
+      AppLang.ru: 'Мастер',
+      AppLang.en: 'Pro',
+    },
+    'account.delete_review_q': {
+      AppLang.uz: 'Sharh o‘chirilsinmi?',
+      AppLang.ru: 'Удалить отзыв?',
+      AppLang.en: 'Delete review?',
+    },
+    'master.profile_visible': {
+      AppLang.uz: 'Profil mijozlarga ko‘rinadi',
+      AppLang.ru: 'Профиль виден клиентам',
+      AppLang.en: 'Profile is visible to clients',
+    },
+    'master.profile_hidden': {
+      AppLang.uz: 'Profil yashirilgan',
+      AppLang.ru: 'Профиль скрыт',
+      AppLang.en: 'Profile is hidden',
+    },
+    'master.profile_hidden_hint': {
+      AppLang.uz:
+          'Yashirilganda ma’lumotlar o‘chmaydi, faqat ro‘yxat va qidiruvda chiqmaydi',
+      AppLang.ru:
+          'Данные не удаляются — профиль просто не показывается в списке и поиске',
+      AppLang.en:
+          'Nothing is deleted — the profile just stops appearing in lists and search',
+    },
+    'news.delete_q': {
+      AppLang.uz: 'Yangilik o‘chirilsinmi?',
+      AppLang.ru: 'Удалить новость?',
+      AppLang.en: 'Delete this post?',
+    },
     'auth.login': {
       AppLang.uz: 'Kirish',
       AppLang.ru: 'Вход',
@@ -1264,8 +1460,7 @@ class AppStrings {
           '{phone} raqamiga yuborilgan 6 xonali tasdiqlash kodini kiriting',
       AppLang.ru:
           'Введите 6-значный код подтверждения, отправленный на номер {phone}',
-      AppLang.en:
-          'Enter the 6-digit confirmation code sent to {phone}',
+      AppLang.en: 'Enter the 6-digit confirmation code sent to {phone}',
     },
     'register_flow.resend_code_timer': {
       AppLang.uz: 'Kodni qayta yuborish (00:{sec})',
@@ -1742,8 +1937,7 @@ class AppStrings {
     'become_master.exact_skills_hint': {
       AppLang.uz:
           'Ko‘nikmalarni tanlash uchun avval kasb yo‘nalishini belgilang',
-      AppLang.ru:
-          'Чтобы выбрать навыки, сначала укажите направление профессии',
+      AppLang.ru: 'Чтобы выбрать навыки, сначала укажите направление профессии',
       AppLang.en: 'To select skills, first choose a profession field',
     },
 
@@ -1807,6 +2001,41 @@ class AppStrings {
       AppLang.uz: 'Bitim va toifa',
       AppLang.ru: 'Сделка и категория',
       AppLang.en: 'Deal & category',
+    },
+    'filter.only_new_buildings': {
+      AppLang.uz: 'Faqat yangi binolar',
+      AppLang.ru: 'Только новостройки',
+      AppLang.en: 'New builds only',
+    },
+    'add_listing.posted_by': {
+      AppLang.uz: 'Kim joylashtiryapti',
+      AppLang.ru: 'Кто размещает',
+      AppLang.en: 'Posted by',
+    },
+    'add_listing.posted_owner': {
+      AppLang.uz: 'Egasi',
+      AppLang.ru: 'Собственник',
+      AppLang.en: 'Owner',
+    },
+    'add_listing.posted_realtor': {
+      AppLang.uz: 'Rieltor',
+      AppLang.ru: 'Риелтор',
+      AppLang.en: 'Realtor',
+    },
+    'add_listing.building_condition': {
+      AppLang.uz: 'Bino holati',
+      AppLang.ru: 'Тип дома',
+      AppLang.en: 'Building',
+    },
+    'add_listing.building_secondary': {
+      AppLang.uz: 'Ikkilamchi',
+      AppLang.ru: 'Вторичка',
+      AppLang.en: 'Resale',
+    },
+    'add_listing.building_new': {
+      AppLang.uz: 'Yangi bino',
+      AppLang.ru: 'Новостройка',
+      AppLang.en: 'New build',
     },
     'add_listing.property_category': {
       AppLang.uz: 'Ko‘chmas mulk toifasi',
@@ -2012,7 +2241,8 @@ class AppStrings {
       AppLang.en: 'Add photo',
     },
     'master.portfolio_empty': {
-      AppLang.uz: 'Qilgan ishlaringiz rasmlarini qo‘shing — mijozlar ko‘proq ishonadi',
+      AppLang.uz:
+          'Qilgan ishlaringiz rasmlarini qo‘shing — mijozlar ko‘proq ishonadi',
       AppLang.ru: 'Добавьте фото своих работ — клиенты будут больше доверять',
       AppLang.en: 'Add photos of your work — clients will trust you more',
     },

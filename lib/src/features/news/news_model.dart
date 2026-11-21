@@ -13,6 +13,8 @@ class NewsPost {
     this.publishedAt,
     this.viewCount = 0,
     this.companyName,
+    this.masterId,
+    this.ownerUserId,
   });
 
   final int id;
@@ -25,6 +27,12 @@ class NewsPost {
   final String? publishedAt;
   final int viewCount;
   final String? companyName;
+
+  /// Post bog'langan usta — egasi o'chira oladi (`DELETE /news/{id}`).
+  final int? masterId;
+
+  /// Bog'langan usta/ish egasining `User.id`si (javobda bo'lsa).
+  final int? ownerUserId;
 
   String get cover => mediaUrl(coverImage);
 
@@ -43,6 +51,10 @@ class NewsPost {
       companyName: j['company'] is Map
           ? j['company']['name']?.toString()
           : null,
+      masterId: asInt(j['masterId']),
+      ownerUserId:
+          asInt(j['master'] is Map ? j['master']['userId'] : null) ??
+          asInt(j['job'] is Map ? j['job']['userId'] : null),
     );
   }
 }

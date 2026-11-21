@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/account/account_pages.dart';
 import '../features/auth/auth_controller.dart';
 import '../app/settings_controller.dart';
 import '../app/theme.dart';
@@ -68,6 +69,10 @@ class Routes {
   static const editProfile = '/profile/edit';
   static const wallet = '/wallet';
   static const walletHistory = '/wallet/history';
+  static const blockedUsers = '/profile/blocked';
+  static const devices = '/profile/devices';
+  static const myBoosts = '/profile/boosts';
+  static const myReviews = '/profile/reviews';
 
   static const login = '/login';
   static const otp = '/login/otp';
@@ -306,6 +311,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.notifications,
         parentNavigatorKey: _rootKey,
         builder: (c, s) => const NotificationsPage(),
+      ),
+      GoRoute(
+        path: Routes.blockedUsers,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const BlockedUsersPage(),
+      ),
+      GoRoute(
+        path: Routes.devices,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const DevicesPage(),
+      ),
+      GoRoute(
+        path: Routes.myBoosts,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const MyBoostsPage(),
+      ),
+      GoRoute(
+        path: Routes.myReviews,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const MyReviewsPage(),
       ),
       GoRoute(
         path: Routes.wallet,

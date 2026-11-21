@@ -45,6 +45,13 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
   final _phone = TextEditingController();
 
   String _deal = 'SALE';
+
+  /// Kim joylashtiryapti: OWNER (egasi) | REALTOR — backend'da majburiy.
+  String _postedBy = 'OWNER';
+
+  /// Bino holati: SECONDARY (ikkilamchi) | NEW (yangi bino).
+  String _buildingCondition = 'SECONDARY';
+  bool get _hasBuilding => _category.propertyType != 'LAND';
   PropertyCategory _category = propertyCategories.first;
   int? _locationId;
   String? _locationName;
@@ -97,6 +104,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
               prefs.getString('${_draftPrefix}totalFloors') ?? '';
           _phone.text = prefs.getString('${_draftPrefix}phone') ?? '';
           _deal = prefs.getString('${_draftPrefix}deal') ?? 'SALE';
+          _postedBy = prefs.getString('${_draftPrefix}postedBy') ?? 'OWNER';
+          _buildingCondition =
+              prefs.getString('${_draftPrefix}buildingCondition') ??
+              'SECONDARY';
         });
       } else {
         // Mahalliy qoralama bo'lmasa, serverdagi qoralamani tekshiramiz
@@ -138,6 +149,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
             if (d['dealType'] != null) {
               _deal = d['dealType'].toString();
             }
+            if (d['postedBy'] != null) _postedBy = d['postedBy'].toString();
+            if (d['buildingCondition'] != null) {
+              _buildingCondition = d['buildingCondition'].toString();
+            }
           });
         }
       }
@@ -156,6 +171,8 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
     final totalFloors = _totalFloors.text;
     final phone = _phone.text;
     final deal = _deal;
+    final postedBy = _postedBy;
+    final building = _buildingCondition;
     SharedPreferences.getInstance()
         .then((prefs) {
           prefs.setString('${_draftPrefix}title', title);
@@ -168,23 +185,27 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
           prefs.setString('${_draftPrefix}totalFloors', totalFloors);
           prefs.setString('${_draftPrefix}phone', phone);
           prefs.setString('${_draftPrefix}deal', deal);
+          prefs.setString('${_draftPrefix}postedBy', postedBy);
+          prefs.setString('${_draftPrefix}buildingCondition', building);
         })
         .catchError((_) {});
 
     if (title.isNotEmpty || desc.isNotEmpty || price.isNotEmpty) {
       // `ref` dispose'dan keyin ishlatilmasligi uchun repozitoriyni oldindan olamiz.
       _pendingCloudSave = _saveCloudDraft(ref.read(draftsRepositoryProvider), {
-          'title': title,
-          'description': desc,
-          'price': price,
-          'areaSize': area,
-          'livingAreaSize': livingArea,
-          'roomCount': rooms,
-          'floor': floor,
-          'totalFloors': totalFloors,
-          'contactPhone': phone,
-          'dealType': deal,
-        });
+        'title': title,
+        'description': desc,
+        'price': price,
+        'areaSize': area,
+        'livingAreaSize': livingArea,
+        'roomCount': rooms,
+        'floor': floor,
+        'totalFloors': totalFloors,
+        'contactPhone': phone,
+        'dealType': deal,
+        'postedBy': postedBy,
+        'buildingCondition': building,
+      });
       unawaited(_pendingCloudSave);
     }
   }
@@ -361,30 +382,34 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
       final firstImage = _images.first;
       final firstBytes = await firstImage.readAsBytes();
 
-      final created = await ref.read(realEstateRepositoryProvider).create(
-        {
-          'title': _title.text.trim(),
-          'description': _desc.text.trim(),
-          'price': num.parse(_price.text),
-          'propertyType': _category.propertyType,
-          'dealType': _deal,
-          'sellerType': 'INDIVIDUAL',
-          'locationId': _locationId,
-          'contactPhone': normalizePhone(_phone.text),
-          'areaSize': num.parse(_area.text),
-          'roomCount': int.parse(_rooms.text),
-          if (_floor.text.isNotEmpty) 'floor': int.tryParse(_floor.text),
-          if (_totalFloors.text.isNotEmpty)
-            'totalFloors': int.tryParse(_totalFloors.text),
-          if (_isHouseLike && _plotSize.text.isNotEmpty)
-            'plotSize': num.tryParse(_plotSize.text),
-          'address': _locationName ?? '',
-          'latitude': _point!.latitude,
-          'longitude': _point!.longitude,
-        },
-        fileBytes: firstBytes,
-        filename: firstImage.name,
-      );
+      final created = await ref
+          .read(realEstateRepositoryProvider)
+          .create(
+            {
+              'title': _title.text.trim(),
+              'description': _desc.text.trim(),
+              'price': num.parse(_price.text),
+              'propertyType': _category.propertyType,
+              'dealType': _deal,
+              'sellerType': 'INDIVIDUAL',
+              'postedBy': _postedBy,
+              if (_hasBuilding) 'buildingCondition': _buildingCondition,
+              'locationId': _locationId,
+              'contactPhone': normalizePhone(_phone.text),
+              'areaSize': num.parse(_area.text),
+              'roomCount': int.parse(_rooms.text),
+              if (_floor.text.isNotEmpty) 'floor': int.tryParse(_floor.text),
+              if (_totalFloors.text.isNotEmpty)
+                'totalFloors': int.tryParse(_totalFloors.text),
+              if (_isHouseLike && _plotSize.text.isNotEmpty)
+                'plotSize': num.tryParse(_plotSize.text),
+              'address': _locationName ?? '',
+              'latitude': _point!.latitude,
+              'longitude': _point!.longitude,
+            },
+            fileBytes: firstBytes,
+            filename: firstImage.name,
+          );
 
       // Qolgan rasmlarni (agar bo'lsa) birma-bir yuklaymiz
       for (var i = 1; i < _images.length; i++) {
@@ -492,6 +517,28 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                     },
                     onChanged: (v) => setState(() => _deal = v),
                   ),
+                  const SizedBox(height: 16),
+                  _seg(
+                    label: s('add_listing.posted_by'),
+                    value: _postedBy,
+                    options: {
+                      'OWNER': s('add_listing.posted_owner'),
+                      'REALTOR': s('add_listing.posted_realtor'),
+                    },
+                    onChanged: (v) => setState(() => _postedBy = v),
+                  ),
+                  if (_hasBuilding) ...[
+                    const SizedBox(height: 16),
+                    _seg(
+                      label: s('add_listing.building_condition'),
+                      value: _buildingCondition,
+                      options: {
+                        'SECONDARY': s('add_listing.building_secondary'),
+                        'NEW': s('add_listing.building_new'),
+                      },
+                      onChanged: (v) => setState(() => _buildingCondition = v),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Text(
                     s('add_listing.property_category'),

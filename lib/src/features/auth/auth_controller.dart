@@ -121,9 +121,7 @@ class AuthController extends StateNotifier<AuthState> {
     await _cacheUser(user);
     state = AuthState(status: AuthStatus.authenticated, user: user);
     // Login oldidan mehmon sifatida saqlangan e'lonlar serverga o'tadi.
-    unawaited(
-      _ref.read(favoritesProvider.notifier).syncLocalEstatesToServer(),
-    );
+    unawaited(_ref.read(favoritesProvider.notifier).syncLocalEstatesToServer());
     // Push: shu qurilmani endi shu foydalanuvchiga bog'lab qo'yamiz.
     unawaited(_ref.read(pushNotificationsControllerProvider).registerToken());
   }
@@ -142,6 +140,14 @@ class AuthController extends StateNotifier<AuthState> {
     final r = await _repo.loginPassword(phone, password);
     await _applyAuth(r);
   }
+
+  Future<void> restoreAccount(String phone, String otp) async {
+    final r = await _repo.restoreAccount(phone, otp);
+    await _applyAuth(r);
+  }
+
+  Future<void> finalizeDelete(String phone, String otp) =>
+      _repo.finalizeDelete(phone, otp);
 
   /// Telegram bot orqali tezkor kirish
   Future<void> loginWithTelegram(String otp) async {

@@ -1,0 +1,465 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/router.dart';
+import '../../app/settings_controller.dart';
+import '../../app/theme.dart';
+import '../../common/widgets/common.dart';
+import '../../common/widgets/state_views.dart';
+import '../../core/network/api_exception.dart';
+import '../../core/utils/formatters.dart';
+import '../ratings/rating_repository.dart';
+import 'account_repository.dart';
+
+/// Barcha "Hisob" sahifalari uchun umumiy ro'yxat kartasi (ProHome uslubi).
+class _Card extends StatelessWidget {
+  const _Card({required this.child, this.onTap});
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: context.colors.surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: BorderSide(
+        color: context.border.withValues(alpha: context.isDark ? 0.35 : 0.65),
+        width: 0.5,
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.all(14), child: child),
+    ),
+  );
+}
+
+Widget _asyncList<T>({
+  required AsyncValue<List<T>> value,
+  required VoidCallback onRetry,
+  required Widget empty,
+  required Widget Function(T) item,
+  Future<void> Function()? onRefresh,
+}) => value.when(
+  loading: () => const LoadingView(),
+  error: (e, _) => ErrorView(error: e, onRetry: onRetry),
+  data: (list) => list.isEmpty
+      ? empty
+      : RefreshIndicator.adaptive(
+          onRefresh: onRefresh ?? () async => onRetry(),
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            itemCount: list.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (_, i) => item(list[i]),
+          ),
+        ),
+);
+
+// ── 4/8-band: Bloklangan foydalanuvchilar ────────────────────────────────
+
+class BlockedUsersPage extends ConsumerWidget {
+  const BlockedUsersPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(s('account.blocked'))),
+      body: _asyncList<BlockedUser>(
+        value: ref.watch(blockedUsersProvider),
+        onRetry: () => ref.invalidate(blockedUsersProvider),
+        empty: EmptyView(
+          icon: CupertinoIcons.hand_raised,
+          message: s('account.blocked_empty'),
+        ),
+        item: (b) => _Card(
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.danger.withValues(alpha: 0.12),
+                child: Text(
+                  b.name.isNotEmpty ? b.name[0].toUpperCase() : '?',
+                  style: const TextStyle(color: AppColors.danger),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      b.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    if (b.phone != null && b.phone != b.name)
+                      Text(
+                        b.phone!,
+                        style: TextStyle(color: context.muted, fontSize: 13),
+                      ),
+                  ],
+                ),
+              ),
+              CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                onPressed: () async {
+                  try {
+                    await ref.read(accountRepositoryProvider).unblock(b.userId);
+                    ref.invalidate(blockedUsersProvider);
+                  } on ApiException catch (e) {
+                    if (context.mounted) showAppErrorDialog(context, e.message);
+                  }
+                },
+                child: Text(
+                  s('account.unblock'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chat yoki profil'dan: foydalanuvchini bloklash / blokdan chiqarish.
+/// `true` — holat o'zgardi.
+Future<bool> toggleBlockUser(
+  BuildContext context,
+  WidgetRef ref, {
+  required int userId,
+  required String name,
+}) async {
+  final s = ref.read(stringsProvider);
+  final repo = ref.read(accountRepositoryProvider);
+  final list = await ref
+      .read(blockedUsersProvider.future)
+      .catchError((_) => <BlockedUser>[]);
+  final isBlocked = list.any((b) => b.userId == userId);
+  if (!context.mounted) return false;
+  final ok = await showCupertinoDialog<bool>(
+    context: context,
+    builder: (c) => CupertinoAlertDialog(
+      title: Text(
+        isBlocked
+            ? s('account.unblock_q').replaceAll('{name}', name)
+            : s('account.block_q').replaceAll('{name}', name),
+      ),
+      content: isBlocked
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(s('account.block_body')),
+            ),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.pop(c, false),
+          child: Text(s('common.cancel')),
+        ),
+        CupertinoDialogAction(
+          isDestructiveAction: !isBlocked,
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(isBlocked ? s('account.unblock') : s('account.block')),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return false;
+  try {
+    HapticFeedback.mediumImpact();
+    if (isBlocked) {
+      await repo.unblock(userId);
+    } else {
+      await repo.block(userId);
+    }
+    ref.invalidate(blockedUsersProvider);
+    return true;
+  } on ApiException catch (e) {
+    if (context.mounted) showAppErrorDialog(context, e.message);
+    return false;
+  }
+}
+
+// ── 12-band: Faol qurilmalar ─────────────────────────────────────────────
+
+class DevicesPage extends ConsumerWidget {
+  const DevicesPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(s('account.devices'))),
+      body: _asyncList<ActiveDevice>(
+        value: ref.watch(activeDevicesProvider),
+        onRetry: () => ref.invalidate(activeDevicesProvider),
+        empty: EmptyView(
+          icon: CupertinoIcons.device_phone_portrait,
+          message: s('account.devices_empty'),
+        ),
+        item: (d) {
+          final (icon, label) = switch (d.platform) {
+            'IOS' => (CupertinoIcons.device_phone_portrait, 'iPhone'),
+            'ANDROID' => (CupertinoIcons.device_phone_portrait, 'Android'),
+            'WEB' => (CupertinoIcons.globe, 'Web'),
+            _ => (CupertinoIcons.device_laptop, d.platform),
+          };
+          return _Card(
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: AppColors.primary, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        '${s('account.device_since')} ${formatDate(d.createdAt?.toIso8601String())}'
+                        '${d.tokenPreview != null ? '  ·  ${d.tokenPreview}' : ''}',
+                        style: TextStyle(color: context.muted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ── 1-band: Faol reklamalar (boost) ──────────────────────────────────────
+
+class MyBoostsPage extends ConsumerWidget {
+  const MyBoostsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(s('account.boosts'))),
+      body: _asyncList<ActiveBoost>(
+        value: ref.watch(myBoostsProvider),
+        onRetry: () => ref.invalidate(myBoostsProvider),
+        empty: EmptyView(
+          icon: CupertinoIcons.bolt,
+          message: s('account.boosts_empty'),
+        ),
+        item: (b) {
+          final (icon, label, route) = switch (b.entityType) {
+            'REAL_ESTATE' => (
+              CupertinoIcons.house_fill,
+              s('account.boost_estate'),
+              Routes.estate(b.entityId),
+            ),
+            'JOB' => (
+              CupertinoIcons.briefcase_fill,
+              s('account.boost_job'),
+              Routes.job(b.entityId),
+            ),
+            'MASTER' => (
+              CupertinoIcons.wrench_fill,
+              s('account.boost_master'),
+              Routes.master(b.entityId),
+            ),
+            'NEWS' => (
+              CupertinoIcons.news_solid,
+              s('account.boost_news'),
+              Routes.newsItem(b.entityId),
+            ),
+            _ => (CupertinoIcons.play_rectangle_fill, 'Reels', null),
+          };
+          final progress = b.days > 0
+              ? (b.daysLeft / b.days).clamp(0.0, 1.0)
+              : 0.0;
+          return _Card(
+            onTap: route == null ? null : () => context.push(route),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, color: AppColors.accent, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '$label #${b.entityId}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Text(
+                      b.daysLeft == 0
+                          ? s('account.boost_last_day')
+                          : s(
+                              'account.boost_days_left',
+                            ).replaceAll('{n}', '${b.daysLeft}'),
+                      style: const TextStyle(
+                        color: AppColors.accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    color: AppColors.accent,
+                    backgroundColor: AppColors.accent.withValues(alpha: 0.15),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${b.days} ${s('account.days')} · ${s('account.until')} ${formatDate(b.expiresAt?.toIso8601String())}',
+                  style: TextStyle(color: context.muted, fontSize: 12.5),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ── 14-band: Mening sharhlarim ───────────────────────────────────────────
+
+final _myReviewsProvider = FutureProvider.autoDispose(
+  (ref) => ref.watch(ratingRepositoryProvider).mineRaw(),
+);
+
+class MyReviewsPage extends ConsumerWidget {
+  const MyReviewsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(s('account.my_reviews'))),
+      body: _asyncList<Map<String, dynamic>>(
+        value: ref.watch(_myReviewsProvider),
+        onRetry: () => ref.invalidate(_myReviewsProvider),
+        empty: EmptyView(
+          icon: CupertinoIcons.star,
+          message: s('account.my_reviews_empty'),
+        ),
+        item: (r) {
+          final id = int.tryParse('${r['id']}') ?? 0;
+          final rating = int.tryParse('${r['rating'] ?? 0}') ?? 0;
+          final master = r['master'] is Map
+              ? Map<String, dynamic>.from(r['master'])
+              : const <String, dynamic>{};
+          final mu = master['user'] is Map
+              ? Map<String, dynamic>.from(master['user'])
+              : const <String, dynamic>{};
+          final masterId = int.tryParse(
+            '${master['id'] ?? r['masterId'] ?? ''}',
+          );
+          final name = [
+            mu['firstName'],
+            mu['lastName'],
+          ].where((e) => e != null && '$e'.trim().isNotEmpty).join(' ');
+          return _Card(
+            onTap: masterId == null
+                ? null
+                : () => context.push(Routes.master(masterId)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name.isNotEmpty ? name : s('account.master'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    for (var i = 1; i <= 5; i++)
+                      Icon(
+                        i <= rating
+                            ? CupertinoIcons.star_fill
+                            : CupertinoIcons.star,
+                        size: 15,
+                        color: const Color(0xFFFFB300),
+                      ),
+                  ],
+                ),
+                if ('${r['comment'] ?? ''}'.trim().isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text('${r['comment']}'),
+                ],
+                Row(
+                  children: [
+                    Text(
+                      formatDate(r['createdAt']?.toString()),
+                      style: TextStyle(color: context.muted, fontSize: 12.5),
+                    ),
+                    const Spacer(),
+                    CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(32, 32),
+                      onPressed: () async {
+                        final ok = await showCupertinoDialog<bool>(
+                          context: context,
+                          builder: (c) => CupertinoAlertDialog(
+                            title: Text(s('account.delete_review_q')),
+                            actions: [
+                              CupertinoDialogAction(
+                                onPressed: () => Navigator.pop(c, false),
+                                child: Text(s('common.cancel')),
+                              ),
+                              CupertinoDialogAction(
+                                isDestructiveAction: true,
+                                onPressed: () => Navigator.pop(c, true),
+                                child: Text(s('common.delete')),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok != true) return;
+                        try {
+                          await ref.read(ratingRepositoryProvider).delete(id);
+                          ref.invalidate(_myReviewsProvider);
+                        } on ApiException catch (e) {
+                          if (context.mounted) {
+                            showAppErrorDialog(context, e.message);
+                          }
+                        }
+                      },
+                      child: const Icon(
+                        CupertinoIcons.trash,
+                        size: 18,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
