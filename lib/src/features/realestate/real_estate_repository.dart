@@ -23,7 +23,11 @@ class RealEstateFilter {
     this.bbox,
     this.near,
     this.buildingCondition,
+    this.postedBy,
   });
+
+  /// `OWNER` — faqat egasidan, `REALTOR` — rieltordan.
+  final String? postedBy;
 
   final String? search;
 
@@ -61,6 +65,7 @@ class RealEstateFilter {
     if (bbox != null) ...bbox!.toQuery(),
     if (near != null) ...near!.toQuery(),
     'buildingCondition': ?buildingCondition,
+    'postedBy': ?postedBy,
   };
 
   RealEstateFilter copyWith({
@@ -76,6 +81,7 @@ class RealEstateFilter {
     Object? bbox = _sentinel,
     Object? near = _sentinel,
     Object? buildingCondition = _sentinel,
+    Object? postedBy = _sentinel,
   }) {
     return RealEstateFilter(
       search: search ?? this.search,
@@ -96,6 +102,7 @@ class RealEstateFilter {
       buildingCondition: buildingCondition == _sentinel
           ? this.buildingCondition
           : buildingCondition as String?,
+      postedBy: postedBy == _sentinel ? this.postedBy : postedBy as String?,
     );
   }
 
@@ -107,7 +114,8 @@ class RealEstateFilter {
       maxPrice == null &&
       rooms == null &&
       locationId == null &&
-      buildingCondition == null;
+      buildingCondition == null &&
+      postedBy == null;
 
   static const _sentinel = Object();
 }

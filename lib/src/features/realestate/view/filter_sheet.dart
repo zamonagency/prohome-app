@@ -37,6 +37,7 @@ class FilterSheet extends ConsumerStatefulWidget {
 class _FilterSheetState extends ConsumerState<FilterSheet> {
   late String? _deal = widget.initial.dealType;
   late bool _onlyNew = widget.initial.buildingCondition == 'NEW';
+  late String? _postedBy = widget.initial.postedBy;
   late String? _type = widget.initial.propertyType;
   late int? _rooms = widget.initial.rooms;
   late final _minCtrl = TextEditingController(
@@ -178,6 +179,45 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         onValueChanged: (v) {
                           HapticFeedback.selectionClick();
                           setState(() => _deal = v == 'ALL' ? null : v);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Kim joylashtirgan (`postedBy`).
+                    _label(s('add_listing.posted_by')),
+                    SizedBox(
+                      width: double.infinity,
+                      child: CupertinoSlidingSegmentedControl<String>(
+                        groupValue: _postedBy ?? 'ALL',
+                        backgroundColor: isDark
+                            ? const Color(0xFF2C2C2E)
+                            : const Color(0xFFE5E5EA).withValues(alpha: 0.7),
+                        thumbColor: isDark
+                            ? const Color(0xFF3A3A3C)
+                            : Colors.white,
+                        children: {
+                          for (final e in {
+                            'ALL': s('common.all'),
+                            'OWNER': s('add_listing.posted_owner'),
+                            'REALTOR': s('add_listing.posted_realtor'),
+                          }.entries)
+                            e.key: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 7,
+                              ),
+                              child: Text(
+                                e.value,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                        },
+                        onValueChanged: (v) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _postedBy = v == 'ALL' ? null : v);
                         },
                       ),
                     ),
@@ -370,6 +410,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         minPrice: min,
                         maxPrice: max,
                         buildingCondition: _onlyNew ? 'NEW' : null,
+                        postedBy: _postedBy,
                       ),
                     );
                   },
