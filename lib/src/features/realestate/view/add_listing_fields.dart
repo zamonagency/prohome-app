@@ -1,0 +1,234 @@
+part of 'add_listing_page.dart';
+
+extension _AddListingFields on _AddListingPageState {
+  Widget _sectionCard({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required List<Widget> children,
+    bool required = false,
+    bool dense = false,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.all(dense ? 16 : 18),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: context.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: color, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15.5,
+                  ),
+                ),
+              ),
+              if (required)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.danger.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    ref.read(stringsProvider)('add_listing.required_badge'),
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: dense ? 14 : 18),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _amenity(
+    IconData icon,
+    String label,
+    List<String> options,
+    String? value,
+    ValueChanged<String?> onChanged, {
+    bool isLast = false,
+  }) {
+    return Container(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 14, top: isLast ? 0 : 0),
+      margin: EdgeInsets.only(bottom: isLast ? 0 : 14),
+      decoration: isLast
+          ? null
+          : BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.border)),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 14, color: AppColors.primary),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: options
+                .map(
+                  (o) => AppleFilterChip(
+                    label: o,
+                    selected: value == o,
+                    onTap: () => onChanged(value == o ? null : o),
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _text(
+    TextEditingController c,
+    String label, {
+    bool required = false,
+    bool number = false,
+    bool decimal = false,
+    int maxLines = 1,
+    IconData? icon,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            required ? '$label *' : label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: context.muted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: c,
+            maxLines: maxLines,
+            keyboardType: number
+                ? TextInputType.numberWithOptions(decimal: decimal)
+                : TextInputType.text,
+            inputFormatters: number
+                ? [
+                    FilteringTextInputFormatter.allow(
+                      decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
+                    ),
+                  ]
+                : null,
+            decoration: InputDecoration(
+              prefixIcon: icon != null ? Icon(icon, size: 20) : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _seg({
+    required String label,
+    required String value,
+    required Map<String, String> options,
+    required ValueChanged<String> onChanged,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: context.muted,
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: CupertinoSlidingSegmentedControl<String>(
+            groupValue: value,
+            backgroundColor: isDark
+                ? const Color(0xFF2C2C2E)
+                : const Color(0xFFE5E5EA).withValues(alpha: 0.7),
+            thumbColor: isDark ? const Color(0xFF3A3A3C) : Colors.white,
+            children: options.map(
+              (k, v) => MapEntry(
+                k,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    v,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            onValueChanged: (val) {
+              if (val != null) {
+                HapticFeedback.selectionClick();
+                onChanged(val);
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

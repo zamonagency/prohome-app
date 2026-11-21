@@ -1,0 +1,234 @@
+part of 'master_detail_page.dart';
+
+void _openRatingDialog(BuildContext context, WidgetRef ref, int masterId) {
+  Navigator.of(context).push(
+    CupertinoPageRoute<void>(
+      builder: (ctx) => MasterRatingPage(masterId: masterId, ref: ref),
+    ),
+  );
+}
+
+class MasterRatingPage extends StatefulWidget {
+  const MasterRatingPage({
+    super.key,
+    required this.masterId,
+    required this.ref,
+  });
+
+  final int masterId;
+  final WidgetRef ref;
+
+  @override
+  State<MasterRatingPage> createState() => _MasterRatingPageState();
+}
+
+class _MasterRatingPageState extends State<MasterRatingPage> {
+  int _rating = 5;
+  final _comment = TextEditingController();
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  Future<MasterRating?> _findMyRating(MasterRepository repo) async {
+    final me = widget.ref.read(currentUserProvider)?.id;
+    if (me == null) return null;
+    final page = await repo.ratings(widget.masterId, limit: 100);
+    for (final r in page.items) {
+      if (r.userId == me) return r;
+    }
+    return null;
+  }
+
+  String _ratingLabel(int r) => switch (r) {
+    5 => "A'lo darajada! ⭐⭐⭐⭐⭐",
+    4 => 'Yaxshi ⭐⭐⭐⭐',
+    3 => "O'rtacha ⭐⭐⭐",
+    2 => 'Qoniqarsiz ⭐⭐',
+    _ => 'Yomon ⭐',
+  };
+
+  Future<void> _submit() async {
+    setState(() => _submitting = true);
+    try {
+      final repo = widget.ref.read(masterRepositoryProvider);
+      final mine = await _findMyRating(repo);
+      await repo.submitRating(
+        masterId: widget.masterId,
+        rating: _rating,
+        comment: _comment.text,
+        existingRatingId: mine?.id,
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+        widget.ref.invalidate(masterDetailProvider(widget.masterId));
+        widget.ref.invalidate(masterRatingsListProvider(widget.masterId));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.ref.read(stringsProvider)('master.rate_thanks'),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _submitting = false);
+        unawaited(showAppErrorDialog(context, e.toString()));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final border = isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.ref.read(stringsProvider)('master.rate_title')),
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Tooltip(
+            message: 'Yopish',
+            child: Icon(CupertinoIcons.xmark, size: 22),
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: border, width: 0.8),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      widget.ref.read(stringsProvider)(
+                        'master.rate_hint_title',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.ref.read(stringsProvider)('master.rate_hint_sub'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: context.muted,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (i) {
+                        final star = i + 1;
+                        final active = star <= _rating;
+                        return GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _rating = star);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Icon(
+                              active
+                                  ? CupertinoIcons.star_fill
+                                  : CupertinoIcons.star,
+                              color: active
+                                  ? const Color(0xFFFFB300)
+                                  : context.muted.withValues(alpha: 0.4),
+                              size: 40,
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _ratingLabel(_rating),
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFFF9500),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: border, width: 0.8),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: TextField(
+                  controller: _comment,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    hintText:
+                        'Fikringiz, tavsiya yoki izohingizni yozing (ixtiyoriy)...',
+                    filled: false,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 52,
+                child: CupertinoButton(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(16),
+                  padding: EdgeInsets.zero,
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting
+                      ? const CupertinoActivityIndicator(
+                          color: Colors.white,
+                          radius: 12,
+                        )
+                      : Text(
+                          widget.ref.read(stringsProvider)(
+                            'master.rate_submit',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
