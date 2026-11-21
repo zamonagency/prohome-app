@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 import '../../core/network/api_exception.dart';
 import 'app_buttons.dart';
@@ -29,10 +30,11 @@ class AppErrorWidget extends StatelessWidget {
         message ??
         (error is ApiException
             ? (error as ApiException).message
-            : 'Xatolik yuz berdi. Qayta urinib ko‘ring.');
+            : stringsOf(context)('error.generic_retry'));
 
     final effectiveTitle =
-        title ?? (isNet ? 'Internet bilan aloqa yo‘q' : 'Xatolik yuz berdi');
+        title ??
+        stringsOf(context)(isNet ? 'error.no_internet' : 'common.error');
 
     return Center(
       child: SingleChildScrollView(
@@ -74,7 +76,7 @@ class AppErrorWidget extends StatelessWidget {
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.xxl),
               AppPrimaryButton(
-                title: 'Qayta urinish',
+                title: stringsOf(context)('common.retry'),
                 icon: CupertinoIcons.arrow_clockwise,
                 onPressed: onRetry,
                 isFullWidth: false,

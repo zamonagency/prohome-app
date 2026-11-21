@@ -214,7 +214,7 @@ class _Body extends ConsumerWidget {
                         ),
                         Pill(
                           label: master.workType.isTeam
-                              ? 'Jamoa'
+                              ? s('master.team')
                               : s('master.single'),
                           dense: true,
                         ),
@@ -235,7 +235,9 @@ class _Body extends ConsumerWidget {
             Expanded(
               child: _StatCard(
                 icon: CupertinoIcons.rosette,
-                title: '${master.experience} yil',
+                title: s(
+                  'master.years',
+                ).replaceAll('{n}', '${master.experience}'),
                 subtitle: s('master.exp_title'),
               ),
             ),
@@ -246,8 +248,8 @@ class _Body extends ConsumerWidget {
                 iconColor: const Color(0xFFFFB300),
                 title: master.avgRating > 0
                     ? master.avgRating.toStringAsFixed(1)
-                    : 'Yangi',
-                subtitle: 'Reyting',
+                    : s('master.rating_new'),
+                subtitle: s('master.rating'),
               ),
             ),
             const SizedBox(width: 10),
@@ -255,7 +257,7 @@ class _Body extends ConsumerWidget {
               child: _StatCard(
                 icon: CupertinoIcons.eye_fill,
                 title: '${master.viewCount}',
-                subtitle: 'Ko‘rishlar',
+                subtitle: s('master.views'),
               ),
             ),
           ],
@@ -512,7 +514,7 @@ class _Body extends ConsumerWidget {
                         children: [
                           Text(
                             r.authorName.isEmpty
-                                ? 'Foydalanuvchi'
+                                ? s('common.user')
                                 : r.authorName,
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),

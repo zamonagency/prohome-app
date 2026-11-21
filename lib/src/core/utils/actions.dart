@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/settings_controller.dart';
+
 Future<void> dialPhone(BuildContext context, String phone) async {
   final clean = phone.replaceAll(RegExp(r'[^0-9+]'), '');
   if (clean.isEmpty) return;
@@ -10,7 +12,9 @@ Future<void> dialPhone(BuildContext context, String phone) async {
     await launchUrl(uri);
   } else if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Qo‘ng‘iroq qilib bo‘lmadi: $clean')),
+      SnackBar(
+        content: Text('${stringsOf(context)('action.call_failed')}: $clean'),
+      ),
     );
   }
 }
@@ -24,9 +28,9 @@ Future<void> openTelegram(BuildContext context, String phone) async {
   if (await canLaunchUrl(uri)) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } else if (context.mounted) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Telegram topilmadi')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(stringsOf(context)('action.telegram_not_found'))),
+    );
   }
 }
 
@@ -36,9 +40,11 @@ Future<void> openUrlExternal(BuildContext context, String url) async {
   if (await canLaunchUrl(uri)) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } else if (context.mounted) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Ochib bo‘lmadi: $url')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${stringsOf(context)('action.open_failed')}: $url'),
+      ),
+    );
   }
 }
 

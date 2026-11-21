@@ -245,9 +245,9 @@ class ProfilePage extends ConsumerWidget {
                         color: AppColors.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        'Qo‘shilish',
-                        style: TextStyle(
+                      child: Text(
+                        s('profile.join'),
+                        style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,

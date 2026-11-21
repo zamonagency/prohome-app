@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 
 export 'app_buttons.dart';
@@ -497,7 +498,7 @@ Future<void> showAppErrorDialog(
   return showCupertinoDialog<void>(
     context: context,
     builder: (ctx) => CupertinoAlertDialog(
-      title: Text(title ?? 'Xatolik'),
+      title: Text(title ?? stringsOf(context)('common.error')),
       content: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(

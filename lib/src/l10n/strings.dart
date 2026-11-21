@@ -1318,6 +1318,86 @@ class AppStrings {
       AppLang.ru: 'Удалить новость?',
       AppLang.en: 'Delete this post?',
     },
+    'action.call_failed': {
+      AppLang.uz: 'Qo‘ng‘iroq qilib bo‘lmadi',
+      AppLang.ru: 'Не удалось позвонить',
+      AppLang.en: 'Couldn\'t place the call',
+    },
+    'action.telegram_not_found': {
+      AppLang.uz: 'Telegram topilmadi',
+      AppLang.ru: 'Telegram не найден',
+      AppLang.en: 'Telegram not found',
+    },
+    'action.open_failed': {
+      AppLang.uz: 'Ochib bo‘lmadi',
+      AppLang.ru: 'Не удалось открыть',
+      AppLang.en: 'Couldn\'t open',
+    },
+    'error.generic_retry': {
+      AppLang.uz: 'Xatolik yuz berdi. Qayta urinib ko‘ring.',
+      AppLang.ru: 'Произошла ошибка. Попробуйте ещё раз.',
+      AppLang.en: 'Something went wrong. Please try again.',
+    },
+    'error.no_internet': {
+      AppLang.uz: 'Internet bilan aloqa yo‘q',
+      AppLang.ru: 'Нет подключения к интернету',
+      AppLang.en: 'No internet connection',
+    },
+    're.realtor_agency': {
+      AppLang.uz: 'Rieltor / Agentlik',
+      AppLang.ru: 'Риелтор / агентство',
+      AppLang.en: 'Realtor / agency',
+    },
+    're.floor': {
+      AppLang.uz: 'Qavat',
+      AppLang.ru: 'Этаж',
+      AppLang.en: 'Floor',
+    },
+    're.area_m2': {
+      AppLang.uz: 'Maydon, m²',
+      AppLang.ru: 'Площадь, м²',
+      AppLang.en: 'Area, m²',
+    },
+    'master.years': {
+      AppLang.uz: '{n} yil',
+      AppLang.ru: '{n} лет',
+      AppLang.en: '{n} yrs',
+    },
+    'master.rating_new': {
+      AppLang.uz: 'Yangi',
+      AppLang.ru: 'Новый',
+      AppLang.en: 'New',
+    },
+    'master.rating': {
+      AppLang.uz: 'Reyting',
+      AppLang.ru: 'Рейтинг',
+      AppLang.en: 'Rating',
+    },
+    'master.views': {
+      AppLang.uz: 'Ko‘rishlar',
+      AppLang.ru: 'Просмотры',
+      AppLang.en: 'Views',
+    },
+    'common.user': {
+      AppLang.uz: 'Foydalanuvchi',
+      AppLang.ru: 'Пользователь',
+      AppLang.en: 'User',
+    },
+    'profile.join': {
+      AppLang.uz: 'Qo‘shilish',
+      AppLang.ru: 'Присоединиться',
+      AppLang.en: 'Join',
+    },
+    'photo.camera': {
+      AppLang.uz: 'Kameradan suratga olish',
+      AppLang.ru: 'Сделать фото',
+      AppLang.en: 'Take a photo',
+    },
+    'photo.gallery': {
+      AppLang.uz: 'Galereyadan tanlash',
+      AppLang.ru: 'Выбрать из галереи',
+      AppLang.en: 'Choose from gallery',
+    },
     'auth.login': {
       AppLang.uz: 'Kirish',
       AppLang.ru: 'Вход',

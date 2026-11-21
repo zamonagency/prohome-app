@@ -236,12 +236,12 @@ class _SpecGrid extends StatelessWidget {
       if (item.postedBy == 'OWNER') return s('add_listing.posted_owner');
       if (item.postedBy == 'REALTOR') return s('add_listing.posted_realtor');
       if (item.sellerType == 'INDIVIDUAL' || item.sellerType == 'OWNER') {
-        return 'Egasi';
+        return s('add_listing.posted_owner');
       }
       if (item.companyName != null && item.companyName!.trim().isNotEmpty) {
         return item.companyName!.trim();
       }
-      return 'Rieltor / Agentlik';
+      return s('re.realtor_agency');
     }
 
     String propType() {
@@ -267,12 +267,12 @@ class _SpecGrid extends StatelessWidget {
       if (item.roomCount > 0)
         _SpecRowItem(label: s('re.rooms'), value: '${item.roomCount}'),
       if (item.floor != null)
-        _SpecRowItem(label: 'Qavat', value: '${item.floor}'),
+        _SpecRowItem(label: s('re.floor'), value: '${item.floor}'),
       if (item.totalFloors != null && item.totalFloors! > 0)
         _SpecRowItem(label: s('re.floors'), value: '${item.totalFloors}'),
       if (item.areaSize > 0)
         _SpecRowItem(
-          label: 'Maydon, m²',
+          label: s('re.area_m2'),
           value:
               '${item.areaSize % 1 == 0 ? item.areaSize.toInt() : item.areaSize}',
         ),

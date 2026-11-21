@@ -114,6 +114,10 @@ final stringsProvider = Provider<AppStrings>((ref) {
   return AppStrings(ref.watch(localeProvider));
 });
 
+/// `ref` yo'q joylar (oddiy funksiyalar, StatelessWidget) uchun tarjimalar.
+AppStrings stringsOf(BuildContext context) =>
+    ProviderScope.containerOf(context, listen: false).read(stringsProvider);
+
 final currencyProvider = Provider<AppCurrency>(
   (ref) => ref.watch(settingsProvider.select((s) => s.currency)),
 );
