@@ -278,7 +278,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: isDark
                                   ? const Color(0xFF2C2C2E)
@@ -313,7 +313,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Container(
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: isDark
                                   ? const Color(0xFF2C2C2E)

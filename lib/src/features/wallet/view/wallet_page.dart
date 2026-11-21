@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -95,7 +96,7 @@ class _WalletBody extends ConsumerWidget {
         const SizedBox(height: 22),
 
         _SectionTitle(s('wallet.earn_title')),
-        Container(
+        DecoratedBox(
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -467,7 +468,7 @@ class _InviteCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(13),
                     padding: EdgeInsets.zero,
                     onPressed: () async {
-                      HapticFeedback.lightImpact();
+                      unawaited(HapticFeedback.lightImpact());
                       await Clipboard.setData(ClipboardData(text: code));
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

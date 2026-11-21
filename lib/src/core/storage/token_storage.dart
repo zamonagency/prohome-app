@@ -2,8 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStorage {
   TokenStorage([FlutterSecureStorage? storage])
-    : _storage =
-          storage ?? const FlutterSecureStorage(aOptions: AndroidOptions());
+    : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 

@@ -26,11 +26,7 @@ class ApiClient {
     _dio.interceptors.add(_authInterceptor());
     if (Env.enableHttpLogs) {
       _dio.interceptors.add(
-        LogInterceptor(
-          requestBody: true,
-          responseBody: false,
-          logPrint: (o) => _log(o.toString()),
-        ),
+        LogInterceptor(requestBody: true, logPrint: (o) => _log(o.toString())),
       );
     }
     _tunePersistentConnections(_dio);
@@ -142,7 +138,7 @@ class ApiClient {
     String path, {
     required FormData form,
     String method = 'POST',
-  }) => _request(method, path, body: form, auth: true, isMultipart: true);
+  }) => _request(method, path, body: form, isMultipart: true);
 
   Future<dynamic> _request(
     String method,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,9 +42,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   Future<void> _continue() async {
     if (!isValidPhone(_fullPhone)) {
-      showAppErrorDialog(
-        context,
-        ref.read(stringsProvider)('auth.enter_phone_full'),
+      unawaited(
+        showAppErrorDialog(
+          context,
+          ref.read(stringsProvider)('auth.enter_phone_full'),
+        ),
       );
       return;
     }
@@ -51,9 +54,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     try {
       if (_usePassword) {
         if (_password.text.trim().isEmpty) {
-          showAppErrorDialog(
-            context,
-            ref.read(stringsProvider)('auth.enter_password'),
+          unawaited(
+            showAppErrorDialog(
+              context,
+              ref.read(stringsProvider)('auth.enter_password'),
+            ),
           );
           return;
         }
@@ -70,17 +75,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final ok = await context.push<bool>(
         '${Routes.otp}?phone=${Uri.encodeComponent(_fullPhone)}&mode=login',
       );
-      if (ok == true && mounted) context.pop(true);
+      if ((ok ?? false) && mounted) context.pop(true);
     } on PendingDeletionException {
       if (mounted) {
         final ok = await handlePendingDeletion(context, ref, phone: _fullPhone);
         if (ok && mounted) context.pop(true);
       }
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } catch (_) {
       if (mounted) {
-        showAppErrorDialog(context, ref.read(stringsProvider)('common.error'));
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('common.error'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -90,7 +100,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _forgotPassword() async {
     final s = ref.read(stringsProvider);
     if (!isValidPhone(_fullPhone)) {
-      showAppErrorDialog(context, s('auth.enter_phone_first'));
+      unawaited(showAppErrorDialog(context, s('auth.enter_phone_first')));
       return;
     }
     setState(() => _busy = true);
@@ -102,12 +112,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final ok = await context.push<bool>(
         '${Routes.otp}?phone=${Uri.encodeComponent(_fullPhone)}&mode=reset',
       );
-      if (ok == true && mounted) context.pop(true);
+      if ((ok ?? false) && mounted) context.pop(true);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } catch (_) {
       if (mounted) {
-        showAppErrorDialog(context, ref.read(stringsProvider)('common.error'));
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('common.error'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -224,14 +239,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (mounted) context.pop(true);
     } on PendingDeletionException {
       if (mounted) {
-        final ok = await handlePendingDeletion(context, ref, phone: null);
+        final ok = await handlePendingDeletion(context, ref);
         if (ok && mounted) context.pop(true);
       }
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } catch (_) {
       if (mounted) {
-        showAppErrorDialog(context, ref.read(stringsProvider)('common.error'));
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('common.error'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -525,11 +545,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           vertical: 4,
                         ),
                         onPressed: () async {
-                          HapticFeedback.lightImpact();
+                          unawaited(HapticFeedback.lightImpact());
                           final ok = await context.push<bool>(
                             Routes.registerFlow,
                           );
-                          if (ok == true && context.mounted) context.pop(true);
+                          if ((ok ?? false) && context.mounted) {
+                            context.pop(true);
+                          }
                         },
                         child: Text(
                           s('auth.register'),

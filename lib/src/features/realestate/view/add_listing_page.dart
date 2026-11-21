@@ -4,8 +4,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,10 +14,10 @@ import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/common.dart';
-import '../../../l10n/strings.dart';
 import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_repository.dart';
 import '../drafts_repository.dart';
@@ -270,9 +270,11 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
       setState(() => _images.addAll(picked));
     } catch (_) {
       if (mounted) {
-        showAppErrorDialog(
-          context,
-          ref.read(stringsProvider)('add_listing.pick_image_failed'),
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('add_listing.pick_image_failed'),
+          ),
         );
       }
     }
@@ -361,7 +363,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
   Future<void> _submit() async {
     final err = _validate();
     if (err != null) {
-      showAppErrorDialog(context, err);
+      unawaited(showAppErrorDialog(context, err));
       return;
     }
     setState(() => _busy = true);
@@ -403,7 +405,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
           final bytes = await _images[i].readAsBytes();
           await ref
               .read(realEstateRepositoryProvider)
-              .uploadImage(created.id, bytes, _images[i].name, isMain: false);
+              .uploadImage(created.id, bytes, _images[i].name);
         } catch (_) {}
       }
 
@@ -427,7 +429,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
       );
       if (mounted) context.pop(created.id);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -822,10 +824,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
             padding: EdgeInsets.zero,
             onPressed: _busy ? null : _submit,
             child: _busy
-                ? const CupertinoActivityIndicator(
-                    color: Colors.white,
-                    radius: 10,
-                  )
+                ? const CupertinoActivityIndicator(color: Colors.white)
                 : Text(
                     s('common.save'),
                     style: const TextStyle(
@@ -925,15 +924,15 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
           ),
         AppPressable(
           onTap: () async {
-            HapticFeedback.lightImpact();
+            unawaited(HapticFeedback.lightImpact());
             final source = await pushPhotoSourcePicker(
               context,
               title: ref.read(stringsProvider)('add_listing.add_photo'),
             );
             if (source == ImageSource.gallery) {
-              _pickImages();
+              unawaited(_pickImages());
             } else if (source == ImageSource.camera) {
-              _takePhoto();
+              unawaited(_takePhoto());
             }
           },
           child: Container(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
@@ -60,6 +61,6 @@ final jobRepositoryProvider = Provider<JobRepository>(
 final jobDetailProvider = FutureProvider.family<Job, int>((ref, id) async {
   final repo = ref.watch(jobRepositoryProvider);
   final j = await repo.byId(id);
-  repo.recordView(id);
+  unawaited(repo.recordView(id));
   return j;
 });

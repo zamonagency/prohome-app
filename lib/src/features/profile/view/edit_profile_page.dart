@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +43,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   }
 
   Future<void> _save() async {
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     setState(() => _busy = true);
     try {
       final patch = <String, dynamic>{
@@ -71,12 +72,14 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       );
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } catch (e) {
       if (mounted) {
-        showAppErrorDialog(
-          context,
-          '${ref.read(stringsProvider)('common.error')}: $e',
+        unawaited(
+          showAppErrorDialog(
+            context,
+            '${ref.read(stringsProvider)('common.error')}: $e',
+          ),
         );
       }
     } finally {
@@ -185,10 +188,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               padding: EdgeInsets.zero,
               onPressed: _busy ? null : _save,
               child: _busy
-                  ? const CupertinoActivityIndicator(
-                      color: Colors.white,
-                      radius: 10,
-                    )
+                  ? const CupertinoActivityIndicator(color: Colors.white)
                   : Text(
                       s('common.save'),
                       style: const TextStyle(

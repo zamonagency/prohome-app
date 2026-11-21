@@ -29,7 +29,6 @@ void main() {
                 items: ['Item 1', 'Item 2', 'Item 3'],
                 total: 3,
                 page: page,
-                limit: 20,
               ),
               itemBuilder: (ctx, item, i) => Text(item),
             ),

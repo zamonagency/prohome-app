@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../common/widgets/card_grid.dart';
 import '../../../app/settings_controller.dart';
 import '../../../common/constants/illustrations.dart';
+import '../../../common/widgets/card_grid.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/paged_list.dart';
 import '../../masters/master_repository.dart';

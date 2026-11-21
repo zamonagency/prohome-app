@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../common/widgets/card_grid.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
+import '../../../common/widgets/card_grid.dart';
 import '../../../common/widgets/paged_list.dart';
 import '../../auth/auth_controller.dart';
 import '../real_estate_repository.dart';

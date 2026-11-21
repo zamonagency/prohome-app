@@ -5,6 +5,15 @@ import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 
 class AppNotification {
+  factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
+    id: asInt(j['id']) ?? 0,
+    title: asString(j['title'], asString(j['heading'])),
+    body: asString(j['body'], asString(j['message'], asString(j['content']))),
+    category: j['category']?.toString(),
+    isRead: asBool(j['isRead'] ?? j['read']),
+    createdAt: j['createdAt']?.toString(),
+    data: j['data'] is Map ? Map<String, dynamic>.from(j['data']) : const {},
+  );
   const AppNotification({
     required this.id,
     this.title = '',
@@ -24,16 +33,6 @@ class AppNotification {
 
   String? get entityType => data['entityType']?.toString();
   int? get entityId => asInt(data['entityId']);
-
-  factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
-    id: asInt(j['id']) ?? 0,
-    title: asString(j['title'], asString(j['heading'])),
-    body: asString(j['body'], asString(j['message'], asString(j['content']))),
-    category: j['category']?.toString(),
-    isRead: asBool(j['isRead'] ?? j['read']),
-    createdAt: j['createdAt']?.toString(),
-    data: j['data'] is Map ? Map<String, dynamic>.from(j['data']) : const {},
-  );
 }
 
 class NotificationsRepository {

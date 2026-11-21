@@ -76,9 +76,10 @@ class PushNotificationsController {
       );
 
       unawaited(
-        FirebaseMessaging.instance
-            .requestPermission(alert: true, badge: true, sound: true)
-            .then((_) {}, onError: (_) {}),
+        FirebaseMessaging.instance.requestPermission().then(
+          (_) {},
+          onError: (_) {},
+        ),
       );
 
       if (kDebugMode) {
@@ -111,7 +112,6 @@ class PushNotificationsController {
             contentTitle: n.title,
           ),
           ticker: n.title,
-          autoCancel: true,
         ),
         iOS: const DarwinNotificationDetails(),
       ),
@@ -172,6 +172,4 @@ class PushNotificationsController {
 }
 
 final pushNotificationsControllerProvider =
-    Provider<PushNotificationsController>(
-      (ref) => PushNotificationsController(ref),
-    );
+    Provider<PushNotificationsController>(PushNotificationsController.new);

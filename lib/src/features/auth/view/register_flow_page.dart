@@ -68,9 +68,11 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
 
   Future<void> _sendOtp() async {
     if (!isValidPhone(_fullPhone)) {
-      showAppErrorDialog(
-        context,
-        ref.read(stringsProvider)('auth.enter_phone_full'),
+      unawaited(
+        showAppErrorDialog(
+          context,
+          ref.read(stringsProvider)('auth.enter_phone_full'),
+        ),
       );
       return;
     }
@@ -83,7 +85,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
       setState(() => _step = 1);
       _startResendTimer();
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -96,7 +98,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
           .sendOtp(_fullPhone, OtpPurpose.register);
       _startResendTimer();
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     }
   }
 
@@ -122,9 +124,11 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
   Future<void> _finish() async {
     final pass = _password.text;
     if (pass.isNotEmpty && pass.length < 6) {
-      showAppErrorDialog(
-        context,
-        ref.read(stringsProvider)('auth.password_too_short'),
+      unawaited(
+        showAppErrorDialog(
+          context,
+          ref.read(stringsProvider)('auth.password_too_short'),
+        ),
       );
       return;
     }
@@ -146,7 +150,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
       if (otpError) {
         setState(() => _step = 1);
       }
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -154,7 +158,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
 
   Future<void> _openLogin() async {
     final ok = await context.push<bool>(Routes.login);
-    if (ok == true && mounted) context.pop(true);
+    if ((ok ?? false) && mounted) context.pop(true);
   }
 
   void _back() {
@@ -248,7 +252,6 @@ class _StepHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
           title,
@@ -425,7 +428,6 @@ class _OtpStep extends StatelessWidget {
         ),
         ApplePinInput(
           controller: controller,
-          autofocus: true,
           onChanged: (_) {},
           onCompleted: (_) => onSubmit(),
         ),
@@ -496,7 +498,7 @@ class _InfoStep extends StatelessWidget {
           title: s('register_flow.info_title'),
           subtitle: s('register_flow.info_subtitle'),
         ),
-        Container(
+        DecoratedBox(
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: BorderRadius.circular(18),

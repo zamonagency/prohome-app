@@ -82,16 +82,18 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         );
       }
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     }
   }
 
   Future<void> _verify() async {
     final otp = _ctrl.text.trim();
     if (otp.length < 6) {
-      showAppErrorDialog(
-        context,
-        ref.read(stringsProvider)('auth.enter_otp_6digits'),
+      unawaited(
+        showAppErrorDialog(
+          context,
+          ref.read(stringsProvider)('auth.enter_otp_6digits'),
+        ),
       );
       return;
     }
@@ -101,12 +103,12 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         final ok = await context.push<bool>(
           '${Routes.register}?phone=${Uri.encodeComponent(widget.phone)}&otp=$otp',
         );
-        if (ok == true && mounted) context.pop(true);
+        if ((ok ?? false) && mounted) context.pop(true);
       } else if (widget.mode == 'reset') {
         final ok = await context.push<bool>(
           '${Routes.resetPasswordNew}?phone=${Uri.encodeComponent(widget.phone)}&otp=$otp',
         );
-        if (ok == true && mounted) context.pop(true);
+        if ((ok ?? false) && mounted) context.pop(true);
       } else {
         await ref
             .read(authControllerProvider.notifier)
@@ -123,10 +125,15 @@ class _OtpPageState extends ConsumerState<OtpPage> {
         if (ok && mounted) context.pop(true);
       }
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } catch (_) {
       if (mounted) {
-        showAppErrorDialog(context, ref.read(stringsProvider)('common.error'));
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('common.error'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -222,7 +229,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
 
                   ApplePinInput(
                     controller: _ctrl,
-                    autofocus: true,
                     onChanged: (val) {
                       setState(() {});
                     },

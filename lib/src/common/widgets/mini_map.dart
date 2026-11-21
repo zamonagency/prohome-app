@@ -61,7 +61,7 @@ class MiniMap extends StatelessWidget {
             Positioned(
               right: 10,
               bottom: 10,
-              child: Container(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,

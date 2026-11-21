@@ -123,7 +123,7 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     if (!_firstDone && _loading) {
-      return const SkeletonList(count: 6);
+      return const SkeletonList();
     }
     if (_items.isEmpty && _error != null) {
       return ErrorView(error: _error!, onRetry: refresh);

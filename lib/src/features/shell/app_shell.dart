@@ -63,7 +63,6 @@ class AppShell extends ConsumerWidget {
                 color: isDark
                     ? const Color(0xFF38383A)
                     : const Color(0xFFEBEBF0),
-                width: 1.0,
               ),
             ),
             child: Row(

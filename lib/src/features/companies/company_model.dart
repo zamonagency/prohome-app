@@ -2,6 +2,14 @@ import '../../common/models/paginated.dart';
 import '../../core/utils/media.dart';
 
 class Complex {
+  factory Complex.fromJson(Map<String, dynamic> j) => Complex(
+    id: asInt(j['id']) ?? 0,
+    name: asString(j['nameUz'], asString(j['nameRu'], asString(j['name']))),
+    address: asString(j['address']),
+    images: asStringList(j['images']),
+    latitude: asDouble(j['latitude']),
+    longitude: asDouble(j['longitude']),
+  );
   const Complex({
     required this.id,
     this.name = '',
@@ -18,18 +26,23 @@ class Complex {
   final double? longitude;
 
   String get cover => images.isEmpty ? '' : mediaUrl(images.first);
-
-  factory Complex.fromJson(Map<String, dynamic> j) => Complex(
-    id: asInt(j['id']) ?? 0,
-    name: asString(j['nameUz'], asString(j['nameRu'], asString(j['name']))),
-    address: asString(j['address']),
-    images: asStringList(j['images']),
-    latitude: asDouble(j['latitude']),
-    longitude: asDouble(j['longitude']),
-  );
 }
 
 class Company {
+  factory Company.fromJson(Map<String, dynamic> j) => Company(
+    id: asInt(j['id']) ?? 0,
+    name: asString(j['name']),
+    phone: j['phone']?.toString(),
+    logo: j['logo']?.toString(),
+    description: j['description']?.toString(),
+    website: j['website']?.toString(),
+    isVerified: asBool(j['isVerified']),
+    viewCount: asInt(j['viewCount']) ?? 0,
+    complexes: (j['complexes'] is List ? j['complexes'] as List : const [])
+        .whereType<Map>()
+        .map((e) => Complex.fromJson(Map<String, dynamic>.from(e)))
+        .toList(),
+  );
   const Company({
     required this.id,
     this.name = '',
@@ -53,19 +66,4 @@ class Company {
   final List<Complex> complexes;
 
   String get logoUrl => mediaUrl(logo);
-
-  factory Company.fromJson(Map<String, dynamic> j) => Company(
-    id: asInt(j['id']) ?? 0,
-    name: asString(j['name']),
-    phone: j['phone']?.toString(),
-    logo: j['logo']?.toString(),
-    description: j['description']?.toString(),
-    website: j['website']?.toString(),
-    isVerified: asBool(j['isVerified']),
-    viewCount: asInt(j['viewCount']) ?? 0,
-    complexes: (j['complexes'] is List ? j['complexes'] as List : const [])
-        .whereType<Map>()
-        .map((e) => Complex.fromJson(Map<String, dynamic>.from(e)))
-        .toList(),
-  );
 }

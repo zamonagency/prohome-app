@@ -15,6 +15,15 @@ import '../news/news_model.dart';
 import '../realestate/real_estate_model.dart';
 
 class HomeBanner {
+  factory HomeBanner.fromJson(Map<String, dynamic> j) => HomeBanner(
+    id: asInt(j['id']) ?? 0,
+    image: mediaUrl((j['mediaUrl'] ?? j['image'])?.toString()),
+    link: j['link']?.toString(),
+    title: j['title']?.toString(),
+    location: j['location']?.toString(),
+    order: asInt(j['order']) ?? 0,
+    isActive: j['isActive'] == null ? true : asBool(j['isActive']),
+  );
   const HomeBanner({
     required this.id,
     this.image = '',
@@ -31,19 +40,15 @@ class HomeBanner {
   final String? location;
   final int order;
   final bool isActive;
-
-  factory HomeBanner.fromJson(Map<String, dynamic> j) => HomeBanner(
-    id: asInt(j['id']) ?? 0,
-    image: mediaUrl((j['mediaUrl'] ?? j['image'])?.toString()),
-    link: j['link']?.toString(),
-    title: j['title']?.toString(),
-    location: j['location']?.toString(),
-    order: asInt(j['order']) ?? 0,
-    isActive: j['isActive'] == null ? true : asBool(j['isActive']),
-  );
 }
 
 class HomeCategory {
+  factory HomeCategory.fromJson(Map<String, dynamic> j) => HomeCategory(
+    key: j['key']?.toString() ?? '',
+    name: j['name']?.toString() ?? '',
+    description: j['description']?.toString() ?? '',
+    count: asInt(j['count']) ?? 0,
+  );
   const HomeCategory({
     required this.key,
     required this.name,
@@ -54,16 +59,16 @@ class HomeCategory {
   final String name;
   final String description;
   final int count;
-
-  factory HomeCategory.fromJson(Map<String, dynamic> j) => HomeCategory(
-    key: j['key']?.toString() ?? '',
-    name: j['name']?.toString() ?? '',
-    description: j['description']?.toString() ?? '',
-    count: asInt(j['count']) ?? 0,
-  );
 }
 
 class HomeStats {
+  factory HomeStats.fromJson(Map<String, dynamic> j) => HomeStats(
+    estates:
+        asInt(j['realEstates'] ?? j['totalRealEstates'] ?? j['estates']) ?? 0,
+    masters: asInt(j['masters'] ?? j['totalMasters']) ?? 0,
+    jobs: asInt(j['jobs'] ?? j['totalJobs']) ?? 0,
+    companies: asInt(j['companies'] ?? j['totalCompanies']) ?? 0,
+  );
   const HomeStats({
     this.estates = 0,
     this.masters = 0,
@@ -74,14 +79,6 @@ class HomeStats {
   final int masters;
   final int jobs;
   final int companies;
-
-  factory HomeStats.fromJson(Map<String, dynamic> j) => HomeStats(
-    estates:
-        asInt(j['realEstates'] ?? j['totalRealEstates'] ?? j['estates']) ?? 0,
-    masters: asInt(j['masters'] ?? j['totalMasters']) ?? 0,
-    jobs: asInt(j['jobs'] ?? j['totalJobs']) ?? 0,
-    companies: asInt(j['companies'] ?? j['totalCompanies']) ?? 0,
-  );
 }
 
 class HomeBundle {
@@ -108,16 +105,6 @@ class HomeBundle {
 }
 
 class RecommendationBundle {
-  const RecommendationBundle({
-    this.realEstates = const [],
-    this.masters = const [],
-    this.jobs = const [],
-  });
-
-  final List<RealEstate> realEstates;
-  final List<Master> masters;
-  final List<Job> jobs;
-
   factory RecommendationBundle.fromJson(Map<String, dynamic> j) =>
       RecommendationBundle(
         realEstates: ((j['realEstates'] as List?) ?? const [])
@@ -133,6 +120,15 @@ class RecommendationBundle {
             .map((e) => Job.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
       );
+  const RecommendationBundle({
+    this.realEstates = const [],
+    this.masters = const [],
+    this.jobs = const [],
+  });
+
+  final List<RealEstate> realEstates;
+  final List<Master> masters;
+  final List<Job> jobs;
 }
 
 class HomeRepository {
@@ -291,7 +287,7 @@ class HomeRepository {
 
   Future<RecommendationBundle> fetchForYou() async {
     try {
-      final res = await _api.get('/for-you', auth: true);
+      final res = await _api.get('/for-you');
       if (res is Map) {
         return RecommendationBundle.fromJson(Map<String, dynamic>.from(res));
       }

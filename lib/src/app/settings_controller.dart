@@ -9,7 +9,7 @@ enum AppCurrency { uzs, usd }
 
 extension AppCurrencyX on AppCurrency {
   String get code => name;
-  String get symbol => this == AppCurrency.usd ? "\$" : "so'm";
+  String get symbol => this == AppCurrency.usd ? '\$' : "so'm";
   static AppCurrency fromCode(String? c) =>
       c == 'uzs' ? AppCurrency.uzs : AppCurrency.usd;
 }

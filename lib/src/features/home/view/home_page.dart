@@ -206,7 +206,6 @@ class HomePage extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: HGridScroller(
-            rows: 2,
             itemWidth: 172,
             visibleColumns: 2,
             minItemWidth: 150,
@@ -230,7 +229,6 @@ class HomePage extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: HGridScroller(
-            rows: 2,
             itemWidth: 172,
             visibleColumns: 2,
             minItemWidth: 150,
@@ -254,7 +252,6 @@ class HomePage extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: HGridScroller(
-            rows: 2,
             itemWidth: 150,
             visibleColumns: 2,
             minItemWidth: 132,

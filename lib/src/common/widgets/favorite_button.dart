@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,7 +37,7 @@ class FavoriteButton extends ConsumerWidget {
     );
 
     Future<void> toggle() async {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       final added = await ref.read(favoritesProvider.notifier).toggle(kind, id);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -56,7 +57,7 @@ class FavoriteButton extends ConsumerWidget {
         button: true,
         toggled: isFav,
         label: semanticLabel,
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.45),
             shape: BoxShape.circle,

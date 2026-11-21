@@ -3,34 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/account/account_pages.dart';
-import '../features/auth/auth_controller.dart';
 import '../app/settings_controller.dart';
 import '../app/theme.dart';
+import '../features/account/account_pages.dart';
+import '../features/auth/auth_controller.dart';
 import '../features/auth/view/become_master_page.dart';
 import '../features/auth/view/login_page.dart';
 import '../features/auth/view/otp_page.dart';
 import '../features/auth/view/register_flow_page.dart';
 import '../features/auth/view/register_page.dart';
 import '../features/auth/view/reset_password_page.dart';
+import '../features/catalog/catalog_page.dart';
 import '../features/chat/view/chat_thread_page.dart';
 import '../features/chat/view/chats_page.dart';
-import '../features/support/view/support_page.dart';
-import '../features/companies/view/company_detail_page.dart';
 import '../features/companies/view/companies_page.dart';
+import '../features/companies/view/company_detail_page.dart';
 import '../features/favorites/view/favorites_page.dart';
 import '../features/home/view/home_page.dart';
 import '../features/jobs/view/job_detail_page.dart';
 import '../features/jobs/view/jobs_page.dart';
 import '../features/map/map_page.dart';
 import '../features/map/region_detail_page.dart';
+import '../features/masters/view/master_detail_page.dart';
+import '../features/masters/view/masters_page.dart';
 import '../features/newbuilds/view/newbuilds_page.dart';
 import '../features/newbuilds/view/room_detail_page.dart';
 import '../features/news/view/news_detail_page.dart';
 import '../features/news/view/news_page.dart';
 import '../features/notifications/view/notifications_page.dart';
-import '../features/masters/view/master_detail_page.dart';
-import '../features/masters/view/masters_page.dart';
 import '../features/profile/view/edit_profile_page.dart';
 import '../features/profile/view/profile_page.dart';
 import '../features/realestate/real_estate_repository.dart';
@@ -39,8 +39,8 @@ import '../features/realestate/view/real_estate_detail_page.dart';
 import '../features/realestate/view/real_estate_list_page.dart';
 import '../features/search/view/search_page.dart';
 import '../features/shell/app_shell.dart';
+import '../features/support/view/support_page.dart';
 import '../features/wallet/view/wallet_page.dart';
-import '../features/catalog/catalog_page.dart';
 
 class Routes {
   static const home = '/';
@@ -141,7 +141,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootKey,
     initialLocation: Routes.home,
-    debugLogDiagnostics: false,
     redirect: (context, state) => webLinkToAppPath(state.uri),
     routes: [
       ShellRoute(
@@ -404,7 +403,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 Future<bool> ensureAuth(BuildContext context, WidgetRef ref) async {
   if (ref.read(isAuthenticatedProvider)) return true;
   final ok = await context.push<bool>(Routes.registerFlow);
-  return ok == true && ref.read(isAuthenticatedProvider);
+  return (ok ?? false) && ref.read(isAuthenticatedProvider);
 }
 
 String? webLinkToAppPath(Uri uri) {

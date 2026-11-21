@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,14 +79,16 @@ Future<bool> handlePendingDeletion(
       restore: choice == _Choice.restore,
     ),
   );
-  if (done == true && choice == _Choice.startOver && context.mounted) {
-    showAppErrorDialog(
-      context,
-      s('auth.start_over_done'),
-      title: s('auth.start_over'),
+  if ((done ?? false) && choice == _Choice.startOver && context.mounted) {
+    unawaited(
+      showAppErrorDialog(
+        context,
+        s('auth.start_over_done'),
+        title: s('auth.start_over'),
+      ),
     );
   }
-  return done == true && choice == _Choice.restore;
+  return (done ?? false) && choice == _Choice.restore;
 }
 
 class _OtpConfirmSheet extends ConsumerStatefulWidget {

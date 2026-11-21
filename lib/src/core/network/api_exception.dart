@@ -1,21 +1,6 @@
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode, this.messages = const []});
-
-  final String message;
-  final int? statusCode;
-  final List<String> messages;
-
-  bool get isNetwork =>
-      statusCode == null || statusCode == 0 || statusCode == 503;
-  bool get isUnauthorized => statusCode == 401;
-  bool get isServer => (statusCode ?? 0) >= 500;
-  bool get isTimeout => statusCode == 408;
-
-  @override
-  String toString() => 'ApiException($statusCode): $message';
-
   factory ApiException.fromDio(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
@@ -74,6 +59,20 @@ class ApiException implements Exception {
       messages: parsed,
     );
   }
+  ApiException(this.message, {this.statusCode, this.messages = const []});
+
+  final String message;
+  final int? statusCode;
+  final List<String> messages;
+
+  bool get isNetwork =>
+      statusCode == null || statusCode == 0 || statusCode == 503;
+  bool get isUnauthorized => statusCode == 401;
+  bool get isServer => (statusCode ?? 0) >= 500;
+  bool get isTimeout => statusCode == 408;
+
+  @override
+  String toString() => 'ApiException($statusCode): $message';
 }
 
 Map<String, dynamic> expectMap(dynamic raw) {

@@ -120,7 +120,7 @@ class _SupportPageState extends ConsumerState<SupportPage>
   Future<void> _sendText() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     setState(() => _sending = true);
     try {
       final r = await ref

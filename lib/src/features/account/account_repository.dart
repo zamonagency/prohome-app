@@ -5,11 +5,6 @@ import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 
 class BlockedUser {
-  const BlockedUser({required this.userId, required this.name, this.phone});
-  final int userId;
-  final String name;
-  final String? phone;
-
   factory BlockedUser.fromJson(Map<String, dynamic> j) {
     final b = j['blocked'] is Map ? Map<String, dynamic>.from(j['blocked']) : j;
     final name = [
@@ -22,9 +17,19 @@ class BlockedUser {
       phone: b['phone']?.toString(),
     );
   }
+  const BlockedUser({required this.userId, required this.name, this.phone});
+  final int userId;
+  final String name;
+  final String? phone;
 }
 
 class ActiveDevice {
+  factory ActiveDevice.fromJson(Map<String, dynamic> j) => ActiveDevice(
+    id: int.tryParse('${j['id']}') ?? 0,
+    platform: '${j['platform'] ?? ''}'.toUpperCase(),
+    createdAt: DateTime.tryParse('${j['createdAt'] ?? ''}')?.toLocal(),
+    tokenPreview: j['tokenPreview']?.toString(),
+  );
   const ActiveDevice({
     required this.id,
     required this.platform,
@@ -35,16 +40,17 @@ class ActiveDevice {
   final String platform;
   final DateTime? createdAt;
   final String? tokenPreview;
-
-  factory ActiveDevice.fromJson(Map<String, dynamic> j) => ActiveDevice(
-    id: int.tryParse('${j['id']}') ?? 0,
-    platform: '${j['platform'] ?? ''}'.toUpperCase(),
-    createdAt: DateTime.tryParse('${j['createdAt'] ?? ''}')?.toLocal(),
-    tokenPreview: j['tokenPreview']?.toString(),
-  );
 }
 
 class ActiveBoost {
+  factory ActiveBoost.fromJson(Map<String, dynamic> j) => ActiveBoost(
+    id: int.tryParse('${j['id']}') ?? 0,
+    entityType: '${j['entityType'] ?? ''}',
+    entityId: int.tryParse('${j['entityId']}') ?? 0,
+    days: int.tryParse('${j['days'] ?? 0}') ?? 0,
+    daysLeft: int.tryParse('${j['daysLeft'] ?? 0}') ?? 0,
+    expiresAt: DateTime.tryParse('${j['expiresAt'] ?? ''}')?.toLocal(),
+  );
   const ActiveBoost({
     required this.id,
     required this.entityType,
@@ -60,15 +66,6 @@ class ActiveBoost {
   final int days;
   final int daysLeft;
   final DateTime? expiresAt;
-
-  factory ActiveBoost.fromJson(Map<String, dynamic> j) => ActiveBoost(
-    id: int.tryParse('${j['id']}') ?? 0,
-    entityType: '${j['entityType'] ?? ''}',
-    entityId: int.tryParse('${j['entityId']}') ?? 0,
-    days: int.tryParse('${j['days'] ?? 0}') ?? 0,
-    daysLeft: int.tryParse('${j['daysLeft'] ?? 0}') ?? 0,
-    expiresAt: DateTime.tryParse('${j['expiresAt'] ?? ''}')?.toLocal(),
-  );
 }
 
 List<Map<String, dynamic>> _list(dynamic res) {

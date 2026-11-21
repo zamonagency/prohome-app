@@ -50,6 +50,16 @@ class LocationsRepository {
 }
 
 class LocationNode {
+  factory LocationNode.fromJson(Map<String, dynamic> j) => LocationNode(
+    id: asInt(j['id']) ?? 0,
+    name: asString(j['name']),
+    type: asString(j['type'], 'REGION'),
+    parentId: asInt(j['parentId']),
+    children: (j['children'] is List ? j['children'] as List : const [])
+        .whereType<Map>()
+        .map((e) => LocationNode.fromJson(Map<String, dynamic>.from(e)))
+        .toList(),
+  );
   const LocationNode({
     required this.id,
     required this.name,
@@ -63,17 +73,6 @@ class LocationNode {
   final String type;
   final int? parentId;
   final List<LocationNode> children;
-
-  factory LocationNode.fromJson(Map<String, dynamic> j) => LocationNode(
-    id: asInt(j['id']) ?? 0,
-    name: asString(j['name']),
-    type: asString(j['type'], 'REGION'),
-    parentId: asInt(j['parentId']),
-    children: (j['children'] is List ? j['children'] as List : const [])
-        .whereType<Map>()
-        .map((e) => LocationNode.fromJson(Map<String, dynamic>.from(e)))
-        .toList(),
-  );
 }
 
 final locationsRepositoryProvider = Provider<LocationsRepository>(

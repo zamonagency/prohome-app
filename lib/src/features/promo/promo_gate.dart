@@ -102,7 +102,7 @@ class _PromoGateState extends ConsumerState<PromoGate> {
   Future<void> _open(String link) async {
     _close();
     if (link.startsWith('/')) {
-      ref.read(routerProvider).push(link);
+      unawaited(ref.read(routerProvider).push(link));
       return;
     }
     final uri = Uri.tryParse(link);
@@ -311,7 +311,7 @@ class _StoryViewerState extends ConsumerState<_StoryViewer>
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          if (story.title?.isNotEmpty == true)
+                          if (story.title?.isNotEmpty ?? false)
                             Expanded(
                               child: Text(
                                 story.title!,

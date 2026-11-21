@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -115,9 +116,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       });
     }
     try {
-      final res = await ref
-          .read(notificationsRepositoryProvider)
-          .list(page: 1, limit: 20);
+      final res = await ref.read(notificationsRepositoryProvider).list();
       if (!mounted) return;
       setState(() {
         _items
@@ -143,7 +142,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       final nextPage = _page + 1;
       final res = await ref
           .read(notificationsRepositoryProvider)
-          .list(page: nextPage, limit: 20);
+          .list(page: nextPage);
       if (!mounted) return;
       setState(() {
         _page = nextPage;
@@ -187,7 +186,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               minimumSize: const Size(0, 32),
               onPressed: () async {
-                HapticFeedback.lightImpact();
+                unawaited(HapticFeedback.lightImpact());
                 await ref.read(notificationsRepositoryProvider).markAllRead();
                 ref.invalidate(unreadCountProvider);
                 await _load(refresh: true);
@@ -225,7 +224,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               ),
             )
           : _loading
-          ? const SkeletonList(count: 6, height: 76)
+          ? const SkeletonList(height: 76)
           : _error != null && _items.isEmpty
           ? ErrorView(error: _error!, onRetry: () => _load(refresh: true))
           : _items.isEmpty
@@ -244,9 +243,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   if (i >= _items.length) {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Center(
-                        child: CupertinoActivityIndicator(radius: 10),
-                      ),
+                      child: Center(child: CupertinoActivityIndicator()),
                     );
                   }
                   final n = _items[i];

@@ -90,7 +90,7 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
     final hasLeading = isHome || customLeading != null || icon != null;
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.surface,
         border: Border(

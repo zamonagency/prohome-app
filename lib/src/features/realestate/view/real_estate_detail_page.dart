@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/settings_controller.dart';
-import '../../../l10n/strings.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/favorite_button.dart';
@@ -15,15 +14,16 @@ import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../favorites/favorites_controller.dart';
 import '../../home/recently_viewed_controller.dart';
-import '../real_estate_model.dart';
-import '../real_estate_repository.dart';
-import '../widgets/real_estate_card.dart';
 import '../../wallet/view/wallet_sheets.dart';
 import '../../wallet/wallet_model.dart';
 import '../../wallet/widgets/wallet_widgets.dart';
+import '../real_estate_model.dart';
+import '../real_estate_repository.dart';
+import '../widgets/real_estate_card.dart';
 
 class RealEstateDetailPage extends ConsumerWidget {
   const RealEstateDetailPage({super.key, required this.id});

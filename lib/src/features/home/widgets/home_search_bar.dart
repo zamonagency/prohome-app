@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,13 +45,15 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
   }
 
   Future<void> _openFilter() async {
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final res = await FilterSheet.show(context, const RealEstateFilter());
     if (res == null || !mounted) return;
     final q = _ctrl.text.trim();
-    context.push(
-      Routes.estates,
-      extra: q.isEmpty ? res : res.copyWith(search: q),
+    unawaited(
+      context.push(
+        Routes.estates,
+        extra: q.isEmpty ? res : res.copyWith(search: q),
+      ),
     );
   }
 

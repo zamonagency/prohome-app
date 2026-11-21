@@ -34,7 +34,7 @@ class _ImageGalleryState extends State<ImageGallery> {
     final imgs = widget.images.isEmpty ? [''] : widget.images;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    Widget content = Stack(
+    final Widget content = Stack(
       fit: StackFit.expand,
       children: [
         PageView.builder(
@@ -238,10 +238,6 @@ class RoundedImage extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => AppNetworkImage(
-    raw: raw,
-    height: height,
-    radius: AppTheme.radius,
-    fit: BoxFit.cover,
-  );
+  Widget build(BuildContext context) =>
+      AppNetworkImage(raw: raw, height: height, radius: AppTheme.radius);
 }

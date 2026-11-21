@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,9 +10,9 @@ import '../../../common/widgets/common.dart';
 import '../../../common/widgets/image_gallery.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/network/api_exception.dart';
 import '../../auth/auth_controller.dart';
 import '../news_repository.dart';
 
@@ -59,7 +60,9 @@ class NewsDetailPage extends ConsumerWidget {
                   await ref.read(newsRepositoryProvider).delete(id);
                   if (context.mounted) Navigator.of(context).maybePop();
                 } on ApiException catch (e) {
-                  if (context.mounted) showAppErrorDialog(context, e.message);
+                  if (context.mounted) {
+                    unawaited(showAppErrorDialog(context, e.message));
+                  }
                 }
               },
             ),

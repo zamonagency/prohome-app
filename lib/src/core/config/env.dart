@@ -33,7 +33,6 @@ class Env {
 
   static const String telegramBotUsername = String.fromEnvironment(
     'TELEGRAM_BOT',
-    defaultValue: '',
   );
 
   static const int playIntegrityCloudProjectNumber = int.fromEnvironment(

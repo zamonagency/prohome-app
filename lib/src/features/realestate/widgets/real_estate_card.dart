@@ -3,10 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../wallet/widgets/wallet_widgets.dart';
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
-import '../../../l10n/strings.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
@@ -15,7 +13,9 @@ import '../../../common/widgets/money_text.dart';
 import '../../../core/config/env.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/strings.dart';
 import '../../favorites/favorites_controller.dart';
+import '../../wallet/widgets/wallet_widgets.dart';
 import '../real_estate_model.dart';
 
 String dealLabel(String deal, AppStrings s) =>
@@ -61,7 +61,7 @@ class RealEstateCard extends ConsumerWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 10,
-                  child: AppNetworkImage(raw: item.cover, radius: 0),
+                  child: AppNetworkImage(raw: item.cover),
                 ),
                 Positioned(
                   left: 10,

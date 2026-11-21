@@ -1,6 +1,20 @@
 import '../../common/models/paginated.dart';
 
 class Wallet {
+  factory Wallet.fromJson(Map<String, dynamic> j) => Wallet(
+    balance: asInt(j['balance']) ?? 0,
+    currencyName: asString(j['currencyName'], 'Coin'),
+    currentStreak: asInt(j['currentStreak']) ?? 0,
+    longestStreak: asInt(j['longestStreak']) ?? 0,
+    referralCode: asString(j['referralCode']),
+    recent:
+        (j['recentTransactions'] is List
+                ? j['recentTransactions'] as List
+                : const [])
+            .whereType<Map>()
+            .map((e) => WalletTx.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+  );
   const Wallet({
     this.balance = 0,
     this.currencyName = 'Coin',
@@ -17,26 +31,19 @@ class Wallet {
   final int longestStreak;
   final String referralCode;
   final List<WalletTx> recent;
-
-  factory Wallet.fromJson(Map<String, dynamic> j) => Wallet(
-    balance: asInt(j['balance']) ?? 0,
-    currencyName: asString(j['currencyName'], 'Coin'),
-    currentStreak: asInt(j['currentStreak']) ?? 0,
-    longestStreak: asInt(j['longestStreak']) ?? 0,
-    referralCode: asString(j['referralCode']),
-    recent:
-        (j['recentTransactions'] is List
-                ? j['recentTransactions'] as List
-                : const [])
-            .whereType<Map>()
-            .map((e) => WalletTx.fromJson(Map<String, dynamic>.from(e)))
-            .toList(),
-  );
 }
 
 enum WalletTxType { signup, referral, daily, topup, boost, admin, other }
 
 class WalletTx {
+  factory WalletTx.fromJson(Map<String, dynamic> j) => WalletTx(
+    id: asInt(j['id']) ?? 0,
+    type: _type(j['type']?.toString()),
+    amount: asInt(j['amount']) ?? 0,
+    balanceAfter: asInt(j['balanceAfter']) ?? 0,
+    description: j['description']?.toString(),
+    createdAt: j['createdAt']?.toString(),
+  );
   const WalletTx({
     required this.id,
     required this.type,
@@ -64,15 +71,6 @@ class WalletTx {
     'ADMIN_ADJUSTMENT' => WalletTxType.admin,
     _ => WalletTxType.other,
   };
-
-  factory WalletTx.fromJson(Map<String, dynamic> j) => WalletTx(
-    id: asInt(j['id']) ?? 0,
-    type: _type(j['type']?.toString()),
-    amount: asInt(j['amount']) ?? 0,
-    balanceAfter: asInt(j['balanceAfter']) ?? 0,
-    description: j['description']?.toString(),
-    createdAt: j['createdAt']?.toString(),
-  );
 }
 
 enum BoostTarget { realEstate, job, master }

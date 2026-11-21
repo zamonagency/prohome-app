@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,14 +37,14 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
     if (_password.text.trim().length < 6) {
-      showAppErrorDialog(context, s('auth.password_too_short'));
+      unawaited(showAppErrorDialog(context, s('auth.password_too_short')));
       return;
     }
     if (_password.text != _confirm.text) {
-      showAppErrorDialog(context, s('auth.passwords_dont_match'));
+      unawaited(showAppErrorDialog(context, s('auth.passwords_dont_match')));
       return;
     }
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     setState(() => _busy = true);
     try {
       await ref
@@ -70,7 +71,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       );
       if (mounted) context.pop(true);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

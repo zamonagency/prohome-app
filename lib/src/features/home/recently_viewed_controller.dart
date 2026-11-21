@@ -10,6 +10,13 @@ import '../realestate/real_estate_model.dart';
 enum RecentKind { estate, master }
 
 class RecentEntry {
+  factory RecentEntry.fromJson(Map<String, dynamic> j) => RecentEntry(
+    kind: j['kind'] == 'master' ? RecentKind.master : RecentKind.estate,
+    id: (j['id'] as num?)?.toInt() ?? 0,
+    title: (j['title'] ?? '').toString(),
+    subtitle: (j['subtitle'] ?? '').toString(),
+    image: (j['image'] ?? '').toString(),
+  );
   const RecentEntry({
     required this.kind,
     required this.id,
@@ -31,14 +38,6 @@ class RecentEntry {
     'subtitle': subtitle,
     'image': image,
   };
-
-  factory RecentEntry.fromJson(Map<String, dynamic> j) => RecentEntry(
-    kind: j['kind'] == 'master' ? RecentKind.master : RecentKind.estate,
-    id: (j['id'] as num?)?.toInt() ?? 0,
-    title: (j['title'] ?? '').toString(),
-    subtitle: (j['subtitle'] ?? '').toString(),
-    image: (j['image'] ?? '').toString(),
-  );
 
   String get _dedupeKey => '${kind.name}:$id';
 }

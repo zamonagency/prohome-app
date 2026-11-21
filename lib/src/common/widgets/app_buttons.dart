@@ -42,7 +42,7 @@ class AppPrimaryButton extends StatelessWidget {
       ),
       child: Center(
         child: isLoading
-            ? const CupertinoActivityIndicator(radius: 10, color: Colors.white)
+            ? const CupertinoActivityIndicator(color: Colors.white)
             : Row(
                 mainAxisSize: isFullWidth ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -186,7 +186,6 @@ class AppOutlineButton extends StatelessWidget {
         color: Colors.transparent,
         border: Border.all(
           color: isEnabled ? border : border.withValues(alpha: 0.4),
-          width: 1,
         ),
         borderRadius: borderRadius ?? AppRadius.roundedMd,
       ),

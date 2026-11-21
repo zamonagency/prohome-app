@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,11 +36,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
     if (_first.text.trim().isEmpty) {
-      showAppErrorDialog(context, s('auth.enter_name'));
+      unawaited(showAppErrorDialog(context, s('auth.enter_name')));
       return;
     }
     if (_password.text.isNotEmpty && _password.text.length < 6) {
-      showAppErrorDialog(context, s('auth.password_too_short'));
+      unawaited(showAppErrorDialog(context, s('auth.password_too_short')));
       return;
     }
     setState(() => _busy = true);
@@ -55,7 +56,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           );
       if (mounted) context.pop(true);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -96,7 +97,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Container(
+                  DecoratedBox(
                     decoration: BoxDecoration(
                       color: context.isDark
                           ? const Color(0xFF1C1C1E)

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,7 @@ class MasterRepository {
         'limit': limit,
         if (search?.isNotEmpty ?? false) 'search': search,
         'skillTypeId': ?skillTypeId,
-        if (onlyFree == true) 'isFree': true,
+        if (onlyFree ?? false) 'isFree': true,
         if (workType != null)
           'workType': workType.isTeam ? 'TEAM' : 'INDIVIDUAL',
       },
@@ -268,7 +269,7 @@ final masterDetailProvider = FutureProvider.family<Master, int>((
 ) async {
   final repo = ref.watch(masterRepositoryProvider);
   final m = await repo.byId(id);
-  repo.recordView(id);
+  unawaited(repo.recordView(id));
   return m;
 });
 

@@ -2,6 +2,23 @@ import 'location.dart';
 import 'paginated.dart';
 
 class AppUser {
+  factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
+    id: asInt(j['id']) ?? 0,
+    phone: j['phone']?.toString(),
+    email: j['email']?.toString(),
+    firstName: j['firstName']?.toString(),
+    lastName: j['lastName']?.toString(),
+    profileImg: j['profileImg']?.toString(),
+    role: asString(j['role'], 'USER'),
+    status: asString(j['status'], 'ACTIVE'),
+    locationId: asInt(j['locationId']),
+    location: j['location'] is Map
+        ? AppLocation.fromJson(Map<String, dynamic>.from(j['location']))
+        : null,
+    masterId: j['master'] is Map
+        ? asInt(j['master']['id'])
+        : asInt(j['masterId']),
+  );
   const AppUser({
     required this.id,
     this.phone,
@@ -45,24 +62,6 @@ class AppUser {
   }
 
   bool get isMaster => role == 'MASTER' || masterId != null;
-
-  factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
-    id: asInt(j['id']) ?? 0,
-    phone: j['phone']?.toString(),
-    email: j['email']?.toString(),
-    firstName: j['firstName']?.toString(),
-    lastName: j['lastName']?.toString(),
-    profileImg: j['profileImg']?.toString(),
-    role: asString(j['role'], 'USER'),
-    status: asString(j['status'], 'ACTIVE'),
-    locationId: asInt(j['locationId']),
-    location: j['location'] is Map
-        ? AppLocation.fromJson(Map<String, dynamic>.from(j['location']))
-        : null,
-    masterId: j['master'] is Map
-        ? asInt(j['master']['id'])
-        : asInt(j['masterId']),
-  );
 
   Map<String, dynamic> toJson() => {
     'id': id,

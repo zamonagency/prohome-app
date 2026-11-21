@@ -3,6 +3,38 @@ import '../../common/models/paginated.dart';
 import '../../common/models/user.dart';
 
 class Job {
+  factory Job.fromJson(Map<String, dynamic> j) {
+    final skillType = j['skillType'] is Map
+        ? Map<String, dynamic>.from(j['skillType'])
+        : null;
+    return Job(
+      id: asInt(j['id']) ?? 0,
+      title: asString(j['title']),
+      description: asString(j['description']),
+      price: asDouble(j['price']),
+      contactPhone: asString(j['contactPhone']),
+      status: asString(j['status'], 'OPEN'),
+      viewCount: asInt(j['viewCount']) ?? 0,
+      likeCount: asInt(j['likeCount']) ?? 0,
+      location: j['location'] is Map
+          ? AppLocation.fromJson(Map<String, dynamic>.from(j['location']))
+          : null,
+      user: j['user'] is Map
+          ? AppUser.fromJson(Map<String, dynamic>.from(j['user']))
+          : null,
+      skillTypeName: skillType?['name']?.toString(),
+      skills: (j['skills'] is List ? j['skills'] as List : const [])
+          .whereType<Map>()
+          .map((e) {
+            final s = e['skill'] is Map ? e['skill'] : e;
+            return (s is Map ? s['name'] : '').toString();
+          })
+          .where((e) => e.isNotEmpty)
+          .toList(),
+      createdAt: j['createdAt']?.toString(),
+      boostedUntil: j['boostedUntil']?.toString(),
+    );
+  }
   const Job({
     required this.id,
     required this.title,
@@ -39,37 +71,4 @@ class Job {
   bool get isNew => isRecentlyCreated(createdAt);
 
   String get locationName => location?.name ?? '';
-
-  factory Job.fromJson(Map<String, dynamic> j) {
-    final skillType = j['skillType'] is Map
-        ? Map<String, dynamic>.from(j['skillType'])
-        : null;
-    return Job(
-      id: asInt(j['id']) ?? 0,
-      title: asString(j['title']),
-      description: asString(j['description']),
-      price: asDouble(j['price']),
-      contactPhone: asString(j['contactPhone']),
-      status: asString(j['status'], 'OPEN'),
-      viewCount: asInt(j['viewCount']) ?? 0,
-      likeCount: asInt(j['likeCount']) ?? 0,
-      location: j['location'] is Map
-          ? AppLocation.fromJson(Map<String, dynamic>.from(j['location']))
-          : null,
-      user: j['user'] is Map
-          ? AppUser.fromJson(Map<String, dynamic>.from(j['user']))
-          : null,
-      skillTypeName: skillType?['name']?.toString(),
-      skills: (j['skills'] is List ? j['skills'] as List : const [])
-          .whereType<Map>()
-          .map((e) {
-            final s = e['skill'] is Map ? e['skill'] : e;
-            return (s is Map ? s['name'] : '').toString();
-          })
-          .where((e) => e.isNotEmpty)
-          .toList(),
-      createdAt: j['createdAt']?.toString(),
-      boostedUntil: j['boostedUntil']?.toString(),
-    );
-  }
 }

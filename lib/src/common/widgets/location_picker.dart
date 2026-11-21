@@ -97,7 +97,6 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
                 ),
                 child: TextField(
                   controller: _search,
-                  autofocus: false,
                   onChanged: (v) =>
                       setState(() => _query = v.trim().toLowerCase()),
                   style: const TextStyle(fontSize: 15),

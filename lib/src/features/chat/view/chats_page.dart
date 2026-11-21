@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,9 +76,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
       });
     }
     try {
-      final res = await ref
-          .read(chatRepositoryProvider)
-          .myChats(page: 1, limit: 20);
+      final res = await ref.read(chatRepositoryProvider).myChats();
       if (!mounted) return;
       setState(() {
         _items
@@ -103,7 +102,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
       final nextPage = _page + 1;
       final res = await ref
           .read(chatRepositoryProvider)
-          .myChats(page: nextPage, limit: 20);
+          .myChats(page: nextPage);
       if (!mounted) return;
       setState(() {
         _page = nextPage;
@@ -145,7 +144,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
               ),
             )
           : _loading
-          ? const SkeletonList(count: 6, height: 72)
+          ? const SkeletonList(height: 72)
           : _error != null && _items.isEmpty
           ? ErrorView(error: _error!, onRetry: () => _load(refresh: true))
           : _items.isEmpty
@@ -169,19 +168,17 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                   if (i >= _items.length) {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Center(
-                        child: CupertinoActivityIndicator(radius: 10),
-                      ),
+                      child: Center(child: CupertinoActivityIndicator()),
                     );
                   }
                   final c = _items[i];
                   return AppPressable(
                     onTap: () async {
-                      HapticFeedback.selectionClick();
+                      unawaited(HapticFeedback.selectionClick());
                       await context.push(
                         '${Routes.chat(c.id)}?title=${Uri.encodeComponent(c.title)}',
                       );
-                      _load(refresh: true);
+                      unawaited(_load(refresh: true));
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(

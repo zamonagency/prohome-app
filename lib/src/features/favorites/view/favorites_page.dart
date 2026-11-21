@@ -47,7 +47,7 @@ final _favEstatesProvider = FutureProvider.autoDispose<List<RealEstate>>((
   final ids = ref.read(favoritesProvider.notifier).idsOf(FavKind.estate);
   if (ids.isEmpty) return const [];
   final repo = ref.watch(realEstateRepositoryProvider);
-  return _fetchInBatches(ids, (id) => repo.byId(id));
+  return _fetchInBatches(ids, repo.byId);
 });
 
 final _favMastersProvider = FutureProvider.autoDispose<List<Master>>((
@@ -57,7 +57,7 @@ final _favMastersProvider = FutureProvider.autoDispose<List<Master>>((
   final ids = ref.read(favoritesProvider.notifier).idsOf(FavKind.master);
   if (ids.isEmpty) return const [];
   final repo = ref.watch(masterRepositoryProvider);
-  return _fetchInBatches(ids, (id) => repo.byId(id));
+  return _fetchInBatches(ids, repo.byId);
 });
 
 final _favJobsProvider = FutureProvider.autoDispose<List<Job>>((ref) async {
@@ -65,7 +65,7 @@ final _favJobsProvider = FutureProvider.autoDispose<List<Job>>((ref) async {
   final ids = ref.read(favoritesProvider.notifier).idsOf(FavKind.job);
   if (ids.isEmpty) return const [];
   final repo = ref.watch(jobRepositoryProvider);
-  return _fetchInBatches(ids, (id) => repo.byId(id));
+  return _fetchInBatches(ids, repo.byId);
 });
 
 class FavoritesPage extends ConsumerStatefulWidget {
@@ -77,7 +77,7 @@ class FavoritesPage extends ConsumerStatefulWidget {
 
 class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   int _selectedSegment = 0;
-  late final PageController _pageController = PageController(initialPage: 0);
+  late final PageController _pageController = PageController();
 
   @override
   void dispose() {

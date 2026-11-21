@@ -67,7 +67,7 @@ class _HomeHeroState extends State<HomeHero> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    AppNetworkImage(raw: b.image, fit: BoxFit.cover),
+                    AppNetworkImage(raw: b.image),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(

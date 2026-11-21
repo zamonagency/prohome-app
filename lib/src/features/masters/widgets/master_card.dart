@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../wallet/widgets/wallet_widgets.dart';
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
@@ -11,6 +10,7 @@ import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/favorite_button.dart';
 import '../../favorites/favorites_controller.dart';
+import '../../wallet/widgets/wallet_widgets.dart';
 import '../master_model.dart';
 
 Widget _avatar(Master master, {double? width, double? height}) {
@@ -328,7 +328,6 @@ class MasterMiniCard extends ConsumerWidget {
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             ClipOval(child: _avatar(master, width: 64, height: 64)),
             const SizedBox(height: 8),

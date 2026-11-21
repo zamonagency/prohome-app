@@ -24,13 +24,7 @@ class Paginated<T> {
           .whereType<Map>()
           .map((e) => fromJson(Map<String, dynamic>.from(e)))
           .toList();
-      return Paginated<T>(
-        items: list,
-        page: 1,
-        limit: list.length,
-        total: list.length,
-        totalPages: 1,
-      );
+      return Paginated<T>(items: list, limit: list.length, total: list.length);
     }
     if (raw is Map) {
       final data = raw['data'];

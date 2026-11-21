@@ -55,7 +55,7 @@ class SearchPage extends ConsumerStatefulWidget {
 
 class _SearchPageState extends ConsumerState<SearchPage> {
   late final _ctrl = TextEditingController(text: widget.initialQuery ?? '');
-  late final PageController _pageController = PageController(initialPage: 0);
+  late final PageController _pageController = PageController();
   int _selectedSegment = 0;
   String _query = '';
   Timer? _debounce;

@@ -4,6 +4,12 @@ import '../../common/models/user.dart';
 import '../../core/utils/media.dart';
 
 class PropertyMedia {
+  factory PropertyMedia.fromJson(Map<String, dynamic> j) => PropertyMedia(
+    id: asInt(j['id']) ?? 0,
+    url: asString(j['url']),
+    isMain: asBool(j['isMain']),
+    type: asString(j['mediaType'], 'IMAGE'),
+  );
   const PropertyMedia({
     required this.id,
     required this.url,
@@ -17,16 +23,46 @@ class PropertyMedia {
 
   bool get isVideo => type == 'VIDEO';
   String get fullUrl => mediaUrl(url);
-
-  factory PropertyMedia.fromJson(Map<String, dynamic> j) => PropertyMedia(
-    id: asInt(j['id']) ?? 0,
-    url: asString(j['url']),
-    isMain: asBool(j['isMain']),
-    type: asString(j['mediaType'], 'IMAGE'),
-  );
 }
 
 class RealEstate {
+  factory RealEstate.fromJson(Map<String, dynamic> j) => RealEstate(
+    id: asInt(j['id']) ?? 0,
+    title: asString(j['title']),
+    description: j['description']?.toString(),
+    price: asDouble(j['price']) ?? 0,
+    propertyType: asString(j['propertyType'], 'APARTMENT'),
+    dealType: asString(j['dealType'], 'SALE'),
+    sellerType: asString(j['sellerType'], 'INDIVIDUAL'),
+    postedBy: j['postedBy']?.toString(),
+    buildingCondition: j['buildingCondition']?.toString(),
+    contactPhone: asString(j['contactPhone']),
+    companyName: j['companyName']?.toString(),
+    companyLogo: j['companyLogo']?.toString(),
+    areaSize: asDouble(j['areaSize']) ?? 0,
+    roomCount: asInt(j['roomCount']) ?? 0,
+    floor: asInt(j['floor']),
+    totalFloors: asInt(j['totalFloors']),
+    plotSize: asDouble(j['plotSize']),
+    latitude: asDouble(j['latitude']),
+    longitude: asDouble(j['longitude']),
+    viewCount: asInt(j['viewCount']) ?? 0,
+    likeCount: asInt(j['likeCount']) ?? 0,
+    status: asString(j['status'], 'ACTIVE'),
+    location: j['location'] is Map
+        ? AppLocation.fromJson(Map<String, dynamic>.from(j['location']))
+        : null,
+    user: j['user'] is Map
+        ? AppUser.fromJson(Map<String, dynamic>.from(j['user']))
+        : null,
+    media: _parseMedia(j),
+    createdAt: j['createdAt']?.toString(),
+    boostedUntil: j['boostedUntil']?.toString(),
+    similar: (j['similar'] is List ? j['similar'] as List : const [])
+        .whereType<Map>()
+        .map((e) => RealEstate.fromJson(Map<String, dynamic>.from(e)))
+        .toList(),
+  );
   const RealEstate({
     required this.id,
     required this.title,
@@ -112,44 +148,6 @@ class RealEstate {
       media.where((m) => !m.isVideo).map((m) => m.fullUrl).toList();
 
   String get locationName => location?.name ?? companyName ?? '';
-
-  factory RealEstate.fromJson(Map<String, dynamic> j) => RealEstate(
-    id: asInt(j['id']) ?? 0,
-    title: asString(j['title']),
-    description: j['description']?.toString(),
-    price: asDouble(j['price']) ?? 0,
-    propertyType: asString(j['propertyType'], 'APARTMENT'),
-    dealType: asString(j['dealType'], 'SALE'),
-    sellerType: asString(j['sellerType'], 'INDIVIDUAL'),
-    postedBy: j['postedBy']?.toString(),
-    buildingCondition: j['buildingCondition']?.toString(),
-    contactPhone: asString(j['contactPhone']),
-    companyName: j['companyName']?.toString(),
-    companyLogo: j['companyLogo']?.toString(),
-    areaSize: asDouble(j['areaSize']) ?? 0,
-    roomCount: asInt(j['roomCount']) ?? 0,
-    floor: asInt(j['floor']),
-    totalFloors: asInt(j['totalFloors']),
-    plotSize: asDouble(j['plotSize']),
-    latitude: asDouble(j['latitude']),
-    longitude: asDouble(j['longitude']),
-    viewCount: asInt(j['viewCount']) ?? 0,
-    likeCount: asInt(j['likeCount']) ?? 0,
-    status: asString(j['status'], 'ACTIVE'),
-    location: j['location'] is Map
-        ? AppLocation.fromJson(Map<String, dynamic>.from(j['location']))
-        : null,
-    user: j['user'] is Map
-        ? AppUser.fromJson(Map<String, dynamic>.from(j['user']))
-        : null,
-    media: _parseMedia(j),
-    createdAt: j['createdAt']?.toString(),
-    boostedUntil: j['boostedUntil']?.toString(),
-    similar: (j['similar'] is List ? j['similar'] as List : const [])
-        .whereType<Map>()
-        .map((e) => RealEstate.fromJson(Map<String, dynamic>.from(e)))
-        .toList(),
-  );
 
   static List<PropertyMedia> _parseMedia(Map<String, dynamic> j) {
     final raw = j['media'] is List

@@ -1,18 +1,19 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/apple_tab_app_bar.dart';
 import '../../../common/widgets/common.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/config/env.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/media.dart';
@@ -321,29 +322,31 @@ class ProfilePage extends ConsumerWidget {
                 iconColor: const Color(0xFF8E8E93),
                 title: s('profile.about'),
                 onTap: () async {
-                  HapticFeedback.lightImpact();
+                  unawaited(HapticFeedback.lightImpact());
                   final info = await PackageInfo.fromPlatform();
                   if (!context.mounted) return;
-                  showCupertinoDialog(
-                    context: context,
-                    builder: (c) => CupertinoAlertDialog(
-                      title: const Text('ProHome'),
-                      content: Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          '${s('profile.about_version').replaceAll('{version}', info.version).replaceAll('{build}', info.buildNumber)}\n\n'
-                          '${s('home.brand_tagline')}\n\n'
-                          '© 2026 ProHome. Barcha huquqlar himoyalangan.',
-                          textAlign: TextAlign.center,
+                  unawaited(
+                    showCupertinoDialog(
+                      context: context,
+                      builder: (c) => CupertinoAlertDialog(
+                        title: const Text('ProHome'),
+                        content: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            '${s('profile.about_version').replaceAll('{version}', info.version).replaceAll('{build}', info.buildNumber)}\n\n'
+                            '${s('home.brand_tagline')}\n\n'
+                            '© 2026 ProHome. Barcha huquqlar himoyalangan.',
+                            textAlign: TextAlign.center,
+                          ),
                         ),
+                        actions: [
+                          CupertinoDialogAction(
+                            isDefaultAction: true,
+                            onPressed: () => Navigator.pop(c),
+                            child: Text(s('common.understood')),
+                          ),
+                        ],
                       ),
-                      actions: [
-                        CupertinoDialogAction(
-                          isDefaultAction: true,
-                          onPressed: () => Navigator.pop(c),
-                          child: Text(s('common.understood')),
-                        ),
-                      ],
                     ),
                   );
                 },
@@ -356,7 +359,7 @@ class ProfilePage extends ConsumerWidget {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () async {
-                HapticFeedback.lightImpact();
+                unawaited(HapticFeedback.lightImpact());
                 final confirm = await showCupertinoDialog<bool>(
                   context: context,
                   builder: (c) => CupertinoAlertDialog(
@@ -377,7 +380,7 @@ class ProfilePage extends ConsumerWidget {
                     ],
                   ),
                 );
-                if (confirm == true) {
+                if (confirm ?? false) {
                   await ref.read(authControllerProvider.notifier).logout();
                 }
               },
@@ -417,7 +420,7 @@ class ProfilePage extends ConsumerWidget {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () async {
-                HapticFeedback.heavyImpact();
+                unawaited(HapticFeedback.heavyImpact());
                 final confirm = await showCupertinoDialog<bool>(
                   context: context,
                   builder: (c) => CupertinoAlertDialog(
@@ -439,7 +442,7 @@ class ProfilePage extends ConsumerWidget {
                     ],
                   ),
                 );
-                if (confirm == true && context.mounted) {
+                if ((confirm ?? false) && context.mounted) {
                   try {
                     await ref
                         .read(authControllerProvider.notifier)
@@ -737,7 +740,7 @@ class _OptionsPickerPage<T> extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           children: [
-            Container(
+            DecoratedBox(
               decoration: BoxDecoration(
                 color: cardBg,
                 borderRadius: BorderRadius.circular(16),
@@ -814,5 +817,5 @@ Future<void> _openMyMasterProfile(BuildContext context, WidgetRef ref) async {
       return;
     }
   }
-  if (id != null && context.mounted) context.push(Routes.master(id));
+  if (id != null && context.mounted) unawaited(context.push(Routes.master(id)));
 }

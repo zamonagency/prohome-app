@@ -56,7 +56,7 @@ class CompanyDetailPage extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Container(
+                  DecoratedBox(
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF2C2C2E)

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -328,6 +329,6 @@ final realEstateDetailProvider = FutureProvider.family<RealEstate, int>((
 ) async {
   final repo = ref.watch(realEstateRepositoryProvider);
   final item = await repo.byId(id);
-  repo.recordView(id);
+  unawaited(repo.recordView(id));
   return item;
 });

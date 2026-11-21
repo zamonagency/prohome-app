@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
-import '../../../l10n/strings.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
@@ -19,12 +19,13 @@ import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
+import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../chat/chat_repository.dart';
-import '../../wallet/view/wallet_sheets.dart';
-import '../../wallet/wallet_model.dart';
 import '../../favorites/favorites_controller.dart';
 import '../../home/recently_viewed_controller.dart';
+import '../../wallet/view/wallet_sheets.dart';
+import '../../wallet/wallet_model.dart';
 import '../master_model.dart';
 import '../master_repository.dart';
 import '../widgets/master_card.dart';
@@ -131,7 +132,6 @@ class _Body extends ConsumerWidget {
                             raw: master.avatar,
                             width: 86,
                             height: 86,
-                            fit: BoxFit.cover,
                           )
                         : Padding(
                             padding: const EdgeInsets.all(4),
@@ -355,7 +355,6 @@ class _Body extends ConsumerWidget {
                       raw: master.portfolio[i],
                       width: 150,
                       height: 130,
-                      fit: BoxFit.cover,
                     ),
                   ),
                 );
@@ -598,13 +597,15 @@ class _ActionBar extends ConsumerWidget {
     try {
       final chat = await ref.read(chatRepositoryProvider).startOrGet(master.id);
       if (context.mounted) {
-        context.push(
-          '${Routes.chat(chat.id)}?title=${Uri.encodeComponent(master.name)}',
+        unawaited(
+          context.push(
+            '${Routes.chat(chat.id)}?title=${Uri.encodeComponent(master.name)}',
+          ),
         );
       }
     } on ApiException catch (e) {
       if (context.mounted) {
-        showAppErrorDialog(context, e.message);
+        unawaited(showAppErrorDialog(context, e.message));
       }
     }
   }
@@ -795,7 +796,7 @@ class _MasterHiddenToggleState extends ConsumerState<_MasterHiddenToggle> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _hidden = !v);
-      showAppErrorDialog(context, e.message);
+      unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -988,10 +989,10 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
 
   String _ratingLabel(int r) => switch (r) {
     5 => "A'lo darajada! ⭐⭐⭐⭐⭐",
-    4 => "Yaxshi ⭐⭐⭐⭐",
+    4 => 'Yaxshi ⭐⭐⭐⭐',
     3 => "O'rtacha ⭐⭐⭐",
-    2 => "Qoniqarsiz ⭐⭐",
-    _ => "Yomon ⭐",
+    2 => 'Qoniqarsiz ⭐⭐',
+    _ => 'Yomon ⭐',
   };
 
   Future<void> _submit() async {
@@ -1020,7 +1021,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
     } catch (e) {
       if (mounted) {
         setState(() => _submitting = false);
-        showAppErrorDialog(context, e.toString());
+        unawaited(showAppErrorDialog(context, e.toString()));
       }
     }
   }
@@ -1246,11 +1247,13 @@ Future<void> _withProgress(
   Future<void> Function() action,
 ) async {
   final navigator = Navigator.of(context, rootNavigator: true);
-  showCupertinoDialog<void>(
-    context: context,
-    builder: (_) => const PopScope(
-      canPop: false,
-      child: Center(child: CupertinoActivityIndicator(radius: 16)),
+  unawaited(
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CupertinoActivityIndicator(radius: 16)),
+      ),
     ),
   );
   String? error;

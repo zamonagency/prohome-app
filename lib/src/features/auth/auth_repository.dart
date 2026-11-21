@@ -6,6 +6,13 @@ import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 
 class AuthResult {
+  factory AuthResult.fromJson(Map<String, dynamic> j) => AuthResult(
+    accessToken: j['accessToken']?.toString() ?? '',
+    refreshToken: j['refreshToken']?.toString() ?? '',
+    user: j['user'] is Map
+        ? AppUser.fromJson(Map<String, dynamic>.from(j['user']))
+        : null,
+  );
   AuthResult({
     required this.accessToken,
     required this.refreshToken,
@@ -14,14 +21,6 @@ class AuthResult {
   final String accessToken;
   final String refreshToken;
   final AppUser? user;
-
-  factory AuthResult.fromJson(Map<String, dynamic> j) => AuthResult(
-    accessToken: j['accessToken']?.toString() ?? '',
-    refreshToken: j['refreshToken']?.toString() ?? '',
-    user: j['user'] is Map
-        ? AppUser.fromJson(Map<String, dynamic>.from(j['user']))
-        : null,
-  );
 }
 
 class PendingDeletionException implements Exception {

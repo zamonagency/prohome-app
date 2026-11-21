@@ -5,6 +5,18 @@ import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 
 class Prize {
+  factory Prize.fromJson(Map<String, dynamic> j) => Prize(
+    id: asInt(j['id']) ?? 0,
+    title: asString(j['title']),
+    description: asString(j['description']),
+    coinPrice: asInt(j['coinPrice']) ?? 0,
+    stock: asInt(j['stock']) ?? 0,
+    images: (j['images'] as List? ?? const [])
+        .map(asString)
+        .where((e) => e.isNotEmpty)
+        .toList(),
+    isActive: j['isActive'] == true,
+  );
   const Prize({
     required this.id,
     required this.title,
@@ -24,22 +36,21 @@ class Prize {
   final bool isActive;
 
   bool get inStock => stock > 0;
-
-  factory Prize.fromJson(Map<String, dynamic> j) => Prize(
-    id: asInt(j['id']) ?? 0,
-    title: asString(j['title']),
-    description: asString(j['description']),
-    coinPrice: asInt(j['coinPrice']) ?? 0,
-    stock: asInt(j['stock']) ?? 0,
-    images: (j['images'] as List? ?? const [])
-        .map((e) => asString(e))
-        .where((e) => e.isNotEmpty)
-        .toList(),
-    isActive: j['isActive'] == true,
-  );
 }
 
 class PrizeOrder {
+  factory PrizeOrder.fromJson(Map<String, dynamic> j) => PrizeOrder(
+    id: asInt(j['id']) ?? 0,
+    prizeId: asInt(j['prizeId']) ?? 0,
+    coinPaid: asInt(j['coinPaid']) ?? 0,
+    status: asString(j['status'], 'PENDING'),
+    userNote: j['userNote'] as String?,
+    adminNote: j['adminNote'] as String?,
+    reviewComment: j['reviewComment'] as String?,
+    prize: j['prize'] is Map
+        ? Prize.fromJson(Map<String, dynamic>.from(j['prize'] as Map))
+        : null,
+  );
   const PrizeOrder({
     required this.id,
     required this.prizeId,
@@ -61,19 +72,6 @@ class PrizeOrder {
   final Prize? prize;
 
   bool get isReviewed => reviewComment != null && reviewComment!.isNotEmpty;
-
-  factory PrizeOrder.fromJson(Map<String, dynamic> j) => PrizeOrder(
-    id: asInt(j['id']) ?? 0,
-    prizeId: asInt(j['prizeId']) ?? 0,
-    coinPaid: asInt(j['coinPaid']) ?? 0,
-    status: asString(j['status'], 'PENDING'),
-    userNote: j['userNote'] as String?,
-    adminNote: j['adminNote'] as String?,
-    reviewComment: j['reviewComment'] as String?,
-    prize: j['prize'] is Map
-        ? Prize.fromJson(Map<String, dynamic>.from(j['prize'] as Map))
-        : null,
-  );
 }
 
 class PrizeRepository {

@@ -4,22 +4,6 @@ import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 
 class DraftItem {
-  const DraftItem({
-    required this.id,
-    required this.type,
-    required this.data,
-    this.userId,
-    this.createdAt,
-    this.updatedAt,
-  });
-
-  final String id;
-  final String type;
-  final Map<String, dynamic> data;
-  final int? userId;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
-
   factory DraftItem.fromJson(Map<String, dynamic> json) {
     return DraftItem(
       id: json['id']?.toString() ?? '',
@@ -38,6 +22,21 @@ class DraftItem {
           : null,
     );
   }
+  const DraftItem({
+    required this.id,
+    required this.type,
+    required this.data,
+    this.userId,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String type;
+  final Map<String, dynamic> data;
+  final int? userId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 }
 
 class DraftsRepository {
@@ -46,7 +45,7 @@ class DraftsRepository {
 
   Future<List<DraftItem>> list() async {
     try {
-      final res = await _api.get('/drafts', auth: true);
+      final res = await _api.get('/drafts');
       final raw = res is List ? res : (res is Map ? res['data'] : null);
       if (raw is List) {
         return raw
@@ -67,7 +66,6 @@ class DraftsRepository {
     try {
       final res = await _api.post(
         '/drafts',
-        auth: true,
         body: {'type': type, 'data': data},
       );
       if (res is Map) {
@@ -81,7 +79,7 @@ class DraftsRepository {
 
   Future<bool> deleteDraft(String id) async {
     try {
-      await _api.delete('/drafts/$id', auth: true);
+      await _api.delete('/drafts/$id');
       return true;
     } catch (_) {
       return false;

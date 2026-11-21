@@ -1,14 +1,15 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/settings_controller.dart';
-import '../../../l10n/strings.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/strings.dart';
 import '../wallet_model.dart';
 import '../wallet_repository.dart';
 import '../widgets/wallet_widgets.dart';
@@ -109,7 +110,7 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
     final s = ref.read(stringsProvider);
     final amount = int.tryParse(_amount.text.trim()) ?? 0;
     if (amount < 1) {
-      showAppErrorDialog(context, s('wallet.enter_amount'));
+      unawaited(showAppErrorDialog(context, s('wallet.enter_amount')));
       return;
     }
     setState(() => _busy = true);
@@ -121,7 +122,7 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
       Navigator.pop(context);
       _toast(context, s('wallet.topup_sent'));
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -188,10 +189,7 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
             padding: EdgeInsets.zero,
             onPressed: _busy ? null : _send,
             child: _busy
-                ? const CupertinoActivityIndicator(
-                    color: Colors.white,
-                    radius: 10,
-                  )
+                ? const CupertinoActivityIndicator(color: Colors.white)
                 : Text(
                     s('wallet.send'),
                     style: const TextStyle(
@@ -241,7 +239,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
       final cost = await ref.read(walletRepositoryProvider).boostCost(days);
       if (mounted && days == _days) setState(() => _cost = cost);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted && days == _days) setState(() => _loadingCost = false);
     }
@@ -259,7 +257,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
       Navigator.pop(context, true);
       _toast(context, s('wallet.boost_done'));
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -405,10 +403,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
               padding: EdgeInsets.zero,
               onPressed: _busy || _loadingCost || !enough ? null : _pay,
               child: _busy
-                  ? const CupertinoActivityIndicator(
-                      color: Colors.white,
-                      radius: 10,
-                    )
+                  ? const CupertinoActivityIndicator(color: Colors.white)
                   : Text(
                       s('wallet.pay'),
                       style: const TextStyle(
@@ -481,7 +476,7 @@ class OwnerBoostBar extends ConsumerWidget {
           borderRadius: BorderRadius.circular(14),
           padding: EdgeInsets.zero,
           onPressed: () async {
-            HapticFeedback.lightImpact();
+            unawaited(HapticFeedback.lightImpact());
             final done = await showBoostSheet(
               context,
               target: target,

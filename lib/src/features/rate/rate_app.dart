@@ -85,6 +85,4 @@ class RateAppController {
   }
 }
 
-final rateAppProvider = Provider<RateAppController>(
-  (ref) => RateAppController(ref),
-);
+final rateAppProvider = Provider<RateAppController>(RateAppController.new);

@@ -2,7 +2,7 @@ import '../config/env.dart';
 
 String mediaUrl(String? raw) {
   if (raw == null || raw.trim().isEmpty) return '';
-  var s = raw.trim();
+  final s = raw.trim();
   if (s.startsWith('http://') || s.startsWith('https://')) {
     return s.replaceFirst(
       RegExp(r'^https?://localhost(:\d+)?'),

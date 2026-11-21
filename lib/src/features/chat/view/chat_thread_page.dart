@@ -97,7 +97,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       final nextPage = _page + 1;
       final res = await ref
           .read(chatRepositoryProvider)
-          .messages(widget.chatId, page: nextPage, limit: 30);
+          .messages(widget.chatId, page: nextPage);
       if (!mounted) return;
       if (res.items.isEmpty) {
         setState(() => _hasMoreOlder = false);
@@ -141,7 +141,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       final knownIds = _messages.map((m) => m.id).toSet();
       final fetched = <ChatMessage>[];
       for (var page = 1; page <= _maxPollPages; page++) {
-        final res = await repo.messages(widget.chatId, page: page, limit: 30);
+        final res = await repo.messages(widget.chatId, page: page);
         if (!mounted) return;
         fetched.addAll(res.items.where((m) => !knownIds.contains(m.id)));
         final reachedKnown = res.items.any((m) => knownIds.contains(m.id));
@@ -175,7 +175,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       _page = 1;
       final res = await ref
           .read(chatRepositoryProvider)
-          .messages(widget.chatId, page: 1, limit: 30);
+          .messages(widget.chatId);
       if (!mounted) return;
       setState(() {
         _messages
@@ -222,7 +222,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       _jumpToEnd();
     } on ApiException catch (e) {
       if (mounted) {
-        showAppErrorDialog(context, e.message);
+        unawaited(showAppErrorDialog(context, e.message));
         _restoreInput(text);
       }
     } catch (_) {
@@ -265,7 +265,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       final peer = await _peerUserId();
       if (!mounted) return;
       if (peer == null) {
-        showAppErrorDialog(context, s('common.error'));
+        unawaited(showAppErrorDialog(context, s('common.error')));
         return;
       }
       await toggleBlockUser(
@@ -275,7 +275,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
         name: widget.title ?? s('nav.chats'),
       );
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     }
   }
 
@@ -319,9 +319,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                       if (_loadingOlder && i == 0) {
                         return const Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Center(
-                            child: CupertinoActivityIndicator(radius: 10),
-                          ),
+                          child: Center(child: CupertinoActivityIndicator()),
                         );
                       }
                       final m = _messages[_loadingOlder ? i - 1 : i];
@@ -351,7 +349,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
               child: Row(
                 children: [
                   Expanded(
-                    child: Container(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF2C2C2E)
@@ -472,11 +470,7 @@ class _Bubble extends StatelessWidget {
                         url: message.protectedFileUrl,
                         width: 200,
                       )
-                    : AppNetworkImage(
-                        raw: message.mediaUrl,
-                        width: 200,
-                        fit: BoxFit.cover,
-                      ),
+                    : AppNetworkImage(raw: message.mediaUrl, width: 200),
               ),
             if ((message.content ?? '').isNotEmpty)
               Text(

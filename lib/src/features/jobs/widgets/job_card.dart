@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../wallet/widgets/wallet_widgets.dart';
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/money_text.dart';
+import '../../wallet/widgets/wallet_widgets.dart';
 import '../job_model.dart';
 
 class JobGridCard extends ConsumerWidget {

@@ -1,10 +1,21 @@
-import '../../core/config/env.dart';
 import '../../common/models/paginated.dart';
 import '../../common/models/user.dart';
+import '../../core/config/env.dart';
 import '../../core/utils/media.dart';
 import '../masters/master_model.dart';
 
 class ChatMessage {
+  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
+    id: asInt(j['id']) ?? 0,
+    chatId: asInt(j['chatId']) ?? 0,
+    senderId: asInt(j['senderId']) ?? 0,
+    senderType: asString(j['senderType'], 'USER'),
+    content: j['content']?.toString(),
+    fileUrl: j['fileUrl']?.toString(),
+    fileType: asString(j['fileType'], 'TEXT'),
+    isRead: asBool(j['isRead']),
+    createdAt: j['createdAt']?.toString(),
+  );
   const ChatMessage({
     required this.id,
     required this.chatId,
@@ -37,42 +48,9 @@ class ChatMessage {
     if (raw.startsWith('http')) return raw;
     return '${Env.apiBaseUrl}/${raw.replaceFirst(RegExp(r'^/+'), '')}';
   }
-
-  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
-    id: asInt(j['id']) ?? 0,
-    chatId: asInt(j['chatId']) ?? 0,
-    senderId: asInt(j['senderId']) ?? 0,
-    senderType: asString(j['senderType'], 'USER'),
-    content: j['content']?.toString(),
-    fileUrl: j['fileUrl']?.toString(),
-    fileType: asString(j['fileType'], 'TEXT'),
-    isRead: asBool(j['isRead']),
-    createdAt: j['createdAt']?.toString(),
-  );
 }
 
 class Chat {
-  const Chat({
-    required this.id,
-    required this.userId,
-    required this.masterId,
-    this.master,
-    this.user,
-    this.lastMessage,
-    this.createdAt,
-  });
-
-  final int id;
-  final int userId;
-  final int masterId;
-  final Master? master;
-  final AppUser? user;
-  final ChatMessage? lastMessage;
-  final String? createdAt;
-
-  String get title => master?.name ?? user?.fullName ?? 'Suhbat';
-  String get avatar => mediaUrl(master?.profileImg ?? master?.user?.profileImg);
-
   factory Chat.fromJson(Map<String, dynamic> j) {
     final msgs = j['messages'];
     ChatMessage? last;
@@ -95,4 +73,24 @@ class Chat {
       createdAt: j['createdAt']?.toString(),
     );
   }
+  const Chat({
+    required this.id,
+    required this.userId,
+    required this.masterId,
+    this.master,
+    this.user,
+    this.lastMessage,
+    this.createdAt,
+  });
+
+  final int id;
+  final int userId;
+  final int masterId;
+  final Master? master;
+  final AppUser? user;
+  final ChatMessage? lastMessage;
+  final String? createdAt;
+
+  String get title => master?.name ?? user?.fullName ?? 'Suhbat';
+  String get avatar => mediaUrl(master?.profileImg ?? master?.user?.profileImg);
 }

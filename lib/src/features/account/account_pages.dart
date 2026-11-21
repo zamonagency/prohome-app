@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -108,7 +109,9 @@ class BlockedUsersPage extends ConsumerWidget {
                     await ref.read(accountRepositoryProvider).unblock(b.userId);
                     ref.invalidate(blockedUsersProvider);
                   } on ApiException catch (e) {
-                    if (context.mounted) showAppErrorDialog(context, e.message);
+                    if (context.mounted) {
+                      unawaited(showAppErrorDialog(context, e.message));
+                    }
                   }
                 },
                 child: Text(
@@ -166,7 +169,7 @@ Future<bool> toggleBlockUser(
   );
   if (ok != true) return false;
   try {
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     if (isBlocked) {
       await repo.unblock(userId);
     } else {
@@ -175,7 +178,7 @@ Future<bool> toggleBlockUser(
     ref.invalidate(blockedUsersProvider);
     return true;
   } on ApiException catch (e) {
-    if (context.mounted) showAppErrorDialog(context, e.message);
+    if (context.mounted) unawaited(showAppErrorDialog(context, e.message));
     return false;
   }
 }
@@ -432,7 +435,7 @@ class MyReviewsPage extends ConsumerWidget {
                           ref.invalidate(_myReviewsProvider);
                         } on ApiException catch (e) {
                           if (context.mounted) {
-                            showAppErrorDialog(context, e.message);
+                            unawaited(showAppErrorDialog(context, e.message));
                           }
                         }
                       },

@@ -34,22 +34,16 @@ void openCategory(BuildContext context, String key) {
     case 'LAND':
     case 'GARAGE_WAREHOUSE':
       context.push('${Routes.estates}?propertyType=$key');
-      break;
     case 'DAILY_RENTAL':
       context.push('${Routes.estates}?dealType=RENT&propertyType=DAILY_RENTAL');
-      break;
     case 'RENT':
       context.push('${Routes.estates}?dealType=RENT');
-      break;
     case 'NEW_BUILDING':
       context.push(Routes.newbuilds);
-      break;
     case 'MASTER':
       context.push(Routes.masters);
-      break;
     case 'JOB':
       context.push(Routes.jobs);
-      break;
     default:
       context.push(Routes.estates);
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,7 +41,7 @@ class _LocationPointPickerPageState
   }
 
   Future<void> _useMyLocation() async {
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     setState(() => _locating = true);
     try {
       var perm = await Geolocator.checkPermission();
@@ -50,18 +51,22 @@ class _LocationPointPickerPageState
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
         if (mounted) {
-          showAppErrorDialog(
-            context,
-            ref.read(stringsProvider)('map.location_permission_denied'),
+          unawaited(
+            showAppErrorDialog(
+              context,
+              ref.read(stringsProvider)('map.location_permission_denied'),
+            ),
           );
         }
         return;
       }
       if (!await Geolocator.isLocationServiceEnabled()) {
         if (mounted) {
-          showAppErrorDialog(
-            context,
-            ref.read(stringsProvider)('map.location_service_disabled'),
+          unawaited(
+            showAppErrorDialog(
+              context,
+              ref.read(stringsProvider)('map.location_service_disabled'),
+            ),
           );
         }
         return;
@@ -76,9 +81,11 @@ class _LocationPointPickerPageState
       _map.move(p, 16);
     } catch (_) {
       if (mounted) {
-        showAppErrorDialog(
-          context,
-          ref.read(stringsProvider)('map.location_detect_failed'),
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('map.location_detect_failed'),
+          ),
         );
       }
     } finally {
@@ -155,10 +162,7 @@ class _LocationPointPickerPageState
                 padding: EdgeInsets.zero,
                 onPressed: _locating ? null : _useMyLocation,
                 child: _locating
-                    ? const CupertinoActivityIndicator(
-                        color: AppColors.primary,
-                        radius: 10,
-                      )
+                    ? const CupertinoActivityIndicator(color: AppColors.primary)
                     : const Icon(
                         CupertinoIcons.location_fill,
                         color: AppColors.primary,

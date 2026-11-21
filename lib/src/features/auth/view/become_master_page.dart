@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,7 +59,9 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     final s = ref.read(stringsProvider);
     final phone = normalizePhone(_phone.text);
     if (!isValidPhone(phone)) {
-      showAppErrorDialog(context, s('become_master.enter_phone_valid'));
+      unawaited(
+        showAppErrorDialog(context, s('become_master.enter_phone_valid')),
+      );
       return;
     }
     setState(() => _busy = true);
@@ -68,7 +71,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
           .sendOtp(phone, OtpPurpose.register);
       if (mounted) setState(() => _otpSent = true);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -79,29 +82,37 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     final authed = ref.read(isAuthenticatedProvider);
     if (!authed) {
       if (_otp.text.trim().length < 4) {
-        showAppErrorDialog(context, s('become_master.enter_otp'));
+        unawaited(showAppErrorDialog(context, s('become_master.enter_otp')));
         return;
       }
       if (_first.text.trim().isEmpty) {
-        showAppErrorDialog(context, s('become_master.enter_first_name'));
+        unawaited(
+          showAppErrorDialog(context, s('become_master.enter_first_name')),
+        );
         return;
       }
       if (_last.text.trim().isEmpty) {
-        showAppErrorDialog(context, s('become_master.enter_last_name'));
+        unawaited(
+          showAppErrorDialog(context, s('become_master.enter_last_name')),
+        );
         return;
       }
     }
     if (_skillType == null) {
-      showAppErrorDialog(context, s('become_master.select_specialization'));
+      unawaited(
+        showAppErrorDialog(context, s('become_master.select_specialization')),
+      );
       return;
     }
     final experience = int.tryParse(_experience.text);
     if (experience == null) {
-      showAppErrorDialog(context, s('become_master.enter_experience'));
+      unawaited(
+        showAppErrorDialog(context, s('become_master.enter_experience')),
+      );
       return;
     }
     if (_selectedSkillIds.isEmpty) {
-      showAppErrorDialog(context, s('become_master.select_skill'));
+      unawaited(showAppErrorDialog(context, s('become_master.select_skill')));
       return;
     }
     setState(() => _busy = true);
@@ -148,7 +159,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
       );
       if (mounted) context.pop(true);
     } on ApiException catch (e) {
-      if (mounted) showAppErrorDialog(context, e.message);
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -232,10 +243,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 onPressed: _busy ? null : _sendOtp,
                 child: _busy
-                    ? const CupertinoActivityIndicator(
-                        color: Colors.white,
-                        radius: 10,
-                      )
+                    ? const CupertinoActivityIndicator(color: Colors.white)
                     : Text(
                         s('auth.continue'),
                         style: const TextStyle(
@@ -330,10 +338,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
               padding: const EdgeInsets.symmetric(vertical: 14),
               onPressed: _busy ? null : _submit,
               child: _busy
-                  ? const CupertinoActivityIndicator(
-                      color: Colors.white,
-                      radius: 10,
-                    )
+                  ? const CupertinoActivityIndicator(color: Colors.white)
                   : Text(
                       s('auth.register'),
                       style: const TextStyle(
@@ -574,7 +579,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
           if (widget.types.length > 5)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Container(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: isDark
                       ? const Color(0xFF2C2C2E)
