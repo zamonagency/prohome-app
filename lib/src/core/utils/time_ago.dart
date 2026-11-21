@@ -2,9 +2,6 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import '../../l10n/strings.dart';
 
-/// `timeago` paketida o'zbekcha ichki lokal yo'q — shu sabab
-/// `chats_page.dart` barcha tillarda doim `en_short` ('5m', '2h') ishlatib
-/// kelgan edi. O'zbekcha qisqa format shu yerda qo'shiladi.
 class _UzShortMessages implements timeago.LookupMessages {
   @override
   String prefixAgo() => '';
@@ -42,13 +39,8 @@ class _UzShortMessages implements timeago.LookupMessages {
 
 bool _registered = false;
 
-/// Joriy ilova tiliga mos qisqa nisbiy vaqt ("5 daq", "2 soat", "3d" ...).
 String agoShort(DateTime date, AppLang lang) {
   if (!_registered) {
-    // `timeago` standart holda faqat `en_short`/`es_short`ni ro'yxatdan
-    // o'tkazadi — `ru_short` bor-yo'qligi package ichida mavjud bo'lsa ham
-    // ro'yxatga olinmagan, shu sabab ruscha ham jimgina inglizchaga
-    // tushib qolardi.
     timeago.setLocaleMessages('ru_short', timeago.RuShortMessages());
     timeago.setLocaleMessages('uz_short', _UzShortMessages());
     _registered = true;

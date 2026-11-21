@@ -83,15 +83,12 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Sharhlar: veb sayt bilan bir xil — /ratings/master/{id} dan olinadi.
-    // Usta javobidagi `ratings` maydoni to'liq bo'lmasligi mumkin.
     final reviews = ref
         .watch(masterRatingsListProvider(master.id))
         .maybeWhen(data: (page) => page.items, orElse: () => master.ratings);
     final s = ref.watch(stringsProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final me = ref.watch(currentUserProvider);
-    // O'z profili — bo'sh/band holati, profil va ish rasmlarini boshqaradi.
     final isOwner =
         me?.masterId == master.id ||
         ((me?.phone?.isNotEmpty ?? false) && me?.phone == master.phone);
@@ -102,7 +99,6 @@ class _Body extends ConsumerWidget {
         if (isOwner) _MasterFreeStatusToggle(master: master),
         if (isOwner) _MasterHiddenToggle(master: master),
 
-        // Profile Header Card
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -140,7 +136,6 @@ class _Body extends ConsumerWidget {
                         : Padding(
                             padding: const EdgeInsets.all(4),
                             child: ColorFiltered(
-                              // Qorong'i temada oq illyustratsiya panelini xiraytiramiz
                               colorFilter: context.isDark
                                   ? const ColorFilter.matrix(<double>[
                                       0.85,
@@ -229,7 +224,6 @@ class _Body extends ConsumerWidget {
 
         const SizedBox(height: 14),
 
-        // 3 Key Stats (Tajriba, Reyting, Ko'rishlar)
         Row(
           children: [
             Expanded(
@@ -342,7 +336,6 @@ class _Body extends ConsumerWidget {
             height: 130,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              // Egasi uchun birinchi element — "Rasm qo'shish" tugmasi.
               itemCount: master.portfolio.length + (isOwner ? 1 : 0),
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (_, idx) {
@@ -402,7 +395,6 @@ class _Body extends ConsumerWidget {
           ),
         ],
 
-        // Trust & safety card
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(14),
@@ -619,7 +611,6 @@ class _ActionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // O'z usta profili — chat/qo'ng'iroq o'rniga coin bilan "tepaga chiqarish".
     final me = ref.watch(currentUserProvider);
     if (me?.masterId != null && me!.masterId == master.id) {
       return OwnerBoostBar(
@@ -780,8 +771,6 @@ class _MasterSocialsSection extends ConsumerWidget {
   }
 }
 
-/// Usta "oddiy foydalanuvchi bo'laman" deb profilini vaqtincha yashiradi —
-/// ma'lumot o'chmaydi, qayta yoqilsa yana ko'rinadi.
 class _MasterHiddenToggle extends ConsumerStatefulWidget {
   const _MasterHiddenToggle({required this.master});
   final Master master;
@@ -853,7 +842,6 @@ class _MasterHiddenToggleState extends ConsumerState<_MasterHiddenToggle> {
             ),
           ),
           CupertinoSwitch(
-            // Yoqilgan — profil ko'rinadi.
             value: !_hidden,
             activeTrackColor: AppColors.primary,
             onChanged: _busy ? null : (v) => _toggle(!v),
@@ -988,7 +976,6 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
     super.dispose();
   }
 
-  /// Joriy foydalanuvchining shu usta bo'yicha mavjud bahosi (bo'lsa).
   Future<MasterRating?> _findMyRating(MasterRepository repo) async {
     final me = widget.ref.read(currentUserProvider)?.id;
     if (me == null) return null;
@@ -1189,8 +1176,6 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
   }
 }
 
-/// Rasm tanlab (kamera/galereya), usta profil rasmi yoki ish rasmi sifatida
-/// yuklaydi (`POST /masters/{id}/profile-img` | `/work-img`).
 Future<void> _uploadMasterImage(
   BuildContext context,
   WidgetRef ref,
@@ -1254,8 +1239,6 @@ Future<void> _deleteWorkImage(
   );
 }
 
-/// Amal davomida ekranni to'sib turadigan yuklanish indikatori; tugagach
-/// usta ma'lumotini yangilaydi, xato bo'lsa dialog ko'rsatadi.
 Future<void> _withProgress(
   BuildContext context,
   WidgetRef ref,
@@ -1286,7 +1269,6 @@ Future<void> _withProgress(
   }
 }
 
-/// Egasi uchun avatar ustida kamera belgisi; bosilganda rasm yuklanadi.
 class _OwnerAvatarEdit extends StatelessWidget {
   const _OwnerAvatarEdit({
     required this.enabled,

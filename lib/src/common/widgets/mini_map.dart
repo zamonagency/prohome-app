@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 
-/// OpenStreetMap asosidagi kichik xarita (web `react-leaflet` bilan mos).
 class MiniMap extends StatelessWidget {
   const MiniMap({
     super.key,

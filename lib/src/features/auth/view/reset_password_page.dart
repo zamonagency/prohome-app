@@ -10,8 +10,6 @@ import '../../../common/widgets/common.dart';
 import '../../../core/network/api_exception.dart';
 import '../auth_controller.dart';
 
-/// OTP tasdiqlangandan so'ng yangi parol o'rnatish sahifasi
-/// (`auth_repository.dart::resetPassword`, [AuthController.resetPassword]).
 class ResetPasswordPage extends ConsumerStatefulWidget {
   const ResetPasswordPage({super.key, required this.phone, required this.otp});
   final String phone;
@@ -103,9 +101,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDark
-                  ? const Color(0xFF38383A)
-                  : const Color(0xFFE5E5EA),
+              color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
               width: 0.8,
             ),
           ),

@@ -66,10 +66,8 @@ class RealEstate {
   final String dealType;
   final String sellerType;
 
-  /// Kim joylashtirgan: `OWNER` (egasi) | `REALTOR`. Eski e'lonlarda null.
   final String? postedBy;
 
-  /// `SECONDARY` (ikkilamchi) | `NEW` (yangi bino).
   final String? buildingCondition;
   bool get isNewBuilding =>
       buildingCondition == 'NEW' || propertyType == 'NEW_BUILDING';
@@ -91,13 +89,10 @@ class RealEstate {
   final List<PropertyMedia> media;
   final String? createdAt;
 
-  /// Coin bilan "eng tepaga" chiqarilgan muddat (null — chiqarilmagan).
   final String? boostedUntil;
   bool get isBoosted => isBoostActive(boostedUntil);
   bool get isNew => isRecentlyCreated(createdAt);
 
-  /// Shu e'longa o'xshash (bir xil toifa/bitim turi, imkon qadar bir xil
-  /// joylashuvdan) e'lonlar — detail javobida allaqachon kelib turadi.
   final List<RealEstate> similar;
 
   bool get isRent => dealType == 'RENT';
@@ -156,8 +151,6 @@ class RealEstate {
         .toList(),
   );
 
-  /// `media`/`images` ro'yxati; yengil javoblarda (masalan
-  /// `/real-estates/map`) faqat bitta `image` satri keladi.
   static List<PropertyMedia> _parseMedia(Map<String, dynamic> j) {
     final raw = j['media'] is List
         ? j['media'] as List

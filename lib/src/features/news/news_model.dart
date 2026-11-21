@@ -28,10 +28,8 @@ class NewsPost {
   final int viewCount;
   final String? companyName;
 
-  /// Post bog'langan usta — egasi o'chira oladi (`DELETE /news/{id}`).
   final int? masterId;
 
-  /// Bog'langan usta/ish egasining `User.id`si (javobda bo'lsa).
   final int? ownerUserId;
 
   String get cover => mediaUrl(coverImage);

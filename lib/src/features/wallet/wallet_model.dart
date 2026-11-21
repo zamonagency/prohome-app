@@ -1,6 +1,5 @@
 import '../../common/models/paginated.dart';
 
-/// `GET /wallet/me` — balans, ketma-ket kirish (streak) va taklif kodi.
 class Wallet {
   const Wallet({
     this.balance = 0,
@@ -13,7 +12,6 @@ class Wallet {
 
   final int balance;
 
-  /// Valyuta nomini admin o'zgartirishi mumkin — hech qayerda hardcode qilinmaydi.
   final String currencyName;
   final int currentStreak;
   final int longestStreak;
@@ -36,7 +34,6 @@ class Wallet {
   );
 }
 
-/// Tranzaksiya turi — `amount` musbat bo'lsa kirim, manfiy bo'lsa chiqim.
 enum WalletTxType { signup, referral, daily, topup, boost, admin, other }
 
 class WalletTx {
@@ -78,7 +75,6 @@ class WalletTx {
   );
 }
 
-/// Coin bilan tepaga chiqarish mumkin bo'lgan kontent turlari (backend enum).
 enum BoostTarget { realEstate, job, master }
 
 extension BoostTargetX on BoostTarget {

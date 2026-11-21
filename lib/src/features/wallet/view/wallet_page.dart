@@ -20,7 +20,6 @@ import '../wallet_repository.dart';
 import '../widgets/wallet_widgets.dart';
 import 'wallet_sheets.dart';
 
-/// 1 kunlik boost narxi — "Nimaga ishlatish mumkin" bo'limida ko'rsatiladi.
 final _boostDayCostProvider = FutureProvider.autoDispose<int>(
   (ref) => ref.watch(walletRepositoryProvider).boostCost(1),
 );
@@ -95,7 +94,6 @@ class _WalletBody extends ConsumerWidget {
         _BalanceCard(wallet: wallet),
         const SizedBox(height: 22),
 
-        // ── Qanday ko'paytirish mumkin ──
         _SectionTitle(s('wallet.earn_title')),
         Container(
           decoration: BoxDecoration(
@@ -140,7 +138,6 @@ class _WalletBody extends ConsumerWidget {
         _InviteCard(code: wallet.referralCode),
         const SizedBox(height: 22),
 
-        // ── Nimaga ishlatish mumkin ──
         _SectionTitle(s('wallet.spend_title')),
         Container(
           padding: const EdgeInsets.all(16),
@@ -225,7 +222,6 @@ class _WalletBody extends ConsumerWidget {
         ),
         const SizedBox(height: 22),
 
-        // ── So'nggi amallar ──
         Row(
           children: [
             Expanded(child: _SectionTitle(s('wallet.recent'))),

@@ -70,7 +70,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
         padding: EdgeInsets.only(bottom: viewInsets.bottom),
         child: Column(
           children: [
-            // Top Header: Title + Reset
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
               child: Row(
@@ -88,9 +87,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     minimumSize: const Size(0, 32),
                     onPressed: () {
                       HapticFeedback.lightImpact();
-                      // Faqat shu varaqdagi filtrlarni tozalaymiz — qidiruv
-                      // matni, "Mening e'lonlarim" (userId), xarita
-                      // bbox/near va saralashni saqlab qolamiz.
                       Navigator.pop(
                         context,
                         RealEstateFilter(
@@ -116,14 +112,12 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
             ),
             Divider(height: 1, thickness: 0.5, color: dividerColor),
 
-            // Scrollable Filter Options
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Deal type Segmented Control
                     _label(s('filter.deal')),
                     SizedBox(
                       width: double.infinity,
@@ -183,7 +177,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    // Kim joylashtirgan (`postedBy`).
                     _label(s('filter.posted_by')),
                     SizedBox(
                       width: double.infinity,
@@ -222,7 +215,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    // Faqat yangi binolar (`buildingCondition=NEW`).
                     Row(
                       children: [
                         Expanded(
@@ -246,7 +238,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Property type Chips
                     _label(s('filter.type')),
                     _chips(
                       [
@@ -271,7 +262,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Rooms Chips
                     _label(s('filter.rooms')),
                     _chips(
                       ['1', '2', '3', '4', '5'],
@@ -284,7 +274,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Price range inputs
                     _label(s('filter.price')),
                     Row(
                       children: [
@@ -365,7 +354,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               ),
             ),
 
-            // Pinned Sticky Bottom Footer: "Qo'llash" button
             Container(
               padding: EdgeInsets.fromLTRB(
                 20,

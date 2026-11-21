@@ -216,7 +216,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
       ),
     );
-    // Sheet to'liq yopilgach (route kutilgach) controller tozalanadi.
     codeCtrl.dispose();
     if (code == null || code.isEmpty || !mounted) return;
     setState(() => _busy = true);
@@ -294,7 +293,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── Header ────────────────────────────────────────────────
                   Text(
                     s('auth.login'),
                     textAlign: TextAlign.center,
@@ -318,7 +316,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // ── Segmented Control: SMS vs Password ────────────────────
                   SizedBox(
                     width: double.infinity,
                     child: CupertinoSlidingSegmentedControl<bool>(
@@ -361,7 +358,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                   const SizedBox(height: 20),
 
-                  // ── Phone Input Card ───────────────────────────────────────
                   Text(
                     s('auth.phone'),
                     style: TextStyle(
@@ -376,7 +372,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     onSubmitted: (_) => _continue(),
                   ),
 
-                  // ── Password Input Card (if password mode) ────────────────
                   if (_usePassword) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -468,7 +463,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
                   const SizedBox(height: 22),
 
-                  // ── Primary Action Button ─────────────────────────────────
                   SizedBox(
                     height: 52,
                     child: CupertinoButton(
@@ -513,7 +507,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
                   const SizedBox(height: 20),
 
-                  // ── Minimalist Apple Switcher to Register ─────────────────
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -552,7 +545,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
                   const SizedBox(height: 14),
 
-                  // ── Telegram bot orqali tezkor kirish ──────────────────────
                   SizedBox(
                     height: 52,
                     child: CupertinoButton(

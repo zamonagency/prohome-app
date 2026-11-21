@@ -41,7 +41,6 @@ Future<void> showTopUpSheet(BuildContext context) => showModalBottomSheet(
   builder: (_) => const _TopUpSheet(),
 );
 
-/// Muvaffaqiyatli bo'lsa `true` — chaqiruvchi ro'yxat/detailni yangilashi mumkin.
 Future<bool> showBoostSheet(
   BuildContext context, {
   required BoostTarget target,
@@ -86,7 +85,6 @@ class _SheetFrame extends StatelessWidget {
   }
 }
 
-// ─── To'ldirish ─────────────────────────────────────────────────────────────
 class _TopUpSheet extends ConsumerStatefulWidget {
   const _TopUpSheet();
 
@@ -209,7 +207,6 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
   }
 }
 
-// ─── Tepaga chiqarish (boost) ───────────────────────────────────────────────
 class _BoostSheet extends ConsumerStatefulWidget {
   const _BoostSheet({
     required this.target,
@@ -242,7 +239,6 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
     setState(() => _loadingCost = true);
     try {
       final cost = await ref.read(walletRepositoryProvider).boostCost(days);
-      // Foydalanuvchi bu orada boshqa kunni tanlagan bo'lsa — eski javob kerak emas.
       if (mounted && days == _days) setState(() => _cost = cost);
     } on ApiException catch (e) {
       if (mounted) showAppErrorDialog(context, e.message);
@@ -443,14 +439,12 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
   );
 }
 
-/// Boost hali amal qilayotgan bo'lsa — tugash vaqti matni, aks holda `null`.
 String? isBoostActiveText(String? boostedUntil) {
   final t = DateTime.tryParse(boostedUntil ?? '');
   if (t == null || !t.isAfter(DateTime.now())) return null;
   return formatDateTime(boostedUntil);
 }
 
-/// Kontent egasi uchun pastki panel — coin bilan "tepaga chiqarish".
 class OwnerBoostBar extends ConsumerWidget {
   const OwnerBoostBar({
     super.key,
@@ -464,7 +458,6 @@ class OwnerBoostBar extends ConsumerWidget {
   final String? boostedUntil;
   final VoidCallback onBoosted;
 
-  /// Faol boost bo'lsa — "Tepaga chiqarish · 3 kun qoldi".
   String _label(AppStrings s) {
     final until = DateTime.tryParse(boostedUntil ?? '')?.toLocal();
     final now = DateTime.now();

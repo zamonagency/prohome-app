@@ -11,8 +11,6 @@ export 'app_error_widgets.dart';
 export 'app_loaders.dart';
 export 'app_pressable.dart';
 
-/// Ko'rishlar va layklar soni — ko'chmas mulk, usta, ish e'loni va h.k.
-/// kartalarida bir xil uslubda ko'rsatiladi.
 class StatCounters extends StatelessWidget {
   const StatCounters({
     super.key,
@@ -148,9 +146,6 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Apple HIG standartidagi interaktiv filtr chipi (pill/squircle).
-/// Material ChoiceChip/FilterChip o'rniga — haptik chertish, Apple uslubidagi
-/// silliq rang almashinuvi va tabiiy mikro-soya bilan.
 class AppleFilterChip extends StatelessWidget {
   const AppleFilterChip({
     super.key,
@@ -257,11 +252,6 @@ class StarRating extends StatelessWidget {
   }
 }
 
-/// 2 (yoki ko'p) qatorli "javon" — MUHIM: har bir QATOR o'zining alohida,
-/// mustaqil x-o'qi bo'yicha skroliga ega (bitta qatorni surish
-/// boshqalariga ta'sir qilmaydi) — bitta umumiy grid sifatida emas, balki
-/// bir-biriga bog'liq bo'lmagan bir nechta gorizontal qator sifatida
-/// chiziladi. Sahifaning o'zi esa y-o'qi bo'yicha skrol qiladi.
 class HGridScroller extends StatelessWidget {
   const HGridScroller({
     super.key,
@@ -283,45 +273,21 @@ class HGridScroller extends StatelessWidget {
   final int itemCount;
   final int rows;
 
-  /// [visibleColumns] berilmasa — qat'iy kenglik/balandlik shu holicha
-  /// ishlatiladi.
   final double itemWidth;
   final double itemHeight;
   final double spacing;
   final EdgeInsets padding;
 
-  /// Berilsa: ekran kengligidan qat'i nazar (eng kichik telefondan
-  /// planshetgacha) aynan shuncha ustun bir vaqtda TO'LIQ (keyingisi
-  /// hatto bir siqim ham ko'rinmasdan) sig'adigan qilib kenglik
-  /// hisoblanadi; ko'proq element bo'lsa — gorizontal skrol (har bir
-  /// qator mustaqil, alohida-alohida skrol qiladi).
   final int? visibleColumns;
 
-  /// Juda tor ekranlarda kartaning o'qib bo'lmas darajada torayib
-  /// ketishining oldini oladigan pastki chegara.
   final double? minItemWidth;
 
-  /// Juda keng (katta planshet) ekranlarda kartaning haddan tashqari
-  /// kattalashib ketishining oldini oladigan yuqori chegara.
   final double? maxItemWidth;
 
-  /// >0 bo'lsa, keyingi kartaning shuncha qismi ko'rinib turadi (skrol
-  /// borligini bildiruvchi ishora). Standart 0 — chegaradan tashqari
-  /// karta UMUMAN ko'rinmaydi, faqat qo'lda suriganda chiqadi.
   final double peek;
 
-  /// [visibleColumns] bilan ishlatilganda — kartaning YUQORI (rasm)
-  /// qismi shu nisbatda (en/bo'y) masshtablanadi.
   final double? imageAspectRatio;
 
-  /// [visibleColumns] bilan ishlatilganda — kartaning matn/tugmalar
-  /// qismi uchun QAT'IY (kenglikka qarab o'zgarmaydigan) balandlik.
-  /// MUHIM: bu qism shrift/ikonka o'lchamlari FIKS bo'lgani uchun butun
-  /// kartani "proporsional" kichraytirish balandlikni yetarlicha
-  /// hisoblamay, matn tagida sariq-qora "overflow" chizig'iga olib
-  /// kelgan edi — shu sabab rasm va footer balandligi ENDI ALOHIDA-
-  /// ALOHIDA hisoblanadi: umumiy balandlik = kenglik/[imageAspectRatio]
-  /// + [footerHeight].
   final double? footerHeight;
 
   final Widget Function(BuildContext, int) itemBuilder;
@@ -388,13 +354,8 @@ class _HGridRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Elementlar sonini to'ldirmasa (masalan 4 qatorga atigi 2 ta narsa)
-    // ular ustma-ust "tushib" yarim qatorga o'xshab qolmasin uchun —
-    // shunday holatda bitta qatorga tushirib, yonma-yon joylashtiramiz.
     final effectiveRows = itemCount <= rows ? 1 : rows;
 
-    // Elementlarni qatorlarga navbat bilan (round-robin) taqsimlaymiz —
-    // masalan 8 ta element, 4 qator bo'lsa: 0,4 / 1,5 / 2,6 / 3,7.
     final rowIndices = List.generate(
       effectiveRows,
       (r) => [for (var i = r; i < itemCount; i += effectiveRows) i],
@@ -404,13 +365,6 @@ class _HGridRows extends StatelessWidget {
       children: [
         for (var r = 0; r < rowIndices.length; r++) ...[
           if (r > 0) SizedBox(height: spacing),
-          // Har bir qator o'zining mustaqil gorizontal skroliga ega —
-          // bittasini surish boshqalariga ta'sir qilmaydi (`HGridScroller`
-          // asosiy xususiyati). `itemHeight` endi faqat YUQORI CHEGARA —
-          // haqiqiy balandlik `IntrinsicHeight` bilan kartalarning o'zidan
-          // olinadi (aks holda shartli qatorlari — masalan telefonsiz
-          // e'lon yoki manzili yo'q ish — qisqaroq kartalar qutining
-          // pastida bo'sh joy qoldirardi).
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: itemHeight),
             child: SingleChildScrollView(
@@ -439,7 +393,6 @@ class _HGridRows extends StatelessWidget {
   }
 }
 
-/// Ichki gorizontal karusel uchun standart o'lcham.
 class HScroller extends StatelessWidget {
   const HScroller({
     super.key,
@@ -458,13 +411,6 @@ class HScroller extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ESLATMA: ilgari bu yerda qat'iy `SizedBox(height: height)` +
-    // `ListView.separated` edi — kartaning haqiqiy tarkibi (masalan,
-    // telefon raqami yo'q e'lon yoki bo'sh subtitr) `height` qiymatidan
-    // kalta bo'lsa, qutining pastida bo'sh joy ko'rinib qolardi (real
-    // qurilmada suratga olingan, aniq ko'zga tashlangan xato). Endi
-    // `height` faqat YUQORI CHEGARA: haqiqiy balandlik `IntrinsicHeight`
-    // orqali kartalarning o'zidan — har doim aniq mos keladi.
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height),
       child: SingleChildScrollView(
@@ -487,7 +433,6 @@ class HScroller extends StatelessWidget {
   }
 }
 
-/// Apple iOS Cupertino uslubidagi modulli xatolik dialogi.
 Future<void> showAppErrorDialog(
   BuildContext context,
   String message, {

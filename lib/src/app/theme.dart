@@ -1,21 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Apple Human Interface Guidelines (HIG) asosidagi ProHome ranglar tizimi.
 class AppColors {
   AppColors._();
 
-  // Apple uslubidagi yorqin, toza zumrad (Emerald/Teal) — asosiy brend rangi
   static const Color primary = Color(0xFF00B779);
   static const Color primaryHover = Color(0xFF00A26B);
   static const Color primaryDeep = Color(0xFF007A50);
   static const Color primaryBright = Color(0xFF10E29B);
   static const Color primaryLight = Color(0xFFE6F9F2);
-  static const Color accent = Color(
-    0xFFFF9500,
-  ); // Apple iOS issiq apelsin (Orange)
+  static const Color accent = Color(0xFFFF9500);
 
-  // iOS Light palette (Apple System Grouped)
   static const Color lightBg = Color(0xFFF2F2F7);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightSurfaceAlt = Color(0xFFE5E5EA);
@@ -23,7 +18,6 @@ class AppColors {
   static const Color lightMuted = Color(0xFF8E8E93);
   static const Color lightBorder = Color(0xFFE5E5EA);
 
-  // iOS Dark palette (Apple System Background Dark)
   static const Color darkBg = Color(0xFF000000);
   static const Color darkSurface = Color(0xFF1C1C1E);
   static const Color darkSurfaceAlt = Color(0xFF2C2C2E);
@@ -31,13 +25,11 @@ class AppColors {
   static const Color darkMuted = Color(0xFF8E8E93);
   static const Color darkBorder = Color(0xFF38383A);
 
-  // Semantik ranglar (Apple System Colors)
   static const Color danger = Color(0xFFFF3B30);
   static const Color success = Color(0xFF34C759);
   static const Color warning = Color(0xFFFFCC00);
   static const Color info = Color(0xFF007AFF);
 
-  /// Apple uslubidagi nafis brend gradienti
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -45,7 +37,6 @@ class AppColors {
   );
 }
 
-/// Apple Human Interface Guidelines (HIG) asosidagi ProHome spacing tizimi.
 class AppSpacing {
   AppSpacing._();
 
@@ -58,7 +49,6 @@ class AppSpacing {
   static const double xxxl = 32;
 }
 
-/// Apple iOS squircle radius tizimi.
 class AppRadius {
   AppRadius._();
 
@@ -79,7 +69,6 @@ class AppRadius {
   );
 }
 
-/// Standart Apple-style typography ierarxiyasi.
 class AppTextStyles {
   AppTextStyles._();
 
@@ -178,10 +167,8 @@ class AppTextStyles {
 class AppTheme {
   AppTheme._();
 
-  /// Apple iOS squircle radiusi (Standart karta: 18, Hero: 22, Pill: 999)
   static const double radius = 18;
 
-  /// TALAB: BoxShadow mutlaqo ishlatilmasin! Bo'sh ro'yxat qaytaradi.
   static List<BoxShadow> softShadow(Brightness b) => const <BoxShadow>[];
 
   static ThemeData light() => _base(
@@ -233,7 +220,6 @@ class AppTheme {
     required Color muted,
     required Color border,
   }) {
-    // Apple SF Pro shriftiga eng yaqin Inter shrifti, qat'iy Apple spacing bilan
     final textTheme =
         (brightness == Brightness.dark
                 ? ThemeData.dark().textTheme
@@ -246,7 +232,6 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      // iOS xatti-harakati: orqaga shevron, iOS matn tanlash va scroll.
       platform: TargetPlatform.iOS,
       brightness: brightness,
       colorScheme: scheme,
@@ -317,7 +302,7 @@ class AppTheme {
         foregroundColor: scheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true, // Apple iOS markaziy sarlavha uslubi
+        centerTitle: true,
         iconTheme: IconThemeData(color: scheme.onSurface, size: 20),
         titleTextStyle: TextStyle(
           fontFamily: 'PlusJakartaSans',
@@ -450,7 +435,6 @@ class AppTheme {
   }
 }
 
-/// `Theme.of(context).extension<AppSemanticColors>()!` orqali olinadi.
 class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   const AppSemanticColors({required this.muted, required this.border});
   final Color muted;
@@ -485,20 +469,10 @@ extension ThemeX on BuildContext {
   List<BoxShadow> get softShadow =>
       AppTheme.softShadow(Theme.of(this).brightness);
 
-  /// Apple HIG bo‘yicha pastki panel va tugmalar uchun xavfsiz masofa.
-  /// Android/iOS navigatsiya paneli (gesture pill / 3-button) ustidan
-  /// tugmalar juda pastga tushib ketmasligini kafolatlaydi.
   double get bottomBarPadding {
     final bottom = MediaQuery.of(this).viewPadding.bottom;
     return bottom > 0 ? bottom + 12 : 24.0;
   }
 
-  /// Oq/och fonda matn sifatida ishlatish uchun — `AppColors.primary`
-  /// (#00B779) oq fonda WCAG AA'dan o'tmaydi (~2.6:1, kerak 4.5:1).
-  /// `primaryDeep` esa 5.4:1 bilan o'tadi. Qorong'i rejimda esa aksincha —
-  /// `primary`ning o'zi qora fonda allaqachon 8:1 beradi, `primaryDeep`
-  /// esa tushib ketadi (3.9:1) — shu sabab rejimga qarab tanlanadi.
-  /// Faqat ochiq fondagi MATN uchun (tugma foni, ikonka yoki alpha-blend
-  /// qilingan nishon fonlari uchun emas).
   Color get primaryText => isDark ? AppColors.primary : AppColors.primaryDeep;
 }

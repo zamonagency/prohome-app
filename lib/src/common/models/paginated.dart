@@ -1,7 +1,3 @@
-/// Backend javoblari 3 xil ko'rinishda keladi:
-///   [ ... ]                             (oddiy massiv)
-///   { data: [...], meta: {...} }
-///   { data: [...] }
 class Paginated<T> {
   const Paginated({
     required this.items,
@@ -45,8 +41,6 @@ class Paginated<T> {
           .whereType<Map>()
           .map((e) => fromJson(Map<String, dynamic>.from(e)))
           .toList();
-      // Ba'zi endpointlar sahifalash maydonlarini `meta` ichida emas,
-      // javobning o'zida (top-level) qaytaradi — ikkisini ham ko'ramiz.
       dynamic field(String key) => meta?[key] ?? raw[key];
       return Paginated<T>(
         items: list,
@@ -66,7 +60,6 @@ class Paginated<T> {
   }
 }
 
-/// `{ data: {...} }` yoki to'g'ridan-to'g'ri obyekt qaytaruvchi detail endpointlar.
 Map<String, dynamic> unwrap(dynamic raw) {
   if (raw is Map && raw['data'] is Map) {
     return Map<String, dynamic>.from(raw['data']);
@@ -97,15 +90,12 @@ List<String> asStringList(dynamic v) {
   return const [];
 }
 
-/// `boostedUntil` hali kelajakda bo'lsa — kontent "TOP"da (coin bilan chiqarilgan).
 bool isBoostActive(String? boostedUntil) {
   final t = DateTime.tryParse(boostedUntil ?? '');
   return t != null && t.isAfter(DateTime.now());
 }
 
-/// `createdAt` so'nggi 24 soat ichida bo'lsa — "YANGI" nishon ko'rsatiladi.
 bool isRecentlyCreated(String? createdAt) {
   final t = DateTime.tryParse(createdAt ?? '');
-  return t != null &&
-      DateTime.now().difference(t) < const Duration(hours: 24);
+  return t != null && DateTime.now().difference(t) < const Duration(hours: 24);
 }

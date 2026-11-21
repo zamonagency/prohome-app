@@ -30,8 +30,6 @@ class ChatMessage {
   bool get isMedia => fileType != 'TEXT' && (fileUrl?.isNotEmpty ?? false);
   String get mediaUrl => chatMediaUrl(fileUrl);
 
-  /// Himoyalangan fayl (`chats/{id}/files/{fayl}`) — faqat token bilan
-  /// ochiladi (`GET /chats/{id}/files/{filename}`).
   bool get isProtectedFile =>
       RegExp(r'(^|/)chats/\d+/files/').hasMatch(fileUrl ?? '');
   String get protectedFileUrl {

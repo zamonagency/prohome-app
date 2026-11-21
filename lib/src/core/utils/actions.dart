@@ -19,8 +19,6 @@ Future<void> dialPhone(BuildContext context, String phone) async {
   }
 }
 
-/// Telefon raqami bo'yicha Telegramda suhbat ochishga urinadi
-/// (raqam Telegramda ro'yxatdan o'tgan bo'lsagina ishlaydi).
 Future<void> openTelegram(BuildContext context, String phone) async {
   final clean = phone.replaceAll(RegExp(r'[^0-9+]'), '');
   if (clean.isEmpty) return;

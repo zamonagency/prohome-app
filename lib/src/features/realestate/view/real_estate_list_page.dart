@@ -29,12 +29,9 @@ class RealEstateListPage extends ConsumerStatefulWidget {
   final String? initialPropertyType;
   final String? initialDealType;
 
-  /// Bosh sahifadagi filtr varag'idan to'liq holda kelsa — boshqa
-  /// `initial*` maydonlardan ustun turadi.
   final RealEstateFilter? initialFilter;
   final bool openFilterOnStart;
 
-  /// "Mening e'lonlarim" — faqat joriy foydalanuvchi e'lonlari.
   final bool onlyMine;
 
   @override
@@ -216,7 +213,6 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      // Apple uslubi: yengil tugma, rangli belgi
                       color: context.isDark
                           ? AppColors.darkSurfaceAlt
                           : const Color(0xFFE9E9EE),

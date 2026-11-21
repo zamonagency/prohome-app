@@ -1,10 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Access/refresh tokenlarni xavfsiz saqlash (Keystore / Keychain).
 class TokenStorage {
-  // v11+: AndroidOptions standart konstruktori allaqachon AES-GCM + RSA
-  // OAEP bilan shifrlaydi — `encryptedSharedPreferences` bayrog'i olib
-  // tashlangan (endi majburiy standart xatti-harakat).
   TokenStorage([FlutterSecureStorage? storage])
     : _storage =
           storage ?? const FlutterSecureStorage(aOptions: AndroidOptions());

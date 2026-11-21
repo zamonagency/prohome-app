@@ -156,8 +156,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     }
   }
 
-  /// Ro'yxatdan darhol olib tashlanadi; server xato qaytarsa, joyiga
-  /// qaytariladi va xabar ko'rsatiladi.
   Future<void> _delete(AppNotification n) async {
     final index = _items.indexOf(n);
     setState(() => _items.remove(n));
@@ -257,7 +255,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   final isDark =
                       Theme.of(context).brightness == Brightness.dark;
 
-                  // Chapga surib o'chirish (`DELETE /notifications/{id}`).
                   return Dismissible(
                     key: ValueKey('notif-${n.id}'),
                     direction: DismissDirection.endToStart,

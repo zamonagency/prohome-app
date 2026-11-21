@@ -1,4 +1,3 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -97,7 +96,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          // Avatar (faqat ko'rish: serverda avatar yuklash endpointi yo'q)
           Center(
             child: Container(
               width: 96,
@@ -139,7 +137,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           ),
           const SizedBox(height: 20),
 
-          // Fields Card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -180,7 +177,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           ),
           const SizedBox(height: 28),
 
-          // Save Button
           SizedBox(
             height: 52,
             child: CupertinoButton(

@@ -48,12 +48,9 @@ class JobRepository {
     return Job.fromJson(unwrap(res));
   }
 
-  /// Ish statusini o'zgartirish: OPEN / IN_PROGRESS / COMPLETED / CANCELLED
-  /// (`PATCH /jobs/{id}/status`).
   Future<void> setStatus(int id, String status) async {
     await _api.patch('/jobs/$id/status', body: {'status': status});
   }
-
 }
 
 final jobRepositoryProvider = Provider<JobRepository>(

@@ -239,7 +239,6 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
   }
 }
 
-// ─── Header & Primary Button ────────────────────────────────────────────────
 class _StepHeader extends StatelessWidget {
   const _StepHeader({required this.title, required this.subtitle});
 
@@ -324,7 +323,6 @@ class _StepButton extends StatelessWidget {
   }
 }
 
-// ─── 1. Telefon ─────────────────────────────────────────────────────────────
 class _PhoneStep extends StatelessWidget {
   const _PhoneStep({
     required this.s,
@@ -393,7 +391,6 @@ class _PhoneStep extends StatelessWidget {
   }
 }
 
-// ─── 2. Kod ─────────────────────────────────────────────────────────────────
 class _OtpStep extends StatelessWidget {
   const _OtpStep({
     required this.s,
@@ -438,10 +435,9 @@ class _OtpStep extends StatelessWidget {
         Center(
           child: secondsLeft > 0
               ? Text(
-                  s('register_flow.resend_code_timer').replaceAll(
-                    '{sec}',
-                    secondsLeft.toString().padLeft(2, '0'),
-                  ),
+                  s(
+                    'register_flow.resend_code_timer',
+                  ).replaceAll('{sec}', secondsLeft.toString().padLeft(2, '0')),
                   style: TextStyle(
                     color: context.muted,
                     fontSize: 13.5,
@@ -472,7 +468,6 @@ class _OtpStep extends StatelessWidget {
   }
 }
 
-// ─── 3. Ma’lumot ────────────────────────────────────────────────────────────
 class _InfoStep extends StatelessWidget {
   const _InfoStep({
     required this.s,
@@ -588,7 +583,6 @@ class _InfoStep extends StatelessWidget {
   }
 }
 
-// ─── 4. Xavfsizlik ──────────────────────────────────────────────────────────
 class _SecurityStep extends StatefulWidget {
   const _SecurityStep({
     required this.s,

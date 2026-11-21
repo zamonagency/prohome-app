@@ -20,7 +20,7 @@ import 'pending_deletion_sheet.dart';
 class OtpPage extends ConsumerStatefulWidget {
   const OtpPage({super.key, required this.phone, this.mode = 'login'});
   final String phone;
-  final String mode; // 'login' | 'register' | 'reset'
+  final String mode;
 
   @override
   ConsumerState<OtpPage> createState() => _OtpPageState();
@@ -163,7 +163,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── Title ──────────────────────────────────────────────────
                   Text(
                     s('auth.otp_title'),
                     textAlign: TextAlign.center,
@@ -174,7 +173,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                   ),
                   const SizedBox(height: 10),
 
-                  // ── Phone badge with Edit option ───────────────────────────
                   Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -222,7 +220,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
 
                   const SizedBox(height: 28),
 
-                  // ── 6 PIN boxes ────────────────────────────────────────────
                   ApplePinInput(
                     controller: _ctrl,
                     autofocus: true,
@@ -234,7 +231,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
 
                   const SizedBox(height: 24),
 
-                  // ── Confirm Button ─────────────────────────────────────────
                   SizedBox(
                     height: 52,
                     child: CupertinoButton(
@@ -263,7 +259,6 @@ class _OtpPageState extends ConsumerState<OtpPage> {
 
                   const SizedBox(height: 16),
 
-                  // ── Resend Code Section ────────────────────────────────────
                   Center(
                     child: _secondsLeft > 0
                         ? Text(

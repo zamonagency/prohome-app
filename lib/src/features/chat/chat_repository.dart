@@ -42,8 +42,6 @@ class ChatRepository {
     return ChatMessage.fromJson(unwrap(res));
   }
 
-  /// Ko'rilgan xabarlarni o'qilgan deb belgilash (max 100 ta id)
-  /// (`POST /chats/{id}/read`).
   Future<void> markRead(int chatId, List<int> messageIds) async {
     if (messageIds.isEmpty) return;
     await _api.post(
@@ -52,11 +50,8 @@ class ChatRepository {
     );
   }
 
-
-  /// Chat fayli baytlari — faqat suhbat ishtirokchilari (`GET /chats/{id}/files/{filename}`).
   Future<List<int>> fileBytes(int chatId, String filename) =>
       _api.getBytes('/chats/$chatId/files/${Uri.encodeComponent(filename)}');
-
 }
 
 final chatRepositoryProvider = Provider<ChatRepository>(

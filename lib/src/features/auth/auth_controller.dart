@@ -73,15 +73,11 @@ class AuthController extends StateNotifier<AuthState> {
       } catch (_) {}
     }
 
-    // Fon rejimida yangilaymiz. Tarmoq uzilganda (token bor, internet yo'q)
-    // foydalanuvchini darhol mehmon qilmaymiz — bir necha marta qayta urinamiz.
     for (var attempt = 0; attempt < 4; attempt++) {
       try {
         final fresh = await _repo.me();
         await _cacheUser(fresh);
         state = AuthState(status: AuthStatus.authenticated, user: fresh);
-        // Ilova qayta ochilganda ham (masalan token yangilangan bo'lsa)
-        // qurilma push uchun ro'yxatdan o'tganligiga ishonch hosil qilamiz.
         unawaited(
           _ref.read(pushNotificationsControllerProvider).registerToken(),
         );
@@ -112,21 +108,15 @@ class AuthController extends StateNotifier<AuthState> {
       try {
         user = await _repo.me();
       } catch (_) {
-        // Profilsiz sessiya qolmasligi kerak (id yo'q placeholder bo'lib
-        // qoladi). Login atomar: tokenlarni tozalab, xatoni yuqoriga beramiz.
         await _ref.read(tokenStorageProvider).clear();
         rethrow;
       }
     }
     await _cacheUser(user);
     state = AuthState(status: AuthStatus.authenticated, user: user);
-    // Login oldidan mehmon sifatida saqlangan e'lonlar serverga o'tadi.
     unawaited(_ref.read(favoritesProvider.notifier).syncLocalEstatesToServer());
-    // Push: shu qurilmani endi shu foydalanuvchiga bog'lab qo'yamiz.
     unawaited(_ref.read(pushNotificationsControllerProvider).registerToken());
   }
-
-  // ── Public API ────────────────────────────────────────────────────────────
 
   Future<void> sendOtp(String phone, OtpPurpose purpose) =>
       _repo.sendOtp(phone, purpose);
@@ -149,13 +139,11 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> finalizeDelete(String phone, String otp) =>
       _repo.finalizeDelete(phone, otp);
 
-  /// Telegram bot orqali tezkor kirish
   Future<void> loginWithTelegram(String otp) async {
     final r = await _repo.verifyTelegramOtp(otp);
     await _applyAuth(r);
   }
 
-  /// Parolni tiklaydi (OTP bilan) va yangi parol bilan avtomatik login qiladi.
   Future<void> resetPassword({
     required String phone,
     required String otp,
@@ -210,14 +198,11 @@ class AuthController extends StateNotifier<AuthState> {
       referralCode: referralCode,
     );
     await _applyAuth(r);
-    // Narx (salary) shu endpointda qabul qilinmaydi — alohida, best-effort.
     if (salary != null) {
       await _ref.read(masterRepositoryProvider).patchMe(salary: salary);
     }
   }
 
-  /// Login qilgan foydalanuvchi o'zini usta qilib qo'shadi (`POST /masters/me/register`),
-  /// so'ng profil (`role`, `masterId`) yangilanadi.
   Future<void> becomeMasterFromAccount({
     required int experience,
     required List<int> skillIds,
@@ -256,8 +241,6 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
-    // Token hali login bo'lgan holatda o'chirilishi kerak — endpoint
-    // auth talab qiladi, shuning uchun tokenStorage tozalanishidan OLDIN.
     final access = await _ref.read(tokenStorageProvider).readAccess();
     if (access != null && access.isNotEmpty) {
       await _ref.read(pushNotificationsControllerProvider).unregisterToken();
@@ -268,9 +251,6 @@ class AuthController extends StateNotifier<AuthState> {
     await _prefs.remove('recent_searches_list');
     await _prefs.remove('recent_viewed_estates');
     await _prefs.remove('recent_viewed_masters');
-    // Prefs tozalangani bilan xotiradagi provider holati o'zi tozalanmaydi —
-    // keyingi foydalanuvchi oldingisining sevimli/ko'rilganlarini ko'rib
-    // qolmasligi uchun shu seansda yangidan yuklanishini majburlaymiz.
     _ref.invalidate(favoritesProvider);
     _ref.invalidate(recentlyViewedProvider);
     state = const AuthState(status: AuthStatus.guest);
@@ -278,7 +258,6 @@ class AuthController extends StateNotifier<AuthState> {
 
   bool _expiring = false;
 
-  /// Bir vaqtda bir nechta 401 kelsa ham logout bir marta bajariladi.
   Future<void> handleSessionExpired() async {
     if (_expiring || state.status != AuthStatus.authenticated) return;
     _expiring = true;

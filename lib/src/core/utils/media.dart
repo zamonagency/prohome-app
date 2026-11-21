@@ -1,9 +1,5 @@
 import '../config/env.dart';
 
-/// Backend turli ko'rinishdagi media yo'llarini qaytaradi:
-///   - to'liq URL ("http...")               → o'zgarishsiz (localhost bo'lsa almashadi)
-///   - "/uploads/x.jpg"                      → mediaBase + path
-///   - "images/123.jpg" / "123.jpg"          → mediaBase + '/' + path
 String mediaUrl(String? raw) {
   if (raw == null || raw.trim().isEmpty) return '';
   var s = raw.trim();
@@ -17,7 +13,6 @@ String mediaUrl(String? raw) {
   return '${Env.mediaBaseUrl}/$s';
 }
 
-/// Chat media `GET /image/{fayl}` orqali olinadi.
 String chatMediaUrl(String? raw) {
   if (raw == null || raw.trim().isEmpty) return '';
   final s = raw.trim();

@@ -16,20 +16,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
-  // Firebase (push/FCM/Crashlytics) — google-services.json bo'lmasa yoki
-  // muhitda sozlanmagan bo'lsa ham ilova qulamasligi uchun himoyalangan.
   var firebaseReady = false;
   try {
     await Firebase.initializeApp();
     firebaseReady = true;
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  } catch (_) {
-    // Push ishlamaydi, lekin ilovaning qolgan qismi oddiy davom etadi.
-  }
+  } catch (_) {}
 
   if (firebaseReady && !kDebugMode) {
-    // Crashlytics faqat release/profile'da — debug paytida xatolar
-    // konsolda ko'rinadi, Crashlytics'ga yuborilmaydi.
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
       FirebaseCrashlytics.instance.recordFlutterFatalError(details);

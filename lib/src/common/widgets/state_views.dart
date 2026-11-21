@@ -198,7 +198,6 @@ class ErrorView extends ConsumerWidget {
   }
 }
 
-/// Skeleton karta ro'yxati (grid yoki list).
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key, this.count = 6, this.height = 108});
   final int count;

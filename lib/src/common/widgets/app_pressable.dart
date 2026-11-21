@@ -1,8 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-/// Apple uslubidagi bosish effekti — Material "ripple" o'rniga, bosilganda
-/// butun widget birgalikda ozgina kichrayadi va xiralashadi (iOS'dagi
-/// kartalar/tugmalar qanday ishlaydi, xuddi shunday).
 class AppPressable extends StatefulWidget {
   const AppPressable({
     super.key,

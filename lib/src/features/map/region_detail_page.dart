@@ -32,10 +32,6 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
 
   UzRegion? get region => regionBySlug(widget.slug);
 
-  /// Xaritaning HOZIRGI ko'rinib turgan hududi (viewport) — surib/zoom
-  /// qilib qo'ygan joyingiz bo'yicha qidiradi, statik viloyat nomi bo'yicha
-  /// emas. Aynan shu GET /real-estates va /jobs'dagi swLat/swLng/neLat/neLng
-  /// bilan ishlaydi (productionda tasdiqlangan).
   GeoBounds get _currentBounds {
     final b = _map.camera.visibleBounds;
     return GeoBounds(
@@ -56,9 +52,6 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
 
   void _focusDistrict(String name) {
     setState(() => _selectedDistrict = name);
-    // Tuman nomi bo'yicha aniq koordinata bazamizda yo'q — shuning uchun
-    // markazga biroz yaqinlashtirib, foydalanuvchi o'zi aniqlashtirib
-    // sura oladi, so'ng "Shu hududda qidirish" HAQIQIY xarita chegarasini oladi.
     _map.move(region?.center ?? uzRegions.first.center, 11);
   }
 
@@ -114,17 +107,6 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
                   left: 12,
                   right: 12,
                   bottom: 12,
-                  // MUHIM: "Shu hududda qidirish" matni (ayniqsa ru/en'da
-                  // yanada uzunroq) tor `Expanded(flex:1)` ichiga sig'may,
-                  // 2-3 qatorga bo'linib, tugmani cho'zib yuborardi. Endi
-                  // uzunroq matnli tugma ko'proq joy oladi (flex 3:2) va
-                  // matn hech qachon 2-qatorga tushmaydi (`maxLines: 1` +
-                  // kerak bo'lsa "...") — eng kichik telefondan
-                  // planshetgacha bir qatorda, chiroyli sig'adi.
-                  // (Avvalgi `CrossAxisAlignment.stretch` + `FittedBox`
-                  // kombinatsiyasi ba'zi hududlarda tugmalarni
-                  // "ko'rinmas" balandlikka majburlab qo'yayotgan edi —
-                  // shu sabab butunlay olib tashlandi.)
                   child: Row(
                     children: [
                       Expanded(
@@ -224,12 +206,6 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
   }
 }
 
-/// Xarita ustidagi harakat tugmalari — matn hech qachon 2-qatorga
-/// tushmaydi: `Flexible` + `maxLines: 1` + kerak bo'lsagina "..." bilan
-/// kesiladi (`FittedBox` asosidagi avvalgi variant ba'zi hollarda
-/// tugmani butunlay noto'g'ri — hatto ko'rinmas — o'lchamga majbur
-/// qilib qo'yayotgan edi, shu sabab soddaroq, ishonchli usulga
-/// almashtirildi).
 class _MapActionButton extends StatelessWidget {
   const _MapActionButton({
     required this.icon,

@@ -46,10 +46,8 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
 
   String _deal = 'SALE';
 
-  /// Kim joylashtiryapti: OWNER (egasi) | REALTOR — backend'da majburiy.
   String _postedBy = 'OWNER';
 
-  /// Bino holati: SECONDARY (ikkilamchi) | NEW (yangi bino).
   String _buildingCondition = 'SECONDARY';
   bool get _hasBuilding => _category.propertyType != 'LAND';
   PropertyCategory _category = propertyCategories.first;
@@ -69,16 +67,12 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
   final List<XFile> _images = [];
   bool _busy = false;
 
-  // Hovli/dacha — uchastka maydoni va uy turiga oid savollar ko'rsatiladi.
   bool get _isHouseLike =>
       _category.propertyType == 'HOUSE' || _category.propertyType == 'DACHA';
 
   static const _draftPrefix = 'add_listing_draft_';
   String? _cloudDraftId;
-  // E'lon muvaffaqiyatli joylangach qoralama qayta saqlanmasligi uchun.
   bool _submitted = false;
-  // Oxirgi serverga saqlash so'rovi — tozalashdan oldin tugashi kerak
-  // (aks holda u tugagach yangi qoralama paydo bo'lishi mumkin).
   Future<void>? _pendingCloudSave;
 
   @override
@@ -110,7 +104,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
               'SECONDARY';
         });
       } else {
-        // Mahalliy qoralama bo'lmasa, serverdagi qoralamani tekshiramiz
         final drafts = await ref.read(draftsRepositoryProvider).list();
         final reDraft = drafts
             .where((d) => d.type == 'real-estate')
@@ -191,7 +184,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
         .catchError((_) {});
 
     if (title.isNotEmpty || desc.isNotEmpty || price.isNotEmpty) {
-      // `ref` dispose'dan keyin ishlatilmasligi uchun repozitoriyni oldindan olamiz.
       _pendingCloudSave = _saveCloudDraft(ref.read(draftsRepositoryProvider), {
         'title': title,
         'description': desc,
@@ -210,8 +202,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
     }
   }
 
-  /// Serverda bitta qoralama saqlanadi: yangisi yaratiladi, so'ng eskisi o'chiriladi
-  /// (shunda har chiqishda dublikat qoralama to'planib qolmaydi).
   Future<void> _saveCloudDraft(
     DraftsRepository repo,
     Map<String, dynamic> data,
@@ -271,8 +261,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
 
   Future<void> _pickImages() async {
     try {
-      // Katta suratlar serverning (nginx) so'rov hajmi chegarasidan oshib
-      // ketmasligi uchun o'lchamini kamaytiramiz (413 oldini olish).
       final picked = await ImagePicker().pickMultiImage(
         imageQuality: 85,
         maxWidth: 1920,
@@ -378,7 +366,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
     }
     setState(() => _busy = true);
     try {
-      // Birinchi rasm (majburiy) e'lon bilan birga multipart orqali yuboriladi
       final firstImage = _images.first;
       final firstBytes = await firstImage.readAsBytes();
 
@@ -411,17 +398,13 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
             filename: firstImage.name,
           );
 
-      // Qolgan rasmlarni (agar bo'lsa) birma-bir yuklaymiz
       for (var i = 1; i < _images.length; i++) {
         try {
           final bytes = await _images[i].readAsBytes();
           await ref
               .read(realEstateRepositoryProvider)
               .uploadImage(created.id, bytes, _images[i].name, isMain: false);
-        } catch (_) {
-          // Bitta qo'shimcha rasm muvaffaqiyatsiz bo'lsa ham e'lon joylangan —
-          // qolganlarini yuklashda davom etamiz.
-        }
+        } catch (_) {}
       }
 
       _submitted = true;
@@ -495,7 +478,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
       appBar: AppBar(title: Text(s('estate.add'))),
       body: Center(
         child: ConstrainedBox(
-          // Planshetda forma cheksiz cho'zilib ketmasin uchun.
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -859,8 +841,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
     );
   }
 
-  /// Har bir bo'lim endi alohida, ikonkali karta — avvalgi "1. 2. 3."
-  /// oddiy matn sarlavhalar bir-biriga o'xshab, ko'zga tashlanmasdi.
   Widget _sectionCard({
     required IconData icon,
     required Color color,
@@ -1062,8 +1042,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
     int maxLines = 1,
     IconData? icon,
   }) {
-    // Yorliq maydon ustida matn sifatida: floating label maydon chetiga
-    // chiqib, matnni kesib qo'yardi.
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -1158,8 +1136,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
   }
 }
 
-/// Sahifa tepasidagi brend gradienti — kontekst beradi va boshqa
-/// "usta bo'lish" kabi sahifalar bilan vizual izchillikni saqlaydi.
 class _Hero extends StatelessWidget {
   const _Hero({required this.s});
   final AppStrings s;

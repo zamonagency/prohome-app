@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 
-/// Faqat token bilan ochiladigan rasm (masalan `GET /chats/{id}/files/{f}`)
-/// — so'rovga `Authorization: Bearer ...` qo'shib yuklaydi.
 class ProtectedNetworkImage extends ConsumerStatefulWidget {
   const ProtectedNetworkImage({
     super.key,

@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 
-/// Opens photo source picker (Camera or Gallery) via standard Apple CupertinoActionSheet
 Future<ImageSource?> pushPhotoSourcePicker(
   BuildContext context, {
   String? title,

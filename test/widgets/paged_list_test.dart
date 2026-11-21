@@ -74,16 +74,13 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    // Should display ErrorView with retry button
     expect(callCount, 1);
     expect(find.text('Qayta urinish'), findsOneWidget);
 
-    // Tap retry
     await tester.tap(find.text('Qayta urinish'));
     await tester.pump();
     await tester.pumpAndSettle();
 
-    // Should have incremented callCount exactly once more
     expect(callCount, 2);
   });
 }

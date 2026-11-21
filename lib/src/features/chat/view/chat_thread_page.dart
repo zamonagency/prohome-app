@@ -84,7 +84,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
 
   void _startPolling() {
     _pollTimer?.cancel();
-    // Har 10 soniyada yangi xabarlarni tekshiradi (batareya tejaydi).
     _pollTimer = Timer.periodic(
       const Duration(seconds: 10),
       (_) => _pollSilent(),
@@ -104,12 +103,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
         setState(() => _hasMoreOlder = false);
       } else {
         final existingIds = _messages.map((m) => m.id).toSet();
-        // Server eng yangisini birinchi beradi — ekranda eskisi tepada.
         final uniqueOlder =
             res.items.where((m) => !existingIds.contains(m.id)).toList()
               ..sort((a, b) => a.id.compareTo(b.id));
-        // Yangi xabarlar sahifalarni siljitishi mumkin: faqat dublikat
-        // chiqsa ham tarix tugagan degani emas — keyingi sahifaga o'tamiz.
         if (uniqueOlder.isEmpty) {
           setState(() {
             _page = nextPage;
@@ -143,8 +139,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     try {
       final repo = ref.read(chatRepositoryProvider);
       final knownIds = _messages.map((m) => m.id).toSet();
-      // 30 tadan ko'p yangi xabar bo'lsa, tanish xabarga yetguncha (cheklangan)
-      // sahifalab olamiz — aks holda o'rtadagi xabarlar yo'qolardi.
       final fetched = <ChatMessage>[];
       for (var page = 1; page <= _maxPollPages; page++) {
         final res = await repo.messages(widget.chatId, page: page, limit: 30);
@@ -171,7 +165,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
         }
       }
     } catch (_) {
-      // Fon polingdagi xatoliklar UI ga xalaqit bermasligi uchun jimgina yutiladi
     } finally {
       _isPolling = false;
     }
@@ -185,8 +178,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
           .messages(widget.chatId, page: 1, limit: 30);
       if (!mounted) return;
       setState(() {
-        // Server eng yangi xabarni BIRINCHI qaytaradi; ekranda esa yangisi
-        // pastda bo'lishi kerak — id bo'yicha o'sish tartibida.
         _messages
           ..clear()
           ..addAll([...res.items]..sort((a, b) => a.id.compareTo(b.id)));
@@ -203,7 +194,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     }
   }
 
-  /// Yuborilmagan matnni qaytaradi (foydalanuvchi yozganini yo'qotmasin).
   void _restoreInput(String text) {
     if (_input.text.isEmpty) _input.text = text;
   }
@@ -227,7 +217,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
           .sendText(widget.chatId, text);
       if (!mounted) return;
       setState(() {
-        // Poll bu xabarni send javobidan oldin olgan bo'lishi mumkin.
         if (!_messages.any((m) => m.id == msg.id)) _messages.add(msg);
       });
       _jumpToEnd();
@@ -243,8 +232,6 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     }
   }
 
-  /// Suhbatdoshning `User.id`si: mijoz bo'lsam — usta egasi, usta
-  /// bo'lsam — mijoz. "Mening suhbatlarim" ro'yxatidan aniqlanadi.
   Future<int?> _peerUserId() async {
     final me = ref.read(currentUserProvider);
     if (me == null) return null;

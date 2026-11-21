@@ -9,8 +9,6 @@ import '../realestate/real_estate_model.dart';
 
 enum RecentKind { estate, master }
 
-/// Foydalanuvchi oxirgi ochib ko'rgan ko'chmas mulk / usta — faqat qurilmada
-/// saqlanadi (server yozuvi shart emas).
 class RecentEntry {
   const RecentEntry({
     required this.kind,
@@ -63,9 +61,7 @@ class RecentlyViewedController extends StateNotifier<List<RecentEntry>> {
           .map((e) => RecentEntry.fromJson(Map<String, dynamic>.from(e)))
           .toList();
       state = list;
-    } catch (_) {
-      // eskirgan/buzilgan format — e'tiborsiz qoldiramiz
-    }
+    } catch (_) {}
   }
 
   Future<void> _persist() async {

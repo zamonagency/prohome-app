@@ -1,7 +1,6 @@
 import '../../common/models/paginated.dart';
 import '../../core/config/env.dart';
 
-/// Support xabari. `senderRole`: USER | MASTER | ADMIN | SUPERADMIN.
 class SupportMessage {
   const SupportMessage({
     required this.id,
@@ -52,14 +51,11 @@ class SupportChat {
   );
 }
 
-/// `POST /support-chats` va `POST /support-chats/:id/messages` javobi.
 class SupportSendResult {
   const SupportSendResult({required this.chat, required this.message});
   final SupportChat chat;
   final SupportMessage message;
 }
 
-/// Rasm URL'i — nisbiy `fileUrl` (masalan `support-chats/2/files/x.webp`).
-/// Bearer token bilan yuklanadi (oddiy `<img>` header qo'sha olmaydi).
 String supportFileUrl(String fileUrl) =>
     '${Env.b2cApiBaseUrl}/${fileUrl.replaceFirst(RegExp(r'^/+'), '')}';

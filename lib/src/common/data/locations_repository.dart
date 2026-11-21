@@ -35,7 +35,6 @@ class LocationsRepository {
     }
   }
 
-  /// Joylashuvlar daraxti: Country → Region → City/District (`GET /locations/tree`)
   Future<List<LocationNode>> tree() async {
     try {
       final res = await _api.get('/locations/tree', auth: false);

@@ -79,7 +79,6 @@ class JobDetailPage extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
 
-              // Byudjet bloki (Narx bor bo'lsa raqam, yo'q bo'lsa "Kelishilgan")
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -164,7 +163,6 @@ class JobDetailPage extends ConsumerWidget {
                 ),
               ],
 
-              // Xavfsizlik va maslahat bloki
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(14),

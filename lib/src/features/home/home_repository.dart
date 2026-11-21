@@ -43,8 +43,6 @@ class HomeBanner {
   );
 }
 
-/// Bosh sahifadagi 2 qatorli, gorizontal skrol qiladigan kategoriyalar
-/// (`GET /home/categories`).
 class HomeCategory {
   const HomeCategory({
     required this.key,
@@ -103,7 +101,6 @@ class HomeBundle {
   final HomeStats stats;
   final List<RealEstate> freshEstates;
 
-  /// Faqat ijaraga (RENT) e'lonlar — mavjud bo'lsagina bo'lim ko'rsatiladi.
   final List<RealEstate> rentEstates;
   final List<Master> topMasters;
   final List<Job> jobs;
@@ -138,9 +135,6 @@ class RecommendationBundle {
       );
 }
 
-/// Bosh sahifa uchun barcha so'rovlar. Tezroq ochilishi uchun oxirgi
-/// muvaffaqiyatli javob (xom JSON holida) diskka keshlanadi — ilova
-/// ochilganda avval kesh ko'rsatiladi, orqa fonda esa yangisi so'raladi.
 class HomeRepository {
   HomeRepository(this._api, this._prefs);
   final ApiClient _api;
@@ -148,11 +142,6 @@ class HomeRepository {
 
   static const _cacheKey = 'ph_home_cache_v1';
 
-  // Har bir bo'lim o'zining alohida so'rovi — biri (hatto eng sekini)
-  // umumiy 20s API timeout'iga yetguncha butun bosh sahifani ushlab
-  // turmasin uchun, bu yerda ANCHA QISQA, bosh sahifaga xos chegara
-  // qo'yiladi: 8 soniyadan keyin o'sha BITTA bo'lim bo'sh/fallback bilan
-  // davom etadi, qolganlari esa (allaqachon tez kelgan bo'lsa) kutmaydi.
   static const _sectionTimeout = Duration(seconds: 8);
 
   Future<List<dynamic>> _rawListOf(String path, {bool auth = true}) async {
@@ -175,10 +164,6 @@ class HomeRepository {
           .get('/home/stats')
           .timeout(_sectionTimeout, onTimeout: () => <String, dynamic>{})
           .catchError((_) => <String, dynamic>{}),
-      // Bosh sahifadagi karusel/shelf uchun 24 ta eng yangi e'lon —
-      // bu tarmoq so'rovini 10x tezlashtiradi, JSON dekodlashdagi qotishni
-      // bartaraf etadi va diskdagi keshni yengil saqlaydi. To'liq ro'yxat
-      // esa "Barchasi" orqali paginated yuklanadi.
       _api
           .get(
             '/real-estates',
@@ -281,7 +266,6 @@ class HomeRepository {
     );
   }
 
-  /// Diskdagi oxirgi muvaffaqiyatli javob — bo'lmasa `null`.
   HomeBundle? readCache() {
     try {
       final raw = _prefs.getString(_cacheKey);
@@ -302,9 +286,7 @@ class HomeRepository {
   Future<void> _writeCache(Map<String, dynamic> raw) async {
     try {
       await _prefs.setString(_cacheKey, jsonEncode(raw));
-    } catch (_) {
-      // kesh yozib bo'lmasa ham ilova ishlayveradi
-    }
+    } catch (_) {}
   }
 
   Future<RecommendationBundle> fetchForYou() async {
@@ -331,9 +313,6 @@ final homeForYouProvider = FutureProvider<RecommendationBundle>((ref) async {
   return ref.watch(homeRepositoryProvider).fetchForYou();
 });
 
-/// Kesh-avval, keyin tarmoq (stale-while-revalidate): kesh bo'lsa darhol
-/// ko'rsatiladi va orqa fonda yangilanadi; bo'lmasa oddiy tarmoq so'rovi
-/// kutiladi. Pastga tortib yangilashda esa har doim tarmoqdan so'raladi.
 class HomeBundleController extends AsyncNotifier<HomeBundle> {
   @override
   Future<HomeBundle> build() async {
@@ -350,16 +329,10 @@ class HomeBundleController extends AsyncNotifier<HomeBundle> {
     try {
       final fresh = await repo.load();
       state = AsyncData(fresh);
-    } catch (_) {
-      // kesh ko'rsatilgani yetarli — xatoni yutamiz
-    }
+    } catch (_) {}
   }
 
-  /// Pastga tortib yangilash — har doim tarmoqdan so'raydi.
   Future<void> refresh() async {
-    // riverpod 3'da `copyWithPrevious` @internal deb belgilangan, lekin
-    // hali ham mavjud va olib tashlanmagan — pull-to-refresh paytida eski
-    // ma'lumotni ko'rsatib turish uchun hozircha boshqa ochiq API yo'q.
     // ignore: invalid_use_of_internal_member
     state = const AsyncLoading<HomeBundle>().copyWithPrevious(state);
     state = await AsyncValue.guard(

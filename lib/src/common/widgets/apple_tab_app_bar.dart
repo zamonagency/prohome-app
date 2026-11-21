@@ -10,9 +10,6 @@ import '../../app/theme.dart';
 import '../../features/notifications/notifications_repository.dart';
 import '../../features/wallet/widgets/wallet_widgets.dart';
 
-/// Apple iOS HIG talablariga to'liq mos keluvchi, 5 ta asosiy tab (Asosiy,
-/// Katalog, Xarita, Saqlangan, Profil) uchun yagona, nafis va mukammal AppBar.
-/// Qat'iy: BoxShadow va keraksiz animatsiyalar yo'q.
 class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const AppleTabAppBar({
     super.key,
@@ -195,7 +192,6 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
   }
 }
 
-/// Apple uslubidagi nafis dumaloq harakat tugmasi (Theme toggle, bildirishnomalar va h.k.)
 class RoundIconButton extends StatelessWidget {
   const RoundIconButton({
     super.key,

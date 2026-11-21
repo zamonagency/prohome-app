@@ -1,5 +1,3 @@
-/// Yengil, kod-generatorsiz lokalizatsiya.
-/// Til o'zgarganda [stringsProvider] yangi [AppStrings] beradi.
 enum AppLang { uz, ru, en }
 
 extension AppLangX on AppLang {
@@ -27,7 +25,6 @@ class AppStrings {
   }
 
   static const Map<String, Map<AppLang, String>> _data = {
-    // ── Common ────────────────────────────────────────────────────────────
     'app.name': {
       AppLang.uz: 'ProHome',
       AppLang.ru: 'ProHome',
@@ -344,7 +341,6 @@ class AppStrings {
       AppLang.en: 'Understood',
     },
 
-    // ── Update ───────────────────────────────────────────────────────────
     'update.title': {
       AppLang.uz: 'Ilovani yangilang',
       AppLang.ru: 'Обновите приложение',
@@ -384,7 +380,6 @@ class AppStrings {
       AppLang.en: 'Install',
     },
 
-    // ── Wallet ───────────────────────────────────────────────────────────
     'wallet.title': {
       AppLang.uz: 'Hamyon',
       AppLang.ru: 'Кошелёк',
@@ -663,7 +658,6 @@ class AppStrings {
       AppLang.en: 'Wallet (Finance)',
     },
 
-    // ── Nav ──────────────────────────────────────────────────────────────
     'nav.home': {
       AppLang.uz: 'Asosiy',
       AppLang.ru: 'Главная',
@@ -715,7 +709,6 @@ class AppStrings {
       AppLang.en: 'Personal account',
     },
 
-    // ── Home ─────────────────────────────────────────────────────────────
     'home.search_hint': {
       AppLang.uz: 'Uy, usta yoki ish qidiring',
       AppLang.ru: 'Жильё, мастера или работа',
@@ -792,7 +785,6 @@ class AppStrings {
       AppLang.en: 'Homes, pros and jobs — all in one place.',
     },
 
-    // ── Intent ────────────────────────────────────────────────────────────
     'intent.buy': {
       AppLang.uz: 'Uy olish',
       AppLang.ru: 'Купить',
@@ -814,7 +806,6 @@ class AppStrings {
       AppLang.en: 'Become a pro',
     },
 
-    // ── Map / regions ────────────────────────────────────────────────────
     'map.title': {AppLang.uz: 'Xarita', AppLang.ru: 'Карта', AppLang.en: 'Map'},
     'map.pick_region': {
       AppLang.uz: 'Viloyatni tanlang',
@@ -867,7 +858,6 @@ class AppStrings {
       AppLang.en: 'Could not detect your location',
     },
 
-    // ── Catalog ──────────────────────────────────────────────────────────
     'cat.estates': {
       AppLang.uz: 'Ko‘chmas mulk',
       AppLang.ru: 'Недвижимость',
@@ -895,7 +885,6 @@ class AppStrings {
     },
     'cat.news': {AppLang.uz: 'Blog', AppLang.ru: 'Блог', AppLang.en: 'Blog'},
 
-    // ── Real estate ──────────────────────────────────────────────────────
     'estate.rooms': {
       AppLang.uz: 'xona',
       AppLang.ru: 'комн.',
@@ -1004,7 +993,6 @@ class AppStrings {
     },
     'estate.sqm': {AppLang.uz: 'm²', AppLang.ru: 'м²', AppLang.en: 'm²'},
 
-    // ── Filter ───────────────────────────────────────────────────────────
     'filter.deal': {
       AppLang.uz: 'Bitim turi',
       AppLang.ru: 'Тип сделки',
@@ -1046,7 +1034,6 @@ class AppStrings {
       AppLang.en: 'Region',
     },
 
-    // ── Masters ──────────────────────────────────────────────────────────
     'master.experience': {
       AppLang.uz: 'yil tajriba',
       AppLang.ru: 'лет опыта',
@@ -1093,7 +1080,6 @@ class AppStrings {
       AppLang.en: 'Skills',
     },
 
-    // ── Jobs ─────────────────────────────────────────────────────────────
     'job.status_open': {
       AppLang.uz: 'Ochiq',
       AppLang.ru: 'Открыт',
@@ -1110,7 +1096,6 @@ class AppStrings {
       AppLang.en: 'Respond',
     },
 
-    // ── Auth ─────────────────────────────────────────────────────────────
     'auth.pending_deletion_title': {
       AppLang.uz: 'Hisobingiz o‘chirishga belgilangan',
       AppLang.ru: 'Аккаунт помечен на удаление',
@@ -1348,11 +1333,7 @@ class AppStrings {
       AppLang.ru: 'Риелтор / агентство',
       AppLang.en: 'Realtor / agency',
     },
-    're.floor': {
-      AppLang.uz: 'Qavat',
-      AppLang.ru: 'Этаж',
-      AppLang.en: 'Floor',
-    },
+    're.floor': {AppLang.uz: 'Qavat', AppLang.ru: 'Этаж', AppLang.en: 'Floor'},
     're.area_m2': {
       AppLang.uz: 'Maydon, m²',
       AppLang.ru: 'Площадь, м²',
@@ -1655,7 +1636,6 @@ class AppStrings {
       AppLang.en: 'Enter code',
     },
 
-    // ── Profile ──────────────────────────────────────────────────────────
     'profile.become_master': {
       AppLang.uz: 'Usta bo‘lish',
       AppLang.ru: 'Стать мастером',
@@ -1755,7 +1735,6 @@ class AppStrings {
           'Are you sure you want to permanently delete your account? This action will erase all your data and cannot be undone.',
     },
 
-    // ── Favorites ────────────────────────────────────────────────────────
     'fav.empty': {
       AppLang.uz: 'Hali saqlangan e’lon yo‘q',
       AppLang.ru: 'Пока нет избранного',
@@ -1812,7 +1791,6 @@ class AppStrings {
       AppLang.en: 'Remove from saved',
     },
 
-    // ── Search ───────────────────────────────────────────────────────────
     'search.empty_estates': {
       AppLang.uz: 'Mos keluvchi uy-joylar topilmadi',
       AppLang.ru: 'Подходящих объектов не найдено',
@@ -1834,7 +1812,6 @@ class AppStrings {
       AppLang.en: 'Try different keywords or filters',
     },
 
-    // ── Chat ─────────────────────────────────────────────────────────────
     'chat.empty': {
       AppLang.uz: 'Suhbatlar yo‘q',
       AppLang.ru: 'Нет чатов',
@@ -1852,7 +1829,6 @@ class AppStrings {
     },
     'chat.photo': {AppLang.uz: 'Rasm', AppLang.ru: 'Фото', AppLang.en: 'Photo'},
 
-    // ── Market ───────────────────────────────────────────────────────────
     'market.title': {
       AppLang.uz: 'Bozor',
       AppLang.ru: 'Маркет',
@@ -1884,14 +1860,12 @@ class AppStrings {
       AppLang.en: 'Open in source',
     },
 
-    // ── Hero / UI ───────────────────────────────────────────────────────────
     'hero.detail': {
       AppLang.uz: 'Batafsil',
       AppLang.ru: 'Подробнее',
       AppLang.en: 'Details',
     },
 
-    // ── Become master ───────────────────────────────────────────────────────
     'become_master.title': {
       AppLang.uz: 'Usta bo‘ling',
       AppLang.ru: 'Стать мастером',
@@ -2021,7 +1995,6 @@ class AppStrings {
       AppLang.en: 'To select skills, first choose a profession field',
     },
 
-    // ── Add listing ─────────────────────────────────────────────────────────
     'add_listing.pick_image_failed': {
       AppLang.uz: 'Rasm tanlab bo‘lmadi',
       AppLang.ru: 'Не удалось выбрать изображение',
@@ -2286,7 +2259,6 @@ class AppStrings {
           'Fill in the details — your listing will be posted after moderation.',
     },
 
-    // ── Master detail ───────────────────────────────────────────────────────
     'master.safe_advice_title': {
       AppLang.uz: 'Xavfsiz kelishuv maslahati',
       AppLang.ru: 'Совет по безопасной сделке',
@@ -2342,14 +2314,12 @@ class AppStrings {
       AppLang.en: 'Delete',
     },
 
-    // ── Profile ─────────────────────────────────────────────────────────────
     'profile.about_version': {
       AppLang.uz: 'Versiya {version} (Build {build})',
       AppLang.ru: 'Версия {version} (Сборка {build})',
       AppLang.en: 'Version {version} (Build {build})',
     },
 
-    // ── News ────────────────────────────────────────────────────────────────
     'news.read_minutes': {
       AppLang.uz: '{minutes} daqiqa o‘qish',
       AppLang.ru: '{minutes} мин чтения',
@@ -2361,7 +2331,6 @@ class AppStrings {
       AppLang.en: 'Share this article',
     },
 
-    // ── Filter / Room ───────────────────────────────────────────────────────
     'filter.available': {
       AppLang.uz: 'Sotuvda',
       AppLang.ru: 'В продаже',
@@ -2398,14 +2367,12 @@ class AppStrings {
       AppLang.en: 'Unit',
     },
 
-    // ── Jobs ────────────────────────────────────────────────────────────────
     'job.negotiable': {
       AppLang.uz: 'Kelishilgan',
       AppLang.ru: 'По договорённости',
       AppLang.en: 'Negotiable',
     },
 
-    // ── Search ──────────────────────────────────────────────────────────────
     'search.recent_searches': {
       AppLang.uz: 'Oxirgi qidiruvlar',
       AppLang.ru: 'Последние поиски',
@@ -2422,7 +2389,6 @@ class AppStrings {
       AppLang.en: 'Popular searches',
     },
 
-    // ── Login ───────────────────────────────────────────────────────────────
     'login.telegram': {
       AppLang.uz: 'Telegram orqali kirish',
       AppLang.ru: 'Войти через Telegram',

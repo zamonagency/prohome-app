@@ -3,14 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// "Rasm + ostida matn" kartalari uchun moslashuvchan grid.
-///
-/// Oddiy `childAspectRatio` kartani kenglikka proporsional cho'zadi — matn
-/// bloki esa o'zgarmas balandlikda, shuning uchun tor ekranda (320dp) yoki
-/// katta shriftda pastki qism sig'may overflow berardi, planshetda esa
-/// kartalar bo'm-bo'sh bo'lib ketardi. Bu yerda:
-///   - ustunlar soni ekran kengligidan ([maxTileWidth] ga qarab), kamida 2;
-///   - balandlik = rasm (kenglik / [mediaAspect]) + [contentHeight] × shrift masshtabi.
 class CardGridDelegate extends SliverGridDelegate {
   const CardGridDelegate({
     required this.mediaAspect,
@@ -20,7 +12,6 @@ class CardGridDelegate extends SliverGridDelegate {
     this.minColumns = 2,
   });
 
-  /// [contentHeight] ni foydalanuvchi shrift o'lchamiga moslab beradi.
   factory CardGridDelegate.of(
     BuildContext context, {
     required double mediaAspect,

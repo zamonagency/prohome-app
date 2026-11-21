@@ -26,12 +26,10 @@ class RealEstateFilter {
     this.postedBy,
   });
 
-  /// `OWNER` — faqat egasidan, `REALTOR` — rieltordan.
   final String? postedBy;
 
   final String? search;
 
-  /// `NEW` — faqat yangi binolar (`SECONDARY` — ikkilamchi).
   final String? buildingCondition;
   final String? dealType;
   final String? propertyType;
@@ -41,15 +39,10 @@ class RealEstateFilter {
   final int? locationId;
   final String? sort;
 
-  /// Faqat shu foydalanuvchining e'lonlari ("Mening e'lonlarim").
   final int? userId;
 
-  /// Xarita/yaqin atrofdagi e'lonlar uchun bounding box.
   final GeoBounds? bbox;
 
-  /// Berilsa — ro'yxat shu nuqtaga eng yaqinidan boshlab qaytadi
-  /// (`lat`/`lng`, backendda Haversine masofa bo'yicha saralanadi).
-  /// `bbox` bilan birga ham ishlatsa bo'ladi.
   final GeoPoint? near;
 
   Map<String, dynamic> toQuery() => {
@@ -120,7 +113,6 @@ class RealEstateFilter {
   static const _sentinel = Object();
 }
 
-/// Xarita ko'rinishi / "yaqin atrofda" qidiruv uchun to'rtburchak hudud.
 class GeoBounds {
   const GeoBounds({
     required this.swLat,
@@ -129,7 +121,6 @@ class GeoBounds {
     required this.neLng,
   });
 
-  /// Berilgan markaz atrofida (km radiusda) taxminiy to'rtburchak hosil qiladi.
   factory GeoBounds.aroundKm(double lat, double lng, double radiusKm) {
     final dLat = radiusKm / 111.0;
     final dLng = radiusKm / (111.0 * cos(lat * pi / 180));
@@ -154,8 +145,6 @@ class GeoBounds {
   };
 }
 
-/// "Yaqinimdagilar" — berilsa backend natijalarni shu nuqtadan eng
-/// yaqinidan boshlab (Haversine masofa) qaytaradi.
 class GeoPoint {
   const GeoPoint(this.lat, this.lng);
   final double lat;
@@ -180,10 +169,6 @@ class RealEstateRepository {
     return Paginated.parse(res, RealEstate.fromJson);
   }
 
-  /// Xarita qidiruvi (`GET /real-estates/map`) — barcha mulk turlari;
-  /// `near` + `radiusMeters` (aniq radius, server maksimumi 10 000 m) yoki
-  /// `bbox` bilan. Javob yengil:
-  /// har e'londa bitta `image` va `distanceMeters`.
   Future<Paginated<RealEstate>> mapSearch({
     int page = 1,
     int limit = 50,
@@ -210,8 +195,6 @@ class RealEstateRepository {
     return Paginated.parse(res, RealEstate.fromJson);
   }
 
-  /// Bosh sahifa lentasi (`GET /real-estates/home-feed`) — tasodifiy
-  /// tartibdagi faol e'lonlar; keyingi sahifa uchun `nextCursor`.
   Future<({List<RealEstate> items, String? nextCursor})> homeFeed({
     String? cursor,
     int limit = 20,
@@ -239,11 +222,6 @@ class RealEstateRepository {
     } catch (_) {}
   }
 
-  /// Yangi e'lon yaratish — birinchi majburiy rasm (`file`) bilan birga
-  /// `multipart/form-data` orqali yuboriladi.
-  /// Yangi maydonlar (`postedBy`, `buildingCondition`) — yangi backend'da;
-  /// eski server ularni "should not exist" deb rad etsa, ularsiz qayta
-  /// yuboriladi (deploy oralig'ida e'lon qo'shish sinmasin).
   static const _newFields = ['postedBy', 'buildingCondition'];
 
   Future<RealEstate> create(
@@ -286,7 +264,6 @@ class RealEstateRepository {
     return RealEstate.fromJson(unwrap(res));
   }
 
-  /// Rasm yuklash — WebP'ga backend tomonidan avtomatik aylantiriladi.
   Future<void> uploadImage(
     int id,
     List<int> bytes,
@@ -314,7 +291,6 @@ class RealEstateRepository {
     return Paginated.parse(res, RealEstate.fromJson);
   }
 
-  /// Saqlangan e'lonlar ro'yxati, serverdan (`GET /real-estates/favorites`).
   Future<Paginated<RealEstate>> favorites({
     int page = 1,
     int limit = 20,
@@ -326,12 +302,10 @@ class RealEstateRepository {
     return Paginated.parse(res, RealEstate.fromJson);
   }
 
-  /// E'lon media faylini o'chirish (`DELETE /real-estates/{id}/media/{mediaId}`).
   Future<void> deleteMedia(int id, int mediaId) async {
     await _api.delete('/real-estates/$id/media/$mediaId');
   }
 
-  /// E'longa video yuklash (max 50MB) — `POST /real-estates/{id}/media/video`.
   Future<void> uploadVideo(int id, List<int> bytes, String filename) async {
     final form = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: filename),
@@ -339,8 +313,6 @@ class RealEstateRepository {
     await _api.multipart('/real-estates/$id/media/video', form: form);
   }
 
-  /// E'lon holatini o'zgartirish: ACTIVE / SOLD / ARCHIVED
-  /// (`PATCH /real-estates/{id}/status`).
   Future<void> setStatus(int id, String status) async {
     await _api.patch('/real-estates/$id/status', body: {'status': status});
   }

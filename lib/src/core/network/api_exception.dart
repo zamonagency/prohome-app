@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 
-/// Ilova bo'ylab yagona xato turi. UI shu obyektdan `message` ni ko'rsatadi.
 class ApiException implements Exception {
   ApiException(this.message, {this.statusCode, this.messages = const []});
 
@@ -77,8 +76,6 @@ class ApiException implements Exception {
   }
 }
 
-/// Server javobini `Map` sifatida oladi. Noto'g'ri shakl bo'lsa `TypeError`
-/// o'rniga [ApiException] tashlaydi — UI uni odatdagidek ko'rsatadi.
 Map<String, dynamic> expectMap(dynamic raw) {
   if (raw is Map) return Map<String, dynamic>.from(raw);
   throw ApiException('Serverdan noto‘g‘ri javob keldi. Qayta urinib ko‘ring.');

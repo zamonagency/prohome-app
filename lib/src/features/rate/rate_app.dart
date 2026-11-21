@@ -6,9 +6,6 @@ import 'package:in_app_review/in_app_review.dart';
 import '../../app/router.dart';
 import '../../app/settings_controller.dart';
 
-/// "Ilovani baholang" — foydalanuvchi ilovada biroz vaqt o'tkazgach
-/// ([_afterTime]) yoki bir nechta sahifani ko'rib chiqqach ([_afterScreens])
-/// Google Play'ning standart baholash oynasi bir marta so'raladi.
 class RateAppController {
   RateAppController(this._ref);
   final Ref _ref;
@@ -26,7 +23,6 @@ class RateAppController {
   String? _lastPath;
   Timer? _timer;
 
-  /// Ilova ochilganda bir marta chaqiriladi.
   void start() {
     if (_started) return;
     _started = true;
@@ -66,7 +62,6 @@ class RateAppController {
 
   Future<void> _maybeShow() async {
     if (_shown) return;
-    // Login / ro'yxatdan o'tish jarayonini bo'lmaymiz — keyingi sahifada.
     final path = _currentPath() ?? '';
     if (path.startsWith(Routes.login) || path.startsWith(Routes.registerFlow)) {
       return;
@@ -74,9 +69,6 @@ class RateAppController {
     _shown = true;
     _stop();
 
-    // Google Play'ning o'z (ilova ichidagi) baholash oynasi — boshqa
-    // ilovalardagi kabi. Ko'rsatish-ko'rsatmaslikni Google o'zi hal qiladi
-    // (kvota), shuning uchun bir marta so'raymiz va qayta urinmaymiz.
     final prefs = _ref.read(sharedPrefsProvider);
     try {
       final review = InAppReview.instance;
@@ -86,7 +78,6 @@ class RateAppController {
         return;
       }
     } catch (_) {}
-    // Hozir imkoni bo'lmadi (masalan, Play Store yo'q) — keyinroq qayta.
     await prefs.setInt(
       _kNextAt,
       DateTime.now().add(_snooze).millisecondsSinceEpoch,

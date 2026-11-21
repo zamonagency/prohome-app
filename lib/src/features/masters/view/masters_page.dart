@@ -208,7 +208,6 @@ class _MastersPageState extends ConsumerState<MastersPage> {
                   ? CardGridDelegate.of(
                       context,
                       mediaAspect: 1.15,
-                      // Jamoa belgisi qatorni ikkiga bo'lsa ham kontent sig'sin
                       contentHeight: 132,
                     )
                   : null,

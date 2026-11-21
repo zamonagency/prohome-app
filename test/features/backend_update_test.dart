@@ -6,7 +6,6 @@ import 'package:prohome_b2c/src/features/promo/promo_gate.dart';
 import 'package:prohome_b2c/src/features/realestate/real_estate_model.dart';
 import 'package:prohome_b2c/src/features/realestate/real_estate_repository.dart';
 
-/// Eski server: yangi maydonlarni "should not exist" deb rad etadi.
 class _OldServerApi extends Fake implements ApiClient {
   final bodies = <Map<String, dynamic>>[];
 
@@ -32,7 +31,6 @@ class _OldServerApi extends Fake implements ApiClient {
   }
 }
 
-/// Login javobi — hisob o'chirishga belgilangan.
 class _PendingDeletionApi extends Fake implements ApiClient {
   @override
   Future<dynamic> post(
@@ -46,19 +44,20 @@ class _PendingDeletionApi extends Fake implements ApiClient {
 }
 
 void main() {
-  test('e‘lon: eski server yangi maydonlarni rad etsa — ularsiz qayta', () async {
-    final api = _OldServerApi();
-    final created = await RealEstateRepository(api).create({
-      'title': 'x',
-      'postedBy': 'OWNER',
-      'buildingCondition': 'NEW',
-    });
-    expect(created.id, 7);
-    expect(api.bodies, hasLength(2));
-    expect(api.bodies.last.containsKey('postedBy'), isFalse);
-    expect(api.bodies.last.containsKey('buildingCondition'), isFalse);
-    expect(api.bodies.last['title'], 'x');
-  });
+  test(
+    'e‘lon: eski server yangi maydonlarni rad etsa — ularsiz qayta',
+    () async {
+      final api = _OldServerApi();
+      final created = await RealEstateRepository(
+        api,
+      ).create({'title': 'x', 'postedBy': 'OWNER', 'buildingCondition': 'NEW'});
+      expect(created.id, 7);
+      expect(api.bodies, hasLength(2));
+      expect(api.bodies.last.containsKey('postedBy'), isFalse);
+      expect(api.bodies.last.containsKey('buildingCondition'), isFalse);
+      expect(api.bodies.last['title'], 'x');
+    },
+  );
 
   test('login: pendingDeletion → PendingDeletionException', () async {
     final repo = AuthRepository(_PendingDeletionApi());

@@ -29,7 +29,6 @@ class NewsDetailPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(s('cat.news')),
         actions: [
-          // O'z postim (usta/ish egasi) — o'chirish.
           if (async.value case final p?
               when (p.masterId != null &&
                       p.masterId == ref.watch(currentUserProvider)?.masterId) ||
@@ -152,7 +151,6 @@ class NewsDetailPage extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    // Ulashish tugmasi
                     SizedBox(
                       width: double.infinity,
                       height: 48,

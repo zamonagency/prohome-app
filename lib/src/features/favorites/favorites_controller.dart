@@ -16,7 +16,6 @@ extension FavKindX on FavKind {
   };
 }
 
-/// Saqlanganlar lokal (offlayn ham ishlaydi). Login bo'lsa server "like" ham yuboriladi.
 class FavoritesController extends StateNotifier<Set<String>> {
   FavoritesController(this._ref) : super({}) {
     _load();
@@ -47,8 +46,6 @@ class FavoritesController extends StateNotifier<Set<String>> {
     }
     await _setLocal(next);
 
-    // Serverga faqat login qilingan bo'lsa yuboramiz (mehmon uchun so'rov
-    // 401 bo'lib, lokal sevimlini noto'g'ri qaytarardi).
     final access = await _ref.read(tokenStorageProvider).readAccess();
     if (access == null || access.isEmpty) return added;
 
@@ -62,8 +59,6 @@ class FavoritesController extends StateNotifier<Set<String>> {
         }
         return added;
       }
-      // Usta/ish `/like` — serverda faqat TOGGLE (spec: "bosish/olib tashlash",
-      // alohida unlike yo'q). Javobda holat bo'lsa, lokalni serverga moslaymiz.
       final res = await api.post('${kind.likePath}/$id/like');
       final serverLiked = _likedFlag(res);
       if (serverLiked != null && serverLiked != added) {
@@ -78,13 +73,11 @@ class FavoritesController extends StateNotifier<Set<String>> {
       }
       return added;
     } catch (_) {
-      // Server o'zgarmadi — lokal o'zgarishni qaytaramiz, shunda ikkisi mos qoladi.
       await _setLocal(previous);
       return !added;
     }
   }
 
-  /// `/like` javobidagi serverning holati (agar u qaytarilsa). Bo'lmasa `null`.
   bool? _likedFlag(dynamic res) {
     if (res is! Map) return null;
     for (final key in const ['liked', 'isLiked', 'favorited', 'isFavorite']) {
@@ -94,10 +87,6 @@ class FavoritesController extends StateNotifier<Set<String>> {
     return null;
   }
 
-  /// Login qilmasdan oldin lokal saqlangan e'lonlarni serverga yuboradi.
-  /// `POST /real-estates/{id}/favorite` idempotent (spec), shuning uchun
-  /// takror yuborish xavfsiz. Usta/ish uchun toggle bo'lgani sababli bu yerda
-  /// yuborilmaydi (server holatini bilmasdan qayta bosish teskari natija beradi).
   Future<void> syncLocalEstatesToServer() async {
     final access = await _ref.read(tokenStorageProvider).readAccess();
     if (access == null || access.isEmpty) return;

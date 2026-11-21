@@ -6,7 +6,6 @@ import '../../app/theme.dart';
 import '../../core/network/api_exception.dart';
 import 'app_buttons.dart';
 
-/// Apple-style xatolik ekrani (Error Widget).
 class AppErrorWidget extends StatelessWidget {
   const AppErrorWidget({
     super.key,
@@ -90,7 +89,6 @@ class AppErrorWidget extends StatelessWidget {
   }
 }
 
-/// Kichik, banner shaklidagi xatolik widgeti (Inline Error).
 class AppErrorBanner extends StatelessWidget {
   const AppErrorBanner({
     super.key,

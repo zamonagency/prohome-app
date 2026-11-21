@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import 'app_buttons.dart';
 
-/// Apple-style bo'sh holat widgeti (Empty Widget).
 class AppEmptyWidget extends StatelessWidget {
   const AppEmptyWidget({
     super.key,
@@ -40,7 +39,9 @@ class AppEmptyWidget extends StatelessWidget {
                 width: 96,
                 height: 96,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: isDark ? 0.18 : 0.12),
+                  color: AppColors.primary.withValues(
+                    alpha: isDark ? 0.18 : 0.12,
+                  ),
                   shape: BoxShape.circle,
                 ),
                 child: Center(

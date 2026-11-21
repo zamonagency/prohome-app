@@ -26,7 +26,6 @@ class CompanyRepository {
     return Paginated.parse(res, Company.fromJson);
   }
 
-  /// Backendda `GET /companies/:id` yo'q — kompaniya umumiy ro'yxatdan topiladi.
   Future<Company> byId(int id) async {
     final listRes = await list(limit: 100);
     final found = listRes.items.where((c) => c.id == id).firstOrNull;

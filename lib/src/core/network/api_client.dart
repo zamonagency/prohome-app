@@ -10,16 +10,8 @@ import 'api_exception.dart';
 
 typedef VoidCallbackAsync = FutureOr<void> Function();
 
-/// Refresh natijasi. [failed] — tarmoq/server xatosi: sessiya tugagan emas,
-/// shuning uchun foydalanuvchi chiqarib yuborilmaydi. [rejected] — refresh
-/// token rad etildi, sessiya haqiqatan tugagan.
 enum _RefreshOutcome { refreshed, rejected, failed }
 
-/// Butun ilova uchun yagona HTTP client.
-///
-/// - `Authorization: Bearer <access>` sarlavhasini avtomatik qo'shadi;
-/// - 401 bo'lsa `/auth/refresh` orqali tokenni yangilaydi va so'rovni takrorlaydi;
-/// - refresh ham muvaffaqiyatsiz bo'lsa [onSessionExpired] chaqiriladi.
 class ApiClient {
   ApiClient({required this.tokens, this.onSessionExpired}) {
     _dio = Dio(
@@ -28,7 +20,6 @@ class ApiClient {
         connectTimeout: Env.connectTimeout,
         receiveTimeout: Env.receiveTimeout,
         headers: {'Accept': 'application/json'},
-        // 4xx larni ham javob sifatida qabul qilamiz — o'zimiz ishlaymiz.
         validateStatus: (s) => s != null && s < 500,
       ),
     );
@@ -54,14 +45,6 @@ class ApiClient {
     _tunePersistentConnections(_plain);
   }
 
-  /// `ApiClient` (demak — shu `Dio`) butun ilova umri davomida BITTA marta
-  /// yaratiladi (`apiClientProvider` — Riverpod `Provider`, avtomatik
-  /// dispose qilinmaydi), shuning uchun har so'rov uchun yangi HTTP
-  /// ulanish OCHILMAYDI. Bu yerda esa ostidagi `HttpClient`ni ham
-  /// tarmoq bo'yicha bir nechta parallel ulanishni saqlab turadigan,
-  /// bo'sh turgan ulanishni uzoqroq ochiq qoldiradigan qilib sozlaymiz —
-  /// keyingi so'rov TCP/TLS handshake'ni qaytadan qilmasdan, mavjud
-  /// ulanishni qayta ishlatadi (keep-alive).
   void _tunePersistentConnections(Dio dio) {
     final adapter = dio.httpClientAdapter;
     if (adapter is IOHttpClientAdapter) {
@@ -85,8 +68,6 @@ class ApiClient {
 
   Dio get raw => _dio;
 
-  // ── Public helpers ────────────────────────────────────────────────────────
-
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? query,
@@ -94,7 +75,6 @@ class ApiClient {
     bool auth = true,
   }) => _request('GET', path, query: query, baseUrl: baseUrl, auth: auth);
 
-  /// Ikkilik fayl (rasm/hujjat) yuklab olish — chat va support fayllari uchun.
   Future<List<int>> getBytes(String path, {bool auth = true}) async {
     try {
       final res = await _dio.get<List<int>>(
@@ -146,7 +126,6 @@ class ApiClient {
   Future<dynamic> delete(String path, {Object? body, bool auth = true}) =>
       _request('DELETE', path, body: body, auth: auth);
 
-  /// Ixtiyoriy tashqi JSON (masalan, OLX feed yoki Wenny).
   Future<dynamic> getExternal(String url, {Map<String, dynamic>? query}) async {
     try {
       final res = await _plain.get(url, queryParameters: query);
@@ -165,8 +144,6 @@ class ApiClient {
     String method = 'POST',
   }) => _request(method, path, body: form, auth: true, isMultipart: true);
 
-  // ── Internals ─────────────────────────────────────────────────────────────
-
   Future<dynamic> _request(
     String method,
     String path, {
@@ -177,7 +154,6 @@ class ApiClient {
     bool isMultipart = false,
     Map<String, String>? headers,
   }) async {
-    // Dio `Options` da `baseUrl` yo'q — boshqa host kerak bo'lsa to'liq URL beramiz.
     final target = (baseUrl != null && baseUrl.isNotEmpty)
         ? '$baseUrl$path'
         : path;
@@ -225,9 +201,6 @@ class ApiClient {
         final needsAuth = res.requestOptions.extra['auth'] != false;
         final isAuthCall = res.requestOptions.path.contains('/auth/');
         final alreadyRetried = res.requestOptions.extra['__retried'] == true;
-        // Token umuman yuborilmagan bo'lsa (mehmon) — bu "sessiya tugadi"
-        // emas. Aks holda logout → DELETE device-token → 401 → logout ...
-        // cheksiz sikl bo'lardi.
         final hadToken = res.requestOptions.headers['Authorization'] != null;
         if (res.statusCode == 401 &&
             needsAuth &&
@@ -245,9 +218,7 @@ class ApiClient {
               }
               final retry = await _dio.fetch(res.requestOptions);
               return handler.resolve(retry);
-            } catch (_) {
-              /* fallthrough */
-            }
+            } catch (_) {}
           } else if (outcome == _RefreshOutcome.rejected) {
             await onSessionExpired?.call();
           }
@@ -283,12 +254,10 @@ class ApiClient {
           );
           c.complete(_RefreshOutcome.refreshed);
         } else {
-          // Server refresh tokenni rad etdi — sessiya tugagan.
           await tokens.clear();
           c.complete(_RefreshOutcome.rejected);
         }
       } catch (_) {
-        // Tarmoq/timeout/5xx: tokenlarni o'chirmaymiz, keyingi urinishda qayta sinaymiz.
         c.complete(_RefreshOutcome.failed);
       } finally {
         _refreshing = null;

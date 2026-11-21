@@ -14,7 +14,6 @@ import '../../core/utils/formatters.dart';
 import '../ratings/rating_repository.dart';
 import 'account_repository.dart';
 
-/// Barcha "Hisob" sahifalari uchun umumiy ro'yxat kartasi (ProHome uslubi).
 class _Card extends StatelessWidget {
   const _Card({required this.child, this.onTap});
   final Widget child;
@@ -59,8 +58,6 @@ Widget _asyncList<T>({
           ),
         ),
 );
-
-// ── 4/8-band: Bloklangan foydalanuvchilar ────────────────────────────────
 
 class BlockedUsersPage extends ConsumerWidget {
   const BlockedUsersPage({super.key});
@@ -127,8 +124,6 @@ class BlockedUsersPage extends ConsumerWidget {
   }
 }
 
-/// Chat yoki profil'dan: foydalanuvchini bloklash / blokdan chiqarish.
-/// `true` — holat o'zgardi.
 Future<bool> toggleBlockUser(
   BuildContext context,
   WidgetRef ref, {
@@ -184,8 +179,6 @@ Future<bool> toggleBlockUser(
     return false;
   }
 }
-
-// ── 12-band: Faol qurilmalar ─────────────────────────────────────────────
 
 class DevicesPage extends ConsumerWidget {
   const DevicesPage({super.key});
@@ -246,8 +239,6 @@ class DevicesPage extends ConsumerWidget {
     );
   }
 }
-
-// ── 1-band: Faol reklamalar (boost) ──────────────────────────────────────
 
 class MyBoostsPage extends ConsumerWidget {
   const MyBoostsPage({super.key});
@@ -342,8 +333,6 @@ class MyBoostsPage extends ConsumerWidget {
     );
   }
 }
-
-// ── 14-band: Mening sharhlarim ───────────────────────────────────────────
 
 final _myReviewsProvider = FutureProvider.autoDispose(
   (ref) => ref.watch(ratingRepositoryProvider).mineRaw(),

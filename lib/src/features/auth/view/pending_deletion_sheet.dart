@@ -12,11 +12,6 @@ import '../auth_repository.dart';
 
 enum _Choice { restore, startOver }
 
-/// Login paytida hisob o'chirishga belgilangan bo'lsa (`pendingDeletion`):
-/// "Tiklaymizmi yoki yangidan boshlaymizmi?" → telefon + SMS kod →
-/// `POST /auth/restore-account` yoki `/auth/finalize-delete`.
-///
-/// `true` — hisob tiklanib, foydalanuvchi tizimga kirdi.
 Future<bool> handlePendingDeletion(
   BuildContext context,
   WidgetRef ref, {
@@ -49,7 +44,6 @@ Future<bool> handlePendingDeletion(
   if (choice == null || !context.mounted) return false;
 
   if (choice == _Choice.startOver) {
-    // Qaytarib bo'lmaydi — yana bir marta aniq so'raymiz.
     final sure = await showCupertinoDialog<bool>(
       context: context,
       builder: (c) => CupertinoAlertDialog(

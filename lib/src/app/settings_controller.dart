@@ -10,7 +10,6 @@ enum AppCurrency { uzs, usd }
 extension AppCurrencyX on AppCurrency {
   String get code => name;
   String get symbol => this == AppCurrency.usd ? "\$" : "so'm";
-  // Standart — dollar; foydalanuvchi o'zi so'mga o'tguncha shunday qoladi.
   static AppCurrency fromCode(String? c) =>
       c == 'uzs' ? AppCurrency.uzs : AppCurrency.usd;
 }
@@ -26,7 +25,6 @@ class AppSettings {
   final ThemeMode themeMode;
   final AppCurrency currency;
 
-  /// 1 USD necha so'm (narxlarni USD ga aylantirish uchun).
   final double usdRate;
 
   AppSettings copyWith({
@@ -95,7 +93,6 @@ class SettingsController extends StateNotifier<AppSettings> {
   }
 }
 
-/// `main()` da override qilinadi.
 final sharedPrefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('sharedPrefsProvider override qilinmagan'),
 );
@@ -114,7 +111,6 @@ final stringsProvider = Provider<AppStrings>((ref) {
   return AppStrings(ref.watch(localeProvider));
 });
 
-/// `ref` yo'q joylar (oddiy funksiyalar, StatelessWidget) uchun tarjimalar.
 AppStrings stringsOf(BuildContext context) =>
     ProviderScope.containerOf(context, listen: false).read(stringsProvider);
 

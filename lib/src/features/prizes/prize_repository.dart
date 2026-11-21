@@ -4,7 +4,6 @@ import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 
-/// Sovg'a katalogi (`/wallet/prizes`) — coin evaziga olinadigan sovg'alar.
 class Prize {
   const Prize({
     required this.id,
@@ -40,7 +39,6 @@ class Prize {
   );
 }
 
-/// Sovg'a buyurtmasi (`/wallet/prizes/orders/...`).
 class PrizeOrder {
   const PrizeOrder({
     required this.id,
@@ -56,7 +54,7 @@ class PrizeOrder {
   final int id;
   final int prizeId;
   final int coinPaid;
-  final String status; // PENDING | COMPLETED | CANCELLED
+  final String status;
   final String? userNote;
   final String? adminNote;
   final String? reviewComment;
@@ -109,7 +107,6 @@ class PrizeRepository {
     return Prize.fromJson(unwrap(res));
   }
 
-  /// Sovg'ani coin evaziga olish. Natija — yaratilgan buyurtma.
   Future<PrizeOrder> redeem(int prizeId, {String? userNote}) async {
     final res = await _api.post(
       '/wallet/prizes/$prizeId/redeem',
@@ -128,11 +125,7 @@ class PrizeRepository {
   }) async {
     final res = await _api.get(
       '/wallet/prizes/orders/my',
-      query: {
-        'page': page,
-        'limit': limit,
-        'status': ?status,
-      },
+      query: {'page': page, 'limit': limit, 'status': ?status},
     );
     return Paginated.parse(res, PrizeOrder.fromJson);
   }
@@ -142,7 +135,6 @@ class PrizeRepository {
     return PrizeOrder.fromJson(unwrap(res));
   }
 
-  /// Topshirilgan sovg'a bo'yicha fikr qoldirish.
   Future<PrizeOrder> review(int orderId, String comment) async {
     final res = await _api.post(
       '/wallet/prizes/orders/$orderId/review',

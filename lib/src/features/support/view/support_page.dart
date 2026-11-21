@@ -17,7 +17,6 @@ import '../../auth/auth_controller.dart';
 import '../support_model.dart';
 import '../support_repository.dart';
 
-/// Foydalanuvchi ↔ admin support suhbati. Yangilanish: har 10 soniyada polling.
 class SupportPage extends ConsumerStatefulWidget {
   const SupportPage({super.key});
 
@@ -88,7 +87,6 @@ class _SupportPageState extends ConsumerState<SupportPage>
     _scrollToEnd();
   }
 
-  /// Jim yangilash (xato bo'lsa e'tibor bermaymiz — keyingi polling urinadi).
   Future<void> _refresh() async {
     if (!mounted || _isPolling || _loading || _chatId == null) return;
     _isPolling = true;
@@ -243,7 +241,9 @@ class _SupportPageState extends ConsumerState<SupportPage>
     final bg = mine
         ? AppColors.primary
         : (isDark ? AppColors.darkSurfaceAlt : Colors.white);
-    final fg = mine ? Colors.white : (isDark ? AppColors.darkText : AppColors.lightText);
+    final fg = mine
+        ? Colors.white
+        : (isDark ? AppColors.darkText : AppColors.lightText);
 
     final children = <Widget>[
       if (m.isImage)
@@ -331,7 +331,10 @@ class _SupportPageState extends ConsumerState<SupportPage>
             onPressed: _sending ? null : _sendText,
             icon: _sending
                 ? const CupertinoActivityIndicator()
-                : const Icon(CupertinoIcons.paperplane_fill, color: AppColors.primary),
+                : const Icon(
+                    CupertinoIcons.paperplane_fill,
+                    color: AppColors.primary,
+                  ),
           ),
         ],
       ),

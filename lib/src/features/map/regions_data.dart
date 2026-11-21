@@ -1,11 +1,5 @@
 import 'package:latlong2/latlong.dart';
 
-/// O'zbekiston viloyatlari — nomi, markazi va tuman/shaharlari.
-/// Rasm sifatida har bir viloyatning haqiqiy, tanish joyi ishlatiladi
-/// (oldin tasodifiy/fake — picsum seed — rasmlar turardi). Endi tarmoqdan
-/// jonli yuklanmaydi — oldindan kichraytirilib, ilova bilan birga
-/// (`assets/images/regions/`) tarqatiladi: tezroq ochiladi va
-/// internetsiz/sekin tarmoqda ham doim bir xil ko'rinadi.
 class UzRegion {
   const UzRegion({
     required this.slug,
@@ -285,9 +279,6 @@ const uzRegions = <UzRegion>[
   ),
 ];
 
-/// Noma'lum `slug` uchun `null` qaytaradi — chaqiruvchi tomon buni
-/// [NotFoundPage]ga aylantirishi kerak, boshqa (noto'g'ri) regionni
-/// jimgina ko'rsatmaslik uchun.
 UzRegion? regionBySlug(String slug) {
   for (final r in uzRegions) {
     if (r.slug == slug) return r;

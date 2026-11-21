@@ -79,8 +79,6 @@ class Routes {
   static const register = '/login/register';
   static const resetPasswordNew = '/login/reset-password';
 
-  /// Yangi, 4 bosqichli (telefon → kod → ma'lumot → xavfsizlik) ro'yxatdan
-  /// o'tish sahifasi — [RegisterFlowPage].
   static const registerFlow = '/register';
   static const becomeMaster = '/become-master';
 
@@ -93,7 +91,6 @@ class Routes {
   static String newsItem(int id) => '/news/$id';
 }
 
-/// `id` noto'g'ri yoki yo'q bo'lganida ko'rsatiladigan 404 sahifasi.
 class NotFoundPage extends ConsumerWidget {
   const NotFoundPage({super.key});
 
@@ -145,8 +142,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootKey,
     initialLocation: Routes.home,
     debugLogDiagnostics: false,
-    // Telegram va boshqa joyda ulashilgan https://prohome.uz/... havola
-    // (App Links) ilovada ochilganda — sayt yo'lini ilova yo'liga o'giramiz.
     redirect: (context, state) => webLinkToAppPath(state.uri),
     routes: [
       ShellRoute(
@@ -182,7 +177,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Full-screen (shell tashqarisidagi) sahifalar
       GoRoute(
         path: Routes.search,
         parentNavigatorKey: _rootKey,
@@ -217,8 +211,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           return RealEstateDetailPage(id: id);
         },
       ),
-      // Veb-saytdagi (prohome.uz) yo'l bilan mos — ulashilgan havola orqali
-      // (App Links) ilova ochilganda ham ishlashi uchun.
       GoRoute(
         path: '/real-estates/:id',
         parentNavigatorKey: _rootKey,
@@ -365,7 +357,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // Auth
       GoRoute(
         path: Routes.login,
         parentNavigatorKey: _rootKey,
@@ -398,7 +389,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.registerFlow,
         parentNavigatorKey: _rootKey,
-        // `?ref=KOD` — do'stining taklif havolasidan kelganda kod tayyor turadi.
         builder: (c, s) =>
             RegisterFlowPage(referralCode: s.uri.queryParameters['ref']),
       ),
@@ -411,17 +401,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// Login talab qilinadigan amallarda chaqiriladi.
 Future<bool> ensureAuth(BuildContext context, WidgetRef ref) async {
   if (ref.read(isAuthenticatedProvider)) return true;
-  // Asosiy sahifa — ro'yxatdan o'tish; u yerdan "Kirish"ga o'tish mumkin.
   final ok = await context.push<bool>(Routes.registerFlow);
   return ok == true && ref.read(isAuthenticatedProvider);
 }
 
-/// Sayt (prohome.uz) yo'llari ilovadagidan farq qiladi. Faqat farqlilari
-/// o'giriladi; `/masters/:id`, `/jobs/:id`, `/companies/:id`, `/register`
-/// ikkalasida bir xil. `null` — o'zgartirish shart emas.
 String? webLinkToAppPath(Uri uri) {
   final seg = uri.pathSegments;
   if (seg.isEmpty) return null;

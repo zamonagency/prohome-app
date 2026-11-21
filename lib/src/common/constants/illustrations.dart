@@ -1,8 +1,5 @@
 import 'package:flutter/cupertino.dart';
 
-// SF Symbols (CupertinoIcons) — ilgari icons_flutter (MaterialIcons) edi,
-// u Material uslubida chizilgani uchun ilovaning Apple uslubidagi qolgan
-// ikonkalaridan vizual farq qilardi.
 abstract final class AppIllustrations {
   static const realEstate = CupertinoIcons.house_fill;
   static const house = CupertinoIcons.house_alt_fill;

@@ -6,7 +6,6 @@ import '../../../common/widgets/apple_tab_app_bar.dart';
 
 export '../../../common/widgets/apple_tab_app_bar.dart' show RoundIconButton;
 
-/// Tarixiy moslik uchun HomeHeader (AppleTabAppBar tavsiya etiladi)
 class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key, required this.userName});
   final String? userName;

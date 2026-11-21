@@ -33,7 +33,6 @@ String propertyLabel(String type, AppStrings s) => switch (type) {
   _ => s('estate.type_apartment'),
 };
 
-/// To'liq kenglikdagi ro'yxat kartasi (OLX uslubi).
 class RealEstateCard extends ConsumerWidget {
   const RealEstateCard({super.key, required this.item});
   final RealEstate item;
@@ -201,7 +200,6 @@ class RealEstateCard extends ConsumerWidget {
   );
 }
 
-/// Kompakt karusel kartasi (uy sahifasi).
 class RealEstateMiniCard extends ConsumerWidget {
   const RealEstateMiniCard({super.key, required this.item});
   final RealEstate item;
@@ -307,13 +305,6 @@ class RealEstateMiniCard extends ConsumerWidget {
                     size: 11,
                   ),
                   const SizedBox(height: 6),
-                  // Balandlik har doim BIR XIL bo'lishi shart — `HScroller`
-                  // butun qatorga bitta qat'iy balandlik beradi
-                  // (`real_estate_card.dart`). Agar bu qator shartli
-                  // (`if contactPhone.isNotEmpty`) ko'rsatilsa, telefonsiz
-                  // e'lonlarning kartasi qisqarib, qutining ostida bo'sh
-                  // joy qolib ketadi (asosiy/o'xshash/yaqin ro'yxatlarda
-                  // ko'zga tashlangan xato).
                   SizedBox(
                     height: 28,
                     child: item.contactPhone.isNotEmpty
@@ -330,9 +321,6 @@ class RealEstateMiniCard extends ConsumerWidget {
   }
 }
 
-/// Qo'ng'iroq / Telegram / Ulashish — har biri o'z sabab bilan alohida ishlaydi:
-/// ulashish tizim "share" varag'ini ochadi (Telegram, WhatsApp, X va h.k. —
-/// qurilmada o'rnatilgan barcha ilovalar, shu jumladan "nusxa olish").
 class _ActionIcons extends ConsumerWidget {
   const _ActionIcons({required this.item, this.compact = false});
   final RealEstate item;
@@ -340,9 +328,6 @@ class _ActionIcons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Avval `Row` standart (`start`) tekislanardi — 3 ta tugma kartaning
-    // chap chetiga "yopishib", o'ng tomonda foydalanilmagan bo'sh joy
-    // qolardi. Endi butun kenglik bo'yicha tekis taqsimlanadi.
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

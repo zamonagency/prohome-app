@@ -5,9 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../realestate/real_estate_model.dart';
 import '../realestate/real_estate_repository.dart';
 
-/// Bosh sahifa pastidagi cheksiz lenta (`GET /real-estates/home-feed`).
-/// Backend tasodifiy, lekin barqaror tartib beradi: keyingi sahifa
-/// `nextCursor` orqali olinadi, takrorlanishlar bo'lmaydi.
 class HomeFeedState {
   const HomeFeedState({
     this.items = const [],
@@ -19,7 +16,6 @@ class HomeFeedState {
   final String? nextCursor;
   final bool loading;
 
-  /// Oxiriga yetildi (yoki xato) — boshqa so'ralmaydi.
   final bool done;
 }
 
@@ -34,7 +30,6 @@ class HomeFeedController extends Notifier<HomeFeedState> {
 
   Future<void> loadMore() async {
     if (_busy || state.done) return;
-    // Birinchi yuklash emas va kursor yo'q — oxiri.
     if (state.items.isNotEmpty && state.nextCursor == null) return;
     _busy = true;
     state = HomeFeedState(
@@ -67,7 +62,6 @@ class HomeFeedController extends Notifier<HomeFeedState> {
     }
   }
 
-  /// Pastga tortib yangilash — yangi tasodifiy lenta.
   void reset() => ref.invalidateSelf();
 }
 

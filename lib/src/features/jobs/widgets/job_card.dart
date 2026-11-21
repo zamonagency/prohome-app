@@ -11,8 +11,6 @@ import '../../../common/widgets/common.dart';
 import '../../../common/widgets/money_text.dart';
 import '../job_model.dart';
 
-/// Ish e'lonlari uchun ham rasm/ikonka bilan grid ko'rinishi bo'lsin deb —
-/// e'londa surat bo'lmagani uchun mutaxassislik ikonkasi katta chiqariladi.
 class JobGridCard extends ConsumerWidget {
   const JobGridCard({super.key, required this.job});
   final Job job;

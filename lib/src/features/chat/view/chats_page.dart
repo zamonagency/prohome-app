@@ -75,10 +75,9 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
       });
     }
     try {
-      final res = await ref.read(chatRepositoryProvider).myChats(
-        page: 1,
-        limit: 20,
-      );
+      final res = await ref
+          .read(chatRepositoryProvider)
+          .myChats(page: 1, limit: 20);
       if (!mounted) return;
       setState(() {
         _items
@@ -102,10 +101,9 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
     setState(() => _loadingMore = true);
     try {
       final nextPage = _page + 1;
-      final res = await ref.read(chatRepositoryProvider).myChats(
-        page: nextPage,
-        limit: 20,
-      );
+      final res = await ref
+          .read(chatRepositoryProvider)
+          .myChats(page: nextPage, limit: 20);
       if (!mounted) return;
       setState(() {
         _page = nextPage;
@@ -149,10 +147,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
           : _loading
           ? const SkeletonList(count: 6, height: 72)
           : _error != null && _items.isEmpty
-          ? ErrorView(
-              error: _error!,
-              onRetry: () => _load(refresh: true),
-            )
+          ? ErrorView(error: _error!, onRetry: () => _load(refresh: true))
           : _items.isEmpty
           ? EmptyView(
               imagePath: AppIllustrations.chat,
@@ -189,120 +184,114 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                       _load(refresh: true);
                     },
                     child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 52,
-                                    height: 52,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: context.border.withValues(
-                                          alpha: context.isDark ? 0.35 : 0.65,
-                                        ),
-                                        width: 0.5,
-                                      ),
-                                    ),
-                                    child: ClipOval(
-                                      child: c.avatar.isEmpty
-                                          // Apple uslubi: avatar yo'q bo'lsa ism bosh harflari
-                                          ? Container(
-                                              width: 52,
-                                              height: 52,
-                                              color: AppColors.primary.withValues(
-                                                alpha: context.isDark ? 0.2 : 0.12,
-                                              ),
-                                              alignment: Alignment.center,
-                                              child: Text(
-                                                _initials(c.title),
-                                                style: const TextStyle(
-                                                  color: AppColors.primary,
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 17,
-                                                ),
-                                              ),
-                                            )
-                                          : AppNetworkImage(
-                                              raw: c.avatar,
-                                              width: 52,
-                                              height: 52,
-                                            ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                c.title,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 15.5,
-                                                  letterSpacing: -0.3,
-                                                ),
-                                              ),
-                                            ),
-                                            if (c.lastMessage?.createdAt !=
-                                                null)
-                                              Text(
-                                                _ago(c.lastMessage!.createdAt!),
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: CupertinoColors
-                                                      .systemGrey,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                c.lastMessage?.content ??
-                                                    (c.lastMessage?.isMedia ??
-                                                            false
-                                                        ? '📷 ${s('chat.photo')}'
-                                                        : ''),
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 13.5,
-                                                  color: context.muted,
-                                                  letterSpacing: -0.2,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            const Icon(
-                                              CupertinoIcons.chevron_right,
-                                              size: 13,
-                                              color:
-                                                  CupertinoColors.systemGrey3,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: context.border.withValues(
+                                  alpha: context.isDark ? 0.35 : 0.65,
+                                ),
+                                width: 0.5,
                               ),
                             ),
-                          );
-                        },
+                            child: ClipOval(
+                              child: c.avatar.isEmpty
+                                  ? Container(
+                                      width: 52,
+                                      height: 52,
+                                      color: AppColors.primary.withValues(
+                                        alpha: context.isDark ? 0.2 : 0.12,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        _initials(c.title),
+                                        style: const TextStyle(
+                                          color: AppColors.primary,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 17,
+                                        ),
+                                      ),
+                                    )
+                                  : AppNetworkImage(
+                                      raw: c.avatar,
+                                      width: 52,
+                                      height: 52,
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        c.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 15.5,
+                                          letterSpacing: -0.3,
+                                        ),
+                                      ),
+                                    ),
+                                    if (c.lastMessage?.createdAt != null)
+                                      Text(
+                                        _ago(c.lastMessage!.createdAt!),
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: CupertinoColors.systemGrey,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        c.lastMessage?.content ??
+                                            (c.lastMessage?.isMedia ?? false
+                                                ? '📷 ${s('chat.photo')}'
+                                                : ''),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          color: context.muted,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Icon(
+                                      CupertinoIcons.chevron_right,
+                                      size: 13,
+                                      color: CupertinoColors.systemGrey3,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                  );
+                },
+              ),
+            ),
     );
   }
 

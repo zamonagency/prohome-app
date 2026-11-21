@@ -8,10 +8,6 @@ import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 import '../../core/utils/media.dart';
 
-/// Barcha rasm ko'rsatilishi shu yerdan o'tadi:
-/// - `raw` bo'sh bo'lsa placeholder;
-/// - yuklanayotganda shimmer;
-/// - xato bo'lsa "surat yo'q" holati.
 class AppNetworkImage extends ConsumerWidget {
   const AppNetworkImage({
     super.key,
@@ -52,8 +48,6 @@ class AppNetworkImage extends ConsumerWidget {
   }
 }
 
-/// Yuklashda xato bo'lsa, bosib qayta urinib ko'rish imkonini beradi —
-/// sekin/beqaror tarmoqda rasm butunlay "buzilgan" ko'rinib qolmasin uchun.
 class _RetryableImage extends StatefulWidget {
   const _RetryableImage({
     required this.url,
@@ -93,9 +87,6 @@ class _RetryableImageState extends State<_RetryableImage> {
 
     final memW = _targetPx(widget.width, dpr, screenMaxPx);
     final memH = _targetPx(widget.height, dpr, screenMaxPx);
-    // Kartalar yoki AspectRatio ichida o'lcham berilmagan taqdirda ham,
-    // xotirada 12-48MB hajmdagi xom fotosuratlar dekodlanib qotish keltirib
-    // chiqarmasligi uchun maksimal dekodlash chegarasi o'rnatiladi.
     final effectiveMemW = (memW == null && memH == null)
         ? screenMaxPx
         : (memW ?? ((widget.width?.isInfinite ?? false) ? screenMaxPx : null));
@@ -135,10 +126,6 @@ class _Shimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // MUHIM: highlightColor baseColor'ga juda yaqin (yoki xira) bo'lsa,
-    // "yaltillash" deyarli ko'rinmay qoladi va butun yuklanish davomida
-    // rasm o'rnida oddiy qora/quyuq to'rtburchak turgandek tuyuladi —
-    // aynan "rasmlar kelmayapti" shikoyatining asosiy sababi shu edi.
     final dark = Theme.of(context).brightness == Brightness.dark;
     final base = dark ? const Color(0xFF232A3A) : const Color(0xFFEDEFF3);
     final highlight = dark ? const Color(0xFF3D4A5F) : Colors.white;

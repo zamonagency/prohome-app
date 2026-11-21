@@ -4,9 +4,6 @@ import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 
-/// Backend kategoriyalari (`yangi.txt`): CHAT_MESSAGE, SEARCH_MATCH,
-/// ADMIN_BROADCAST — push kelganda qaysi sahifaga o'tish kerakligini
-/// aniqlash uchun ishlatiladi (`data.entityType`/`entityId`).
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -74,7 +71,6 @@ class NotificationsRepository {
     } catch (_) {}
   }
 
-  /// Bildirishnomani o'chirish (`DELETE /notifications/{id}`).
   Future<void> delete(int id) async {
     await _api.delete('/notifications/$id');
   }
@@ -85,8 +81,6 @@ class NotificationsRepository {
     } catch (_) {}
   }
 
-  /// Qurilma FCM tokenini ro'yxatdan o'tkazish — login/ro'yxatdan
-  /// o'tishdan keyin va token yangilanganda chaqiriladi.
   Future<void> registerDeviceToken(String token, String platform) async {
     await _api.post(
       '/notifications/device-token',
@@ -94,7 +88,6 @@ class NotificationsRepository {
     );
   }
 
-  /// Logout yoki token eskirganda — qurilmani o'chirish.
   Future<void> deleteDeviceToken(String token) async {
     await _api.delete('/notifications/device-token', body: {'token': token});
   }
@@ -106,7 +99,6 @@ final notificationsRepositoryProvider = Provider<NotificationsRepository>(
 
 final unreadCountProvider = FutureProvider<int>((ref) async {
   final auth = ref.watch(apiClientProvider);
-  // faqat login bo'lsa
   try {
     return await NotificationsRepository(auth).unreadCount();
   } catch (_) {

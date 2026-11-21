@@ -10,10 +10,6 @@ import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 
-/// E'lon qo'shishda xarita nuqtasini (latitude/longitude) tanlash —
-/// backendda bu ikkalasi ham MAJBURIY. Xaritani surib, markazdagi
-/// pin bilan aniq nuqtani belgilaydi; "Joylashuvim" tugmasi GPS orqali
-/// tezda o'sha yerga o'tkazadi.
 class LocationPointPickerPage extends ConsumerStatefulWidget {
   const LocationPointPickerPage({super.key, this.initial});
   final LatLng? initial;
@@ -34,8 +30,7 @@ class LocationPointPickerPage extends ConsumerStatefulWidget {
 class _LocationPointPickerPageState
     extends ConsumerState<LocationPointPickerPage> {
   late final _map = MapController();
-  late LatLng _center =
-      widget.initial ?? const LatLng(41.311081, 69.240562); // Toshkent
+  late LatLng _center = widget.initial ?? const LatLng(41.311081, 69.240562);
   bool _locating = false;
 
   @override
@@ -135,7 +130,6 @@ class _LocationPointPickerPageState
               ),
             ],
           ),
-          // Markazda qotib turadigan pin — xarita surilganda shu nuqta tanlanadi.
           const IgnorePointer(
             child: Padding(
               padding: EdgeInsets.only(bottom: 36),

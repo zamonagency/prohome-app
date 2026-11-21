@@ -4,9 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/settings_controller.dart';
 import '../../core/utils/formatters.dart';
 
-/// Narxni tanlangan valyutada (UZS/USD) ko'rsatadi.
-/// [value] doim USD da bo'ladi (backend shu tarzda qaytaradi); UZS
-/// tanlanganda joriy kursga (`settingsProvider.usdRate`) ko'paytiriladi.
 class MoneyText extends ConsumerWidget {
   const MoneyText(this.value, {super.key, this.style});
   final dynamic value;
@@ -29,7 +26,6 @@ class MoneyText extends ConsumerWidget {
   }
 }
 
-/// Riverpod'siz joylar uchun (masalan `WidgetRef` bor bo'lsa).
 String moneyOf(dynamic value, AppSettings s) => money(
   value,
   usd: s.currency == AppCurrency.usd,

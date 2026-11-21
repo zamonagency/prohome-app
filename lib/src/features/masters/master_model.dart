@@ -50,8 +50,6 @@ class MasterRating {
   }
 }
 
-/// Usta yakka o'zi ishlaydimi yoki jamoa (brigada) bo'lib — backend
-/// standarti: yo'q bo'lsa `INDIVIDUAL` deb qaraladi.
 enum MasterWorkType { individual, team }
 
 extension MasterWorkTypeX on MasterWorkType {
@@ -99,14 +97,10 @@ class Master {
   final List<MasterSkill> skills;
   final List<MasterRating> ratings;
 
-  /// Shu ustaga o'xshash (bir xil kasb turi/joylashuv bo'yicha) ustalar —
-  /// detail javobida allaqachon kelib turadi, alohida so'rov shart emas.
   final List<Master> similar;
 
-  /// Coin bilan "eng tepaga" chiqarilgan muddat (null — chiqarilmagan).
   final String? boostedUntil;
 
-  /// Usta profilini vaqtincha yashirgan (public ro'yxatda ko'rinmaydi).
   final bool isHidden;
   bool get isBoosted => isBoostActive(boostedUntil);
 
@@ -114,7 +108,6 @@ class Master {
   String get phone => user?.phone ?? '';
   String get primarySkill => skills.isNotEmpty ? skills.first.name : 'Usta';
 
-  /// Rasm bo'lmasa — jamoa/yakka holatga mos, o'zimiz chizdirgan surat.
   String get avatar => mediaUrl(profileImg ?? user?.profileImg);
   bool get hasAvatar => avatar.isNotEmpty;
   String get defaultAvatarAsset => workType.isTeam
@@ -170,9 +163,6 @@ class SkillType {
       SkillType(id: asInt(j['id']) ?? 0, name: asString(j['name']));
 }
 
-/// `SkillType` (kasb turi, masalan "Umumiy ta'mir") ichidagi aniq
-/// ko'nikma (masalan "Ko'chirish"). Usta ro'yxatdan o'tishda kamida
-/// bitta `Skill` tanlashi shart (`GET /skills?typeId=`).
 class Skill {
   const Skill({required this.id, required this.name, required this.typeId});
   final int id;

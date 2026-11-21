@@ -49,9 +49,7 @@ class FavoriteButton extends ConsumerWidget {
         );
     }
 
-    final semanticLabel = isFav
-        ? s('fav.remove_action')
-        : s('fav.add_action');
+    final semanticLabel = isFav ? s('fav.remove_action') : s('fav.add_action');
 
     if (compact) {
       return Semantics(

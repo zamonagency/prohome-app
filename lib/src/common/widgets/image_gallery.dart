@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import 'app_network_image.dart';
 
-/// Detal sahifalar uchun rasm karuseli + full-screen ko'rish.
 class ImageGallery extends StatefulWidget {
   const ImageGallery({
     super.key,
@@ -38,7 +37,6 @@ class _ImageGalleryState extends State<ImageGallery> {
     Widget content = Stack(
       fit: StackFit.expand,
       children: [
-        // Silliq PageView karuseli
         PageView.builder(
           controller: _pageController,
           itemCount: imgs.length,
@@ -59,7 +57,6 @@ class _ImageGalleryState extends State<ImageGallery> {
           ),
         ),
 
-        // Yuqori qorayish gradienti — orqaga va ulashish tugmalari har doim aniq ko'rinsin
         Positioned(
           top: 0,
           left: 0,
@@ -81,7 +78,6 @@ class _ImageGalleryState extends State<ImageGallery> {
           ),
         ),
 
-        // Pastki qorayish gradienti — sahifalar indikatori va hisoblagich aniq o'qilsin
         Positioned(
           bottom: 0,
           left: 0,
@@ -103,7 +99,6 @@ class _ImageGalleryState extends State<ImageGallery> {
           ),
         ),
 
-        // Sahifa nuqtalari (Dots)
         if (imgs.length > 1)
           Positioned(
             bottom: 16,
@@ -125,7 +120,6 @@ class _ImageGalleryState extends State<ImageGallery> {
             ),
           ),
 
-        // 1/N hisoblagich badge (pastki o'ng burchakda — status bar yoki harakatlar bilan to'qnashmaydi)
         if (imgs.length > 1)
           Positioned(
             right: 16,
@@ -164,8 +158,6 @@ class _ImageGalleryState extends State<ImageGallery> {
       openImageViewer(context, imgs, start);
 }
 
-/// Har qanday joydan (masalan usta portfoliosi) chaqirsa bo'ladigan,
-/// suriladigan (swipe) to'liq ekran rasm ko'ruvchi.
 Future<void> openImageViewer(
   BuildContext context,
   List<String> images,
@@ -240,7 +232,6 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
   }
 }
 
-/// Yordamchi: to'liq kenglikdagi rasm bloki (radius bilan).
 class RoundedImage extends StatelessWidget {
   const RoundedImage({super.key, required this.raw, this.height = 180});
   final String raw;

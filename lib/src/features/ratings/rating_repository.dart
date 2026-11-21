@@ -5,7 +5,6 @@ import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../masters/master_model.dart';
 
-/// Foydalanuvchining o'z reytinglari (`/ratings/me`, `/ratings/{id}`).
 class RatingRepository {
   RatingRepository(this._api);
   final ApiClient _api;
@@ -18,7 +17,6 @@ class RatingRepository {
     return Paginated.parse(res, MasterRating.fromJson);
   }
 
-  /// "Mening sharhlarim" sahifasi uchun — usta ma'lumoti bilan to'liq javob.
   Future<List<Map<String, dynamic>>> mineRaw({int limit = 100}) async {
     final res = await _api.get(
       '/ratings/me',

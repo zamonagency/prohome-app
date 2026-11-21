@@ -8,12 +8,10 @@ import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import 'support_model.dart';
 
-/// Support chat (foydalanuvchi tomoni). Endpointlar `api-b2c` serverida.
 class SupportRepository {
   SupportRepository(this._api);
   final ApiClient _api;
 
-  /// Foydalanuvchining o'z support suhbati (eng so'nggi yangilangani), yo'q bo'lsa null.
   Future<SupportChat?> myChat() async {
     final res = await _api.get(
       '/support-chats/my',
@@ -24,7 +22,6 @@ class SupportRepository {
     return SupportChat.fromJson(expectMap(data.first));
   }
 
-  /// Tarix: server `id DESC` qaytaradi, bu yerda eski→yangi tartibga keltiriladi.
   Future<List<SupportMessage>> messages(int chatId, {int limit = 50}) async {
     final res = await _api.get(
       '/support-chats/$chatId/messages',
@@ -39,7 +36,6 @@ class SupportRepository {
     return items.reversed.toList();
   }
 
-  /// Matn yuborish. [chatId] null bo'lsa yangi suhbat ochiladi.
   Future<SupportSendResult> sendText(String content, {int? chatId}) async {
     final path = chatId == null
         ? '/support-chats'
@@ -48,7 +44,6 @@ class SupportRepository {
     return _parseSend(res);
   }
 
-  /// Rasm yuborish (multipart, `file` maydoni). Matn ixtiyoriy.
   Future<SupportSendResult> sendImage(
     File file, {
     String? content,
@@ -76,11 +71,9 @@ class SupportRepository {
     );
   }
 
-  /// Support rasmi baytlari — faqat egasi va admin (`GET /support-chats/{id}/files/{filename}`).
   Future<List<int>> fileBytes(int chatId, String filename) => _api.getBytes(
     '/support-chats/$chatId/files/${Uri.encodeComponent(filename)}',
   );
-
 }
 
 final supportRepositoryProvider = Provider<SupportRepository>(

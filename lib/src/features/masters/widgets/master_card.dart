@@ -158,7 +158,6 @@ class MasterCard extends ConsumerWidget {
   }
 }
 
-/// Katak (grid) ko'rinishi — rasm ustunroq turadi.
 class MasterGridCard extends ConsumerWidget {
   const MasterGridCard({super.key, required this.master});
   final Master master;
@@ -188,13 +187,28 @@ class MasterGridCard extends ConsumerWidget {
                 AspectRatio(
                   aspectRatio: 1.15,
                   child: context.isDark && !master.hasAvatar
-                      // Qorong'i kartada oq illyustratsiya panelini xiraytiramiz
                       ? ColorFiltered(
                           colorFilter: const ColorFilter.matrix(<double>[
-                            0.85, 0, 0, 0, 0,
-                            0, 0.85, 0, 0, 0,
-                            0, 0, 0.85, 0, 0,
-                            0, 0, 0, 1, 0,
+                            0.85,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0.85,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0.85,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
                           ]),
                           child: _avatar(master),
                         )

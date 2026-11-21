@@ -9,7 +9,6 @@ void main() {
   late ProviderContainer container;
 
   setUp(() async {
-    // Xavfsiz saqlash bo'sh — foydalanuvchi logout holati (server chaqirilmaydi).
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -40,9 +39,7 @@ void main() {
   });
 
   test('holat qayta yuklanganda (restart) tiklanadi', () async {
-    await container
-        .read(favoritesProvider.notifier)
-        .toggle(FavKind.master, 7);
+    await container.read(favoritesProvider.notifier).toggle(FavKind.master, 7);
 
     final prefs = await SharedPreferences.getInstance();
     final reloaded = ProviderContainer(

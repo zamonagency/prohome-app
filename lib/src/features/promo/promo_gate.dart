@@ -13,10 +13,6 @@ import '../../app/settings_controller.dart';
 import '../../core/providers.dart';
 import '../../core/utils/media.dart';
 
-/// Ilova ochilganda to'liq ekranli "story" reklama — admin paneldagi
-/// `location: APP_OPEN_STORY` bannerlari (`GET /banners?location=...`).
-/// Rasm yoki qisqa video, ixtiyoriy havola. Banner bo'lmasa — hech narsa
-/// ko'rsatilmaydi. Har ishga tushishda bir marta.
 class StoryAd {
   const StoryAd({
     required this.id,
@@ -36,8 +32,6 @@ class StoryAd {
   static const location = 'APP_OPEN_STORY';
 
   static StoryAd? tryParse(Map<String, dynamic> j) {
-    // Eski server `?location=` filtrini e'tiborsiz qoldiradi — shu yerda ham
-    // tekshiramiz, aks holda bosh sahifa bannerlari story bo'lib chiqadi.
     if (j['location'] != location || j['isActive'] == false) return null;
     final url = mediaUrl((j['mediaUrl'] ?? j['image'])?.toString());
     if (url.isEmpty) return null;
@@ -59,7 +53,6 @@ class StoryAd {
   }
 }
 
-/// `MaterialApp.builder` ichida (Navigator'dan tashqarida) qo'yiladi.
 class PromoGate extends ConsumerStatefulWidget {
   const PromoGate({super.key, required this.child});
   final Widget child;
@@ -90,7 +83,6 @@ class _PromoGateState extends ConsumerState<PromoGate> {
             ?StoryAd.tryParse(Map<String, dynamic>.from(e)),
       ]..sort((a, b) => a.order.compareTo(b.order));
       if (list.isEmpty || !mounted) return;
-      // Birinchi rasmni oldindan yuklab olamiz — story "sakrab" chiqmasin.
       if (!list.first.isVideo) {
         await precacheImage(
           CachedNetworkImageProvider(list.first.url),
@@ -102,9 +94,7 @@ class _PromoGateState extends ConsumerState<PromoGate> {
         _stories = list;
         _visible = true;
       });
-    } catch (_) {
-      // Tarmoq xatosi — story ko'rsatilmaydi, ilova odatdagidek ochiladi.
-    }
+    } catch (_) {}
   }
 
   void _close() => setState(() => _visible = false);
@@ -270,7 +260,6 @@ class _StoryViewerState extends ConsumerState<_StoryViewer>
         color: Colors.black,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          // Chap tomon — oldingisi, o'ng tomon — keyingisi; bosib turish — pauza.
           onTapUp: (d) {
             final w = MediaQuery.sizeOf(context).width;
             d.globalPosition.dx < w / 3 ? _prev() : _next();
@@ -289,7 +278,6 @@ class _StoryViewerState extends ConsumerState<_StoryViewer>
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
                   child: Column(
                     children: [
-                      // Story progress chiziqlari.
                       Row(
                         children: [
                           for (var i = 0; i < widget.stories.length; i++)

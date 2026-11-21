@@ -13,7 +13,6 @@ import '../wallet_repository.dart';
 
 const coinColor = Color(0xFFFFB800);
 
-/// Bosh sahifa sarlavhasidagi balans — login bo'lmasa umuman ko'rinmaydi.
 class WalletBalanceChip extends ConsumerWidget {
   const WalletBalanceChip({super.key});
 
@@ -57,7 +56,6 @@ class WalletBalanceChip extends ConsumerWidget {
   }
 }
 
-/// Coin bilan tepaga chiqarilgan kontent kartochkasidagi belgi.
 class TopBadge extends StatelessWidget {
   const TopBadge({super.key, this.dense = false});
   final bool dense;

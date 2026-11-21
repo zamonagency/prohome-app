@@ -232,7 +232,6 @@ class _SpecGrid extends StatelessWidget {
     final isDark = context.isDark;
 
     String seller() {
-      // Yangi backend: kim joylashtirgani aniq ko'rsatiladi.
       if (item.postedBy == 'OWNER') return s('add_listing.posted_owner');
       if (item.postedBy == 'REALTOR') return s('add_listing.posted_realtor');
       if (item.sellerType == 'INDIVIDUAL' || item.sellerType == 'OWNER') {
@@ -294,7 +293,6 @@ class _SpecGrid extends StatelessWidget {
     final valueColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
     final hairline = isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
 
-    // Apple uslubi (Sozlamalar): chapda yorliq, o'ngda qiymat, orada hairline.
     return Container(
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
@@ -350,7 +348,6 @@ class _ContactBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(currentUserProvider);
-    // O'z e'loni — qo'ng'iroq o'rniga coin bilan "tepaga chiqarish".
     if (me != null && item.user?.id == me.id) {
       return OwnerBoostBar(
         target: BoostTarget.realEstate,

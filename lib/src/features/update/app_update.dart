@@ -13,15 +13,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 
-/// Ilova yangilanishi ikki manbadan boshqariladi:
-///   1) Firebase Remote Config — `min_version`/`latest_version` orqali
-///      o'zimiz belgilagan majburiy/ixtiyoriy yangilash (konsolda qo'lda
-///      yozilishi kerak, lekin "min_version"ni majburan oshirish imkonini
-///      beradi — masalan API breaking change bo'lsa).
-///   2) Play Store'ning o'zi (`in_app_update`, faqat Android) — hech qanday
-///      qo'lda sozlashsiz, Play'da yangi versiya chiqishi bilanoq fon
-///      rejimida yuklab oladi ("flexible update"), shunda konsolni
-///      yangilashni unutib qo'ysak ham foydalanuvchi baribir taklif ko'radi.
 enum UpdateKind { none, optional, required }
 
 class UpdateState {
@@ -33,8 +24,6 @@ class UpdateState {
   final UpdateKind kind;
   final String url;
 
-  /// Play Store orqali fon rejimida yuklab olingan yangilanish o'rnatishga
-  /// tayyor ("flexible update" bosqichi tugadi).
   final bool flexibleReady;
 }
 
@@ -72,23 +61,12 @@ class AppUpdateController extends Notifier<UpdateState> {
         await rc.activate();
         await _evaluate();
       });
-    } catch (_) {
-      // Firebase sozlanmagan yoki internet yo'q — ilova oddiy davom etadi.
-    }
+    } catch (_) {}
     unawaited(_checkPlayStore());
   }
 
-  /// Play Store'dan to'g'ridan-to'g'ri so'raydi: agar nashr qilingan versiya
-  /// hoziridan yangiroq bo'lsa, fonda yuklab olishni boshlaydi. Faqat
-  /// Android'da ishlaydi (iOS'da bunday API yo'q) va faqat qurilmada Play
-  /// Store orqali o'rnatilgan bo'lsa natija beradi (sideload/emulyatorda
-  /// xatolik qaytaradi — shuning uchun hech narsani buzmasligi uchun
-  /// butunlay jim yutiladi).
   Future<void> _checkPlayStore() async {
     if (kIsWeb || !Platform.isAndroid) return;
-    // Remote Config allaqachon majburiy yangilashni ko'rsatayotgan bo'lsa,
-    // foydalanuvchi baribir do'konga yo'naltiriladi — qo'shimcha fon
-    // yuklashga hojat yo'q.
     if (state.kind == UpdateKind.required) return;
     try {
       final info = await InAppUpdate.checkForUpdate();
@@ -101,20 +79,13 @@ class AppUpdateController extends Notifier<UpdateState> {
         url: state.url,
         flexibleReady: true,
       );
-    } catch (_) {
-      // Play Store mavjud emas (sideload/emulyator) yoki tarmoq xatosi —
-      // Remote Config'ga asoslangan taklif baribir ishlayveradi.
-    }
+    } catch (_) {}
   }
 
-  /// "O'rnatish" — fonda yuklangan yangilanishni o'rnatib, ilovani
-  /// qayta ishga tushiradi.
   Future<void> completeFlexibleUpdate() async {
     try {
       await InAppUpdate.completeFlexibleUpdate();
-    } catch (_) {
-      // Foydalanuvchi keyinroq qayta ochganda ham amalga oshadi.
-    }
+    } catch (_) {}
   }
 
   Future<void> _evaluate() async {
@@ -133,13 +104,11 @@ class AppUpdateController extends Notifier<UpdateState> {
     );
   }
 
-  /// "Keyinroq" — faqat shu sessiya uchun yashiriladi.
   void dismiss() {
     state = UpdateState(url: state.url);
   }
 }
 
-/// `1.2.10` > `1.2.9` — raqamli, qism-qism taqqoslash.
 int _compare(String a, String b) {
   List<int> parts(String v) => v
       .split('+')
@@ -162,8 +131,6 @@ final appUpdateProvider = NotifierProvider<AppUpdateController, UpdateState>(
   AppUpdateController.new,
 );
 
-/// `MaterialApp.builder` ichida ilova ustiga qo'yiladi (Navigator'dan
-/// tashqarida — shuning uchun dialog emas, o'zimizning qatlam).
 class UpdateGate extends ConsumerWidget {
   const UpdateGate({super.key, required this.child});
   final Widget child;
@@ -249,9 +216,8 @@ class UpdateGate extends ConsumerWidget {
       );
     }
 
-    // Fonda yuklab olingan Play Store yangilanishi bo'lsa, u ustun turadi;
-    // aks holda Remote Config'ning ixtiyoriy taklifi ko'rsatiladi.
-    final showBanner = update.flexibleReady || update.kind == UpdateKind.optional;
+    final showBanner =
+        update.flexibleReady || update.kind == UpdateKind.optional;
     final bannerText = update.flexibleReady
         ? s('update.flexible_ready_body')
         : s('update.optional_body');

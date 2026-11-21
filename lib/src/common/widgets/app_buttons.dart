@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 
-/// Apple-style asosiy asosiy (Primary) tugma.
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
     super.key,
@@ -76,7 +75,6 @@ class AppPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Apple-style ikkinchi darajali (Secondary / Tinted) tugma.
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
     super.key,
@@ -151,7 +149,6 @@ class AppSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Apple-style hoshiyali (Outlined) tugma.
 class AppOutlineButton extends StatelessWidget {
   const AppOutlineButton({
     super.key,
@@ -228,7 +225,6 @@ class AppOutlineButton extends StatelessWidget {
   }
 }
 
-/// Apple-style yumshoq ikonkali tugma (Doiraviy yoki kvadrat squircle).
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,

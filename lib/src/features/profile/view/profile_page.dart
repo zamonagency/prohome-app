@@ -46,7 +46,6 @@ class ProfilePage extends ConsumerWidget {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 92),
         children: [
-          // Apple Header Profile Card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -166,7 +165,6 @@ class ProfilePage extends ConsumerWidget {
           ],
 
           if (authed) ...[
-            // Inset Group 1: User services
             _AppleInsetGroup(
               children: [
                 _AppleListTile(
@@ -262,7 +260,6 @@ class ProfilePage extends ConsumerWidget {
           ],
 
           if (authed) ...[
-            // Faollik va maxfiylik: boost'lar, sharhlar, bloklanganlar, qurilmalar.
             _AppleInsetGroup(
               children: [
                 _AppleListTile(
@@ -294,11 +291,9 @@ class ProfilePage extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
 
-          // Inset Group 2: Settings (Language, Theme, Currency)
           _AppleSettingsGroup(settings: settings, s: s),
           const SizedBox(height: 16),
 
-          // Inset Group 3: Support, Legal & About
           _AppleInsetGroup(
             children: [
               _AppleListTile(
@@ -327,7 +322,6 @@ class ProfilePage extends ConsumerWidget {
                 title: s('profile.about'),
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  // Versiya o'rnatilgan paketdan olinadi (qattiq yozilmaydi)
                   final info = await PackageInfo.fromPlatform();
                   if (!context.mounted) return;
                   showCupertinoDialog(
@@ -359,7 +353,6 @@ class ProfilePage extends ConsumerWidget {
 
           if (authed) ...[
             const SizedBox(height: 20),
-            // Destructive Logout
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () async {
@@ -421,7 +414,6 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            // Google Play Policy: In-app account deletion
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () async {
@@ -804,8 +796,6 @@ class _OptionsPickerPage<T> extends StatelessWidget {
   }
 }
 
-/// "Mening usta profilim" — `masterId` login javobida kelmagan bo'lsa,
-/// `/masters/me/profile` dan olinadi.
 Future<void> _openMyMasterProfile(BuildContext context, WidgetRef ref) async {
   var id = ref.read(currentUserProvider)?.masterId;
   if (id == null) {

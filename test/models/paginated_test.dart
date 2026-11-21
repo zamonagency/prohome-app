@@ -70,11 +70,15 @@ void main() {
     test('isRecentlyCreated — "YANGI" nishon uchun 24 soatlik chegara', () {
       final now = DateTime.now();
       expect(
-        isRecentlyCreated(now.subtract(const Duration(hours: 1)).toIso8601String()),
+        isRecentlyCreated(
+          now.subtract(const Duration(hours: 1)).toIso8601String(),
+        ),
         isTrue,
       );
       expect(
-        isRecentlyCreated(now.subtract(const Duration(hours: 25)).toIso8601String()),
+        isRecentlyCreated(
+          now.subtract(const Duration(hours: 25)).toIso8601String(),
+        ),
         isFalse,
       );
       expect(isRecentlyCreated(null), isFalse);

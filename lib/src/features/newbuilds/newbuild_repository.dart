@@ -9,10 +9,6 @@ class NewBuildRepository {
   NewBuildRepository(this._api);
   final ApiClient _api;
 
-  // backend.prohome.uz endi `X-B2C-KEY` talab qiladi (kalit ilovaga
-  // qo'yilmaydi) — asosiy backenddagi `/b2b/*` proxy orqali olamiz, u
-  // yashirilgan kompaniyalarni ham filtrlab beradi.
-
   Future<List<B2CProject>> projects() async {
     final res = await _api.get('/b2b/projects', auth: false);
     final list = res is Map ? res['data'] : res;
@@ -51,10 +47,7 @@ class NewBuildRepository {
     final res = await _api.get(
       '/b2b/room-detail',
       auth: false,
-      query: {
-        'id': ?id,
-        'roomNumber': ?roomNumber,
-      },
+      query: {'id': ?id, 'roomNumber': ?roomNumber},
     );
     return B2CRoom.fromJson(unwrap(res));
   }

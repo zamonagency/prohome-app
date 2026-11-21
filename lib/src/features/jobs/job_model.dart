@@ -34,7 +34,6 @@ class Job {
   final List<String> skills;
   final String? createdAt;
 
-  /// Coin bilan "eng tepaga" chiqarilgan muddat (null — chiqarilmagan).
   final String? boostedUntil;
   bool get isBoosted => isBoostActive(boostedUntil);
   bool get isNew => isRecentlyCreated(createdAt);

@@ -24,9 +24,6 @@ class AuthResult {
   );
 }
 
-/// Login paytida hisob o'chirishga belgilangan (`PENDING_DELETION`) bo'lsa —
-/// server token o'rniga `{pendingDeletion: true, userId}` qaytaradi.
-/// UI "Tiklaymizmi yoki yangidan boshlaymizmi?" deb so'raydi.
 class PendingDeletionException implements Exception {
   PendingDeletionException(this.userId);
   final int? userId;
@@ -80,7 +77,6 @@ class AuthRepository {
     return _authResult(res);
   }
 
-  /// Telegram bot (@prohome_bot) 6 xonali kodi orqali kirish (`POST /auth/telegram/verify`)
   Future<AuthResult> verifyTelegramOtp(String otp) async {
     final res = await _api.post(
       '/auth/telegram/verify',
@@ -90,8 +86,6 @@ class AuthRepository {
     return _authResult(res);
   }
 
-  /// O'chirishga belgilangan hisobni tiklash (`POST /auth/restore-account`,
-  /// avval `send-otp` LOGIN) — oddiy login javobi qaytadi.
   Future<AuthResult> restoreAccount(String phone, String otp) async {
     final res = await _api.post(
       '/auth/restore-account',
@@ -101,8 +95,6 @@ class AuthRepository {
     return AuthResult.fromJson(expectMap(res));
   }
 
-  /// "Yangidan boshlash": eski hisob butunlay arxivlanadi, telefon bo'shaydi
-  /// (`POST /auth/finalize-delete`). Qaytarib bo'lmaydi.
   Future<void> finalizeDelete(String phone, String otp) => _api.post(
     '/auth/finalize-delete',
     auth: false,
@@ -118,8 +110,6 @@ class AuthRepository {
     int? locationId,
     String? referralCode,
   }) async {
-    // Avval OTP tasdiqlanadi va bir martalik verificationToken olinadi
-    // (`POST /auth/verify`), so'ngina ro'yxatdan o'tish yuboriladi.
     final verified = await _api.post(
       '/auth/verify',
       auth: false,
@@ -142,8 +132,6 @@ class AuthRepository {
         if (lastName != null && lastName.isNotEmpty) 'lastName': lastName,
         if (password != null && password.isNotEmpty) 'password': password,
         'locationId': ?locationId,
-        // Do'st taklif qilgan bo'lsa — taklif qiluvchiga bonus (noto'g'ri kod
-        // ro'yxatdan o'tishni buzmaydi, backend shunchaki e'tiborsiz qoldiradi).
         if (referralCode != null && referralCode.isNotEmpty)
           'referralCode': referralCode,
       },
@@ -151,10 +139,6 @@ class AuthRepository {
     return AuthResult.fromJson(expectMap(res));
   }
 
-  /// `phone, otp, firstName, lastName, experience, skillTypeId, skillIds`
-  /// — backendda hammasi majburiy (swagger: `/auth/master/register`).
-  /// `salary` bu endpointda umuman yo'q — ro'yxatdan o'tgach alohida
-  /// (`MasterRepository.patchMe`) bilan qo'shiladi.
   Future<AuthResult> registerMaster({
     required String phone,
     required String otp,
@@ -216,7 +200,6 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(apiClientProvider)),
 );
 
-/// `+998 90 123 45 67` / `901234567` / `0901234567` → `+998901234567`
 String normalizePhone(String value) {
   var digits = value.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';

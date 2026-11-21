@@ -55,48 +55,51 @@ class FakeApiClient extends Fake implements ApiClient {
 
 void main() {
   group('RealEstateRepository.create tests', () {
-    test('sends multipart/form-data when fileBytes and filename are provided', () async {
-      final fakeApi = FakeApiClient();
-      final repo = RealEstateRepository(fakeApi);
+    test(
+      'sends multipart/form-data when fileBytes and filename are provided',
+      () async {
+        final fakeApi = FakeApiClient();
+        final repo = RealEstateRepository(fakeApi);
 
-      final dummyBytes = [1, 2, 3, 4, 5];
-      final created = await repo.create(
-        {
-          'title': '3 xonali kvartira',
-          'price': 85000,
-          'propertyType': 'APARTMENT',
-          'dealType': 'SALE',
-          'sellerType': 'INDIVIDUAL',
-          'locationId': 1,
-          'areaSize': 75.5,
-          'roomCount': 3,
-          'latitude': 41.31,
-          'longitude': 69.24,
-        },
-        fileBytes: dummyBytes,
-        filename: 'apartment.jpg',
-      );
+        final dummyBytes = [1, 2, 3, 4, 5];
+        final created = await repo.create(
+          {
+            'title': '3 xonali kvartira',
+            'price': 85000,
+            'propertyType': 'APARTMENT',
+            'dealType': 'SALE',
+            'sellerType': 'INDIVIDUAL',
+            'locationId': 1,
+            'areaSize': 75.5,
+            'roomCount': 3,
+            'latitude': 41.31,
+            'longitude': 69.24,
+          },
+          fileBytes: dummyBytes,
+          filename: 'apartment.jpg',
+        );
 
-      expect(created.id, 101);
-      expect(fakeApi.lastMultipartPath, '/real-estates');
-      expect(fakeApi.lastFormData, isNotNull);
+        expect(created.id, 101);
+        expect(fakeApi.lastMultipartPath, '/real-estates');
+        expect(fakeApi.lastFormData, isNotNull);
 
-      // Verify file field in FormData
-      final form = fakeApi.lastFormData!;
-      final fileFields = form.files.where((entry) => entry.key == 'file').toList();
-      expect(fileFields.length, 1);
-      expect(fileFields.first.value.filename, 'apartment.jpg');
+        final form = fakeApi.lastFormData!;
+        final fileFields = form.files
+            .where((entry) => entry.key == 'file')
+            .toList();
+        expect(fileFields.length, 1);
+        expect(fileFields.first.value.filename, 'apartment.jpg');
 
-      // Verify text fields in FormData
-      final fields = Map.fromEntries(form.fields);
-      expect(fields['title'], '3 xonali kvartira');
-      expect(fields['price'], '85000');
-      expect(fields['propertyType'], 'APARTMENT');
-      expect(fields['dealType'], 'SALE');
-      expect(fields['locationId'], '1');
-      expect(fields['areaSize'], '75.5');
-      expect(fields['roomCount'], '3');
-    });
+        final fields = Map.fromEntries(form.fields);
+        expect(fields['title'], '3 xonali kvartira');
+        expect(fields['price'], '85000');
+        expect(fields['propertyType'], 'APARTMENT');
+        expect(fields['dealType'], 'SALE');
+        expect(fields['locationId'], '1');
+        expect(fields['areaSize'], '75.5');
+        expect(fields['roomCount'], '3');
+      },
+    );
 
     test('falls back to JSON post when fileBytes is not provided', () async {
       final fakeApi = FakeApiClient();

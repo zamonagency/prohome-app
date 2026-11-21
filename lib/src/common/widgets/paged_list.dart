@@ -7,8 +7,6 @@ import 'state_views.dart';
 
 typedef PageFetcher<T> = Future<Paginated<T>> Function(int page);
 
-/// Cheksiz skroll + pull-to-refresh bilan universal ro'yxat/grid.
-/// Tashqi paket ishlatmaydi — to'liq mustaqil.
 class AppPagedList<T> extends ConsumerStatefulWidget {
   const AppPagedList({
     super.key,
@@ -46,9 +44,6 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
   bool _hasMore = true;
   bool _firstDone = false;
   Object? _error;
-  // refresh() paytida hali tugamagan eski so'rov qaytib kelsa, uni rad
-  // etish uchun (aks holda yangi, bo'shatilgan ro'yxatning ustiga eski
-  // sahifa natijasi yozilib qolardi).
   int _requestId = 0;
 
   @override
@@ -73,8 +68,6 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
   }
 
   Future<void> _loadNext() async {
-    // Agar xato bo'lsa yoki allaqachon yuklanayotgan bo'lsa yoki elementlar tugagan bo'lsa —
-    // skroll orqali takror-takror so'rov yuborib serverni va UI ni qotirmaymiz.
     if (_loading || !_hasMore || _error != null) return;
     final requestId = ++_requestId;
     setState(() => _loading = true);
@@ -100,7 +93,6 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
     }
   }
 
-  /// Sahifa ekranni to'ldirmasa skroll bo'lmaydi — keyingi sahifani o'zi yuklaydi.
   void _fillViewportIfNeeded() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _loading || !_hasMore || _error != null) return;
@@ -115,7 +107,7 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
   }
 
   Future<void> refresh() async {
-    _requestId++; // hali tugamagan eski _loadNext() ni rad etadi
+    _requestId++;
     setState(() {
       _items.clear();
       _page = 1;

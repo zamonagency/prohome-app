@@ -70,8 +70,6 @@ class MasterRepository {
     }
   }
 
-  /// Tanlangan kasb turiga (`skillTypeId`) tegishli aniq ko'nikmalar —
-  /// usta ro'yxatdan o'tishda kamida bittasi tanlanishi shart.
   Future<List<Skill>> skillsByType(int typeId) async {
     try {
       final res = await _api.get(
@@ -88,8 +86,6 @@ class MasterRepository {
     }
   }
 
-  /// Allaqachon login qilgan foydalanuvchi "Men ham ustaman" — OTP kerak emas.
-  /// Backend `user.role`ni MASTER qiladi; `400 "Siz allaqachon ustasiz"` bo'lishi mumkin.
   Future<void> registerMe({
     int? experience,
     String? bio,
@@ -107,17 +103,12 @@ class MasterRepository {
     );
   }
 
-  /// Joriy foydalanuvchining usta ID'si (`GET /masters/me/profile`).
-  /// Login javobida `masterId` har doim kelavermaydi — shunda shu ishlatiladi.
   Future<int?> myMasterId() async {
     final me = await _api.get('/masters/me/profile');
     final data = me is Map && me['data'] is Map ? me['data'] : me;
     return asInt(data is Map ? data['id'] : null);
   }
 
-  /// Ro'yxatdan o'tgandan keyin narxni (salary) qo'shish uchun —
-  /// `/auth/master/register` bu maydonni qabul qilmaydi, shu sabab
-  /// alohida, eng oxirida, best-effort tarzda yuboriladi.
   Future<void> patchMe({num? salary}) async {
     if (salary == null) return;
     try {
@@ -125,9 +116,7 @@ class MasterRepository {
       final id = asInt(me is Map ? me['id'] : null);
       if (id == null) return;
       await _api.patch('/masters/$id', body: {'salary': salary});
-    } catch (_) {
-      // Best-effort — muvaffaqiyatsiz bo'lsa ham ro'yxatdan o'tish tugallangan.
-    }
+    } catch (_) {}
   }
 
   Future<Paginated<MasterRating>> ratings(
@@ -142,11 +131,6 @@ class MasterRepository {
     return Paginated.parse(res, MasterRating.fromJson);
   }
 
-  /// Ustaga baho va sharh qoldirish (`POST /ratings`)
-  ///
-  /// [existingRatingId] berilsa — foydalanuvchi oldin baho bergan, shuning
-  /// uchun yangi POST o'rniga mavjud bahoni yangilaymiz (`PATCH /ratings/{id}`).
-  /// Veb sayt ham shunday qiladi; aks holda server takror bahoni rad etadi.
   Future<void> submitRating({
     required int masterId,
     required int rating,
@@ -171,8 +155,6 @@ class MasterRepository {
     );
   }
 
-  /// Ustani yangilash (`PATCH /masters/{id}`) — faqat berilgan maydonlar
-  /// yuboriladi. O'zi yoki admin.
   Future<void> updateMaster(
     int id, {
     String? firstName,
@@ -202,11 +184,9 @@ class MasterRepository {
     await _api.patch('/masters/$id', body: body);
   }
 
-  /// Usta profil rasmi (`POST /masters/{id}/profile-img`, WebP ga aylantiriladi).
   Future<void> uploadProfileImg(int id, List<int> bytes, String filename) =>
       _uploadImg('/masters/$id/profile-img', bytes, filename);
 
-  /// Usta ish rasmi / portfolio (`POST /masters/{id}/work-img`).
   Future<void> addWorkImg(int id, List<int> bytes, String filename) =>
       _uploadImg('/masters/$id/work-img', bytes, filename);
 
@@ -217,17 +197,12 @@ class MasterRepository {
     await _api.multipart(path, form: form);
   }
 
-  /// Usta rasmini o'chirish (`DELETE /masters/img?imgname=...`) —
-  /// profileImg yoki workImg nomi bilan.
   Future<void> deleteImg(String imgname) async {
     await _api.delete(
       '/masters/img?imgname=${Uri.encodeQueryComponent(imgname)}',
     );
   }
 
-  /// Ustaning bo'sh / band holatini almashtirish (`PATCH /masters/{id}/toggle-free`)
-  /// Profilni yashirish / qayta ko'rsatish (`PATCH /masters/{id}/toggle-hidden`)
-  /// — ma'lumot o'chmaydi, faqat public ro'yxat va qidiruvdan chiqadi.
   Future<void> toggleHidden(int id) async {
     await _api.patch('/masters/$id/toggle-hidden');
   }
@@ -236,7 +211,6 @@ class MasterRepository {
     await _api.patch('/masters/$id/toggle-free');
   }
 
-  /// Usta ijtimoiy tarmoq havolalari (`GET /socials/master/{masterId}`)
   Future<List<MasterSocial>> socials(int masterId) async {
     try {
       final res = await _api.get('/socials/master/$masterId', auth: false);
@@ -250,7 +224,6 @@ class MasterRepository {
     }
   }
 
-  /// Ijtimoiy havola qo'shish (`POST /socials/master/{masterId}`)
   Future<void> addSocial(
     int masterId, {
     required String platform,
@@ -262,17 +235,13 @@ class MasterRepository {
     );
   }
 
-  /// Ustalar umumiy statistikasi (`GET /masters/stats`).
   Future<Map<String, dynamic>> stats() async =>
       unwrap(await _api.get('/masters/stats'));
 
-  /// Ijtimoiy havola qo'shish (`POST /socials/master/{masterId}`).
-  /// Body maydonlari spec'da to'liq tavsiflanmagan — `fields` aynan yuboriladi.
   Future<void> createSocial(int masterId, Map<String, dynamic> fields) async {
     await _api.post('/socials/master/$masterId', body: fields);
   }
 
-  /// Ijtimoiy havolani yangilash (`PATCH /socials/{id}/master/{masterId}`).
   Future<void> updateSocial(
     int id,
     int masterId,
@@ -281,12 +250,10 @@ class MasterRepository {
     await _api.patch('/socials/$id/master/$masterId', body: fields);
   }
 
-  /// Ijtimoiy havolani o'chirish (`DELETE /socials/{id}/master/{masterId}`).
   Future<void> deleteSocial(int id, int masterId) async {
     await _api.delete('/socials/$id/master/$masterId');
   }
 
-  /// Usta like (`POST /masters/{id}/like`) — javobda holat bo'lsa qaytaradi.
   Future<Map<String, dynamic>> toggleLike(int id) async =>
       unwrap(await _api.post('/masters/$id/like'));
 }

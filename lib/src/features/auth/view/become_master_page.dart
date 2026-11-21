@@ -76,7 +76,6 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
 
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
-    // Login qilgan foydalanuvchida telefon/OTP/ism allaqachon bor.
     final authed = ref.read(isAuthenticatedProvider);
     if (!authed) {
       if (_otp.text.trim().length < 4) {
@@ -160,7 +159,6 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     final s = ref.watch(stringsProvider);
     final skills = ref.watch(skillTypesProvider);
     final authed = ref.watch(isAuthenticatedProvider);
-    // Mehmon — telefon + OTP bilan yangi akkaunt; login qilgan — darhol forma.
     final showForm = authed || _otpSent;
 
     return Scaffold(
@@ -367,7 +365,6 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
   }
 }
 
-/// Apple-style Mutaxassislik (SkillType) tanlash kartasi
 class _SkillTypeSelector extends StatelessWidget {
   const _SkillTypeSelector({
     required this.s,
@@ -513,7 +510,6 @@ class _SkillTypeSelector extends StatelessWidget {
   }
 }
 
-/// Apple modal sheet: Kasb turlari ro'yxati
 class _SkillTypeBottomSheet extends StatefulWidget {
   const _SkillTypeBottomSheet({
     required this.s,
@@ -704,7 +700,6 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
   }
 }
 
-/// Tanlangan kasb turi (`SkillType`) ichidagi aniq ko'nikmalar — Apple Style Multi-Select
 class _SkillPicker extends ConsumerWidget {
   const _SkillPicker({
     required this.typeId,
@@ -911,7 +906,6 @@ class _SkillPicker extends ConsumerWidget {
   }
 }
 
-/// Kasb tanlanmaganda ko'rinadigan Apple ko'rinishidagi eslatma
 class _SkillPickerPlaceholder extends StatelessWidget {
   const _SkillPickerPlaceholder({required this.s});
   final AppStrings s;

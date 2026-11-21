@@ -8,9 +8,6 @@ import '../data/locations_repository.dart';
 import '../models/location.dart';
 import 'app_pressable.dart';
 
-/// Hududlar ro'yxati tekis (30+ ta) dropdown'da hammasi bir xil ko'rinib,
-/// kerakligini topish qiyin bo'lgani uchun — qidiruvli, kattaroq, bosish
-/// oson bo'lgan pastdan chiqadigan varaq bilan almashtirildi.
 Future<AppLocation?> showLocationPicker(
   BuildContext context, {
   int? currentId,
@@ -183,8 +180,6 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
   }
 }
 
-/// EditProfilePage/AddListingPage kabi joylarda ishlatiladigan, tanlangan
-/// hududni ko'rsatuvchi va bosilganda pikerni ochadigan tayyor maydon.
 class LocationField extends ConsumerWidget {
   const LocationField({
     super.key,

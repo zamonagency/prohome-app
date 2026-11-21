@@ -1,12 +1,9 @@
-/// Frontend (prohome-b2c_front) veb-saytidagi "E'lon qo'shish" ustasi bilan
-/// bir xil variantlar — shu bilan bir xil chiroyli, avtomatik ta'rif hosil
-/// qiladigan mantiq mobil ilovada ham ishlaydi.
 library;
 
 class AmenityOption {
   const AmenityOption(this.value, this.icon);
   final String value;
-  final String icon; // Material icon nomi emas — kodda alohida map qilinadi
+  final String icon;
 }
 
 const repairOptions = [
@@ -32,9 +29,6 @@ class PropertyCategory {
   final String propertyType;
 }
 
-// `propertyType` — backenddagi qattiq enum (boshqa qiymat 400 qaytaradi):
-// APARTMENT | HOUSE | NEW_BUILDING | DACHA | DAILY_RENTAL | LAND | OFFICE |
-// RETAIL | GARAGE_WAREHOUSE.
 const propertyCategories = [
   PropertyCategory('Yangi binoda kvartira', 'NEW_BUILDING'),
   PropertyCategory('Ikkilamchi kvartira', 'APARTMENT'),
@@ -49,9 +43,6 @@ const propertyCategories = [
   PropertyCategory('Savdo yer maydoni', 'RETAIL'),
 ];
 
-/// Foydalanuvchi javob bergan savollardan (qulayliklar) chiroyli,
-/// tayyor ta'rif matnini yig'ib beradi — veb saytdagi
-/// `generateDescriptionDraft()` bilan bir xil mantiq.
 String buildAutoDescription({
   required String categoryLabel,
   required String dealType,

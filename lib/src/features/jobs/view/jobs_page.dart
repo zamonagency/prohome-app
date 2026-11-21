@@ -16,7 +16,6 @@ import '../widgets/job_card.dart';
 class JobsPage extends ConsumerStatefulWidget {
   const JobsPage({super.key, this.initialBbox, this.title});
 
-  /// Xarita hududi bo'yicha ("shu yerdagi ish o'rinlari") filtrlash uchun.
   final GeoBounds? initialBbox;
   final String? title;
 

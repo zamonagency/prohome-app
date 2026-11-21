@@ -19,28 +19,13 @@ class ProHomeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final router = ref.watch(routerProvider);
-    // Kurs: serverda /currency/usd yo'q — keshlangan/standart kurs (settings) ishlatiladi.
-    // Push (FCM): ruxsat so'rash, xabarlarni tinglash — bir marta.
     ref.read(pushNotificationsControllerProvider).setup();
-    // "Ilovani baholang" — biroz foydalanilgandan keyin, bir marta.
     ref.read(rateAppProvider).start();
-    // Hamyon — login bo'lsa ilova ochilganda yuklanadi; backend shu chaqiruvda
-    // kunlik tashrif bonusi/streak'ni (kuniga bir marta) hisoblaydi.
     ref.read(walletProvider);
-    // Play Integrity — fon rejimidagi tayyorgarlik (bir necha soniya
-    // davom etishi mumkin), sezgir amal (masalan boost) kutib o'tirmasin
-    // deb oldindan boshlanadi. `Env.playIntegrityCloudProjectNumber`
-    // hali sozlanmagan bo'lsa, hech narsa qilmaydi.
     ref.read(playIntegrityServiceProvider).warmUp();
 
     final dark =
         _resolvedBrightness(context, settings.themeMode) == Brightness.dark;
-    // Tizim navigatsiya paneli (orqaga/uy/oxirgi ilovalar tugmalari) —
-    // avvalgi kodda faqat status bar sozlangan edi. Uni ilova foniga mos,
-    // shaffof qilib qo'ymasak, ba'zi qurilmalarda tizim paneli ilova
-    // kontenti ustiga tushib, UI'ni "buzganday" ko'rinardi. Shu bilan
-    // birga edge-to-edge yoqilib, Scaffold/SafeArea pastki bo'shliqni
-    // to'g'ri hisoblab beradi.
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
@@ -71,8 +56,6 @@ class ProHomeApp extends ConsumerWidget {
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         minScaleFactor: 0.9,
         maxScaleFactor: 1.3,
-        // Yangilanish: majburiy bo'lsa butun ilovani to'sadi, aks holda taklif.
-        // Promo: ilova har ochilganda bir marta reklama oynasi.
         child: UpdateGate(
           child: PromoGate(child: child ?? const SizedBox.shrink()),
         ),

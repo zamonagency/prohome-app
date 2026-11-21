@@ -20,37 +20,31 @@ import '../../realestate/real_estate_repository.dart';
 import '../../realestate/widgets/real_estate_card.dart';
 
 final searchSuggestionsProvider = FutureProvider.autoDispose
-    .family<List<String>, String>((
-  ref,
-  query,
-) async {
-  final q = query.trim();
-  if (q.length < 2) return const [];
-  try {
-    final api = ref.watch(apiClientProvider);
-    final res = await api.get(
-      '/search/suggestions',
-      query: {'q': q},
-      auth: false,
-    );
-    final list = res is List ? res : (res is Map ? res['data'] : null);
-    return (list is List ? list : const [])
-        .map(
-          (e) => e is Map
-              ? (e['title'] ?? e['name'] ?? e['q'] ?? e.toString()).toString()
-              : e.toString(),
-        )
-        .where((s) => s.isNotEmpty)
-        .toList();
-  } catch (_) {
-    return const [];
-  }
-});
+    .family<List<String>, String>((ref, query) async {
+      final q = query.trim();
+      if (q.length < 2) return const [];
+      try {
+        final api = ref.watch(apiClientProvider);
+        final res = await api.get(
+          '/search/suggestions',
+          query: {'q': q},
+          auth: false,
+        );
+        final list = res is List ? res : (res is Map ? res['data'] : null);
+        return (list is List ? list : const [])
+            .map(
+              (e) => e is Map
+                  ? (e['title'] ?? e['name'] ?? e['q'] ?? e.toString())
+                        .toString()
+                  : e.toString(),
+            )
+            .where((s) => s.isNotEmpty)
+            .toList();
+      } catch (_) {
+        return const [];
+      }
+    });
 
-/// Bosh sahifadagi qidiruv qatori aynan shu yerga olib keladi — "Uy, usta
-/// yoki ish qidiring" degan va'daga mos, uchala turdagi natijalarni ham
-/// bitta joyda, Apple Cupertino uslubidagi tablar, qidiruv tarixi va
-/// avtomatik debounced qidiruv bilan ko'rsatadi.
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key, this.initialQuery});
   final String? initialQuery;
@@ -137,8 +131,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       if (!mounted) return;
       final trimmed = val.trim();
       if (trimmed != _query) {
-        // Tarixga faqat aniq qidiruv ("_triggerSearch") yoziladi — har bir
-        // yarim yozilgan so'z ("kvart", "kvarti"...) bu yerda saqlanmaydi.
         setState(() => _query = trimmed);
       }
     });
@@ -299,7 +291,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
-                // Live backend suggestions
                 if (_ctrl.text.trim().length >= 2)
                   ref
                       .watch(searchSuggestionsProvider(_ctrl.text))
@@ -371,7 +362,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         orElse: () => const SizedBox.shrink(),
                       ),
 
-                // Recent searches
                 if (_recentSearches.isNotEmpty) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -441,7 +431,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   ),
                   const SizedBox(height: 24),
                 ],
-                // Popular searches
                 Text(
                   s('search.popular_tags'),
                   style: const TextStyle(

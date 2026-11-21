@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 
 import '../../../app/theme.dart';
 
-/// O‘zbekiston telefon raqamlari uchun avtomatik probel qo‘yuvchi formatter.
-/// `901234567` kiritilganda `90 123 45 67` formatiga keltiradi.
 class UzbekPhoneFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -27,8 +25,6 @@ class UzbekPhoneFormatter extends TextInputFormatter {
   }
 }
 
-/// Apple HIG uslubidagi premium telefon kiritish maydoni.
-/// Chap tomonda `+998` kodi, o‘ng tomonda tozalash tugmasi.
 class ApplePhoneField extends StatelessWidget {
   const ApplePhoneField({
     super.key,
@@ -58,7 +54,6 @@ class ApplePhoneField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // +998 prefiksi
           Padding(
             padding: const EdgeInsets.only(left: 14, right: 10),
             child: Row(
@@ -83,7 +78,6 @@ class ApplePhoneField extends StatelessWidget {
               ],
             ),
           ),
-          // 9 xonali lokal raqam
           Expanded(
             child: TextField(
               controller: controller,
@@ -119,7 +113,6 @@ class ApplePhoneField extends StatelessWidget {
               ),
             ),
           ),
-          // Matn bo'lsa, tozalash tugmasi
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, val, _) {
@@ -146,7 +139,6 @@ class ApplePhoneField extends StatelessWidget {
   }
 }
 
-/// Apple uslubidagi 6 xonali alohida PIN katakchalari.
 class ApplePinInput extends StatefulWidget {
   const ApplePinInput({
     super.key,
@@ -201,7 +193,6 @@ class _ApplePinInputState extends State<ApplePinInput> {
           },
           child: Stack(
             children: [
-              // Fon orqasidagi klaviatura qabul qiluvchi yashirin TextField
               Opacity(
                 opacity: 0.0,
                 child: TextField(
@@ -224,14 +215,12 @@ class _ApplePinInputState extends State<ApplePinInput> {
                   ),
                 ),
               ),
-              // Vizual Apple-styled PIN katakchalari — tor ekranlarda
-              // (masalan 320dp) qat'iy 48px kenglik sig'may, "overflow"
-              // chizig'i chiqarardi; shu sabab mavjud kenglikka moslab
-              // kichraytiramiz (lekin katta ekranda 48px dan oshmaydi).
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final boxWidth = (constraints.maxWidth / widget.length)
-                      .clamp(34.0, 48.0);
+                  final boxWidth = (constraints.maxWidth / widget.length).clamp(
+                    34.0,
+                    48.0,
+                  );
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(widget.length, (index) {
@@ -257,9 +246,7 @@ class _ApplePinInputState extends State<ApplePinInput> {
                             color: isCurrent
                                 ? AppColors.primary
                                 : (isFilled
-                                      ? AppColors.primary.withValues(
-                                          alpha: 0.6,
-                                        )
+                                      ? AppColors.primary.withValues(alpha: 0.6)
                                       : (isDark
                                             ? const Color(0xFF38383A)
                                             : const Color(0xFFE5E5EA))),

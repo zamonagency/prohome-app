@@ -55,7 +55,6 @@ void openCategory(BuildContext context, String key) {
   }
 }
 
-/// Kategoriya nomi: ilova tilida (kalit bo'yicha). Noma'lum kalit — serverdan keladi.
 String _categoryLabel(HomeCategory c, String Function(String) s) =>
     switch (c.key) {
       'APARTMENT' => s('cat.apartment'),
@@ -72,7 +71,11 @@ String _categoryLabel(HomeCategory c, String Function(String) s) =>
     };
 
 class HomeCategoryGrid extends StatefulWidget {
-  const HomeCategoryGrid({super.key, required this.categories, required this.s});
+  const HomeCategoryGrid({
+    super.key,
+    required this.categories,
+    required this.s,
+  });
   final List<HomeCategory> categories;
   final String Function(String) s;
 
@@ -86,8 +89,7 @@ class _HomeCategoryGridState extends State<HomeCategoryGrid> {
 
   static const _columns = 4;
   static const _rows = 2;
-  static const _itemsPerPage =
-      _columns * _rows; // 8 ta element har bir sahifada
+  static const _itemsPerPage = _columns * _rows;
   static const _colSpacing = 12.0;
   static const _rowSpacing = 12.0;
   static const _sidePadding = 16.0;
@@ -260,7 +262,11 @@ class CategoryTile extends StatelessWidget {
                 width: 0.8,
               ),
             ),
-            child: Icon(illustration, size: boxSize * 0.5, color: AppColors.primary),
+            child: Icon(
+              illustration,
+              size: boxSize * 0.5,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(

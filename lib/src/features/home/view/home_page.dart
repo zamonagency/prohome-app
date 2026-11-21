@@ -45,7 +45,6 @@ class HomePage extends ConsumerWidget {
             : s('auth.guest'),
         showWallet: true,
       ),
-      // Pastga yaqinlashganda lentaning keyingi sahifasi yuklanadi.
       body: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 600) {
@@ -97,7 +96,6 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  /// "Barcha e'lonlar" — cheksiz lenta (`/real-estates/home-feed`).
   List<Widget> _feed(WidgetRef ref, AppStrings s) {
     final feed = ref.watch(homeFeedProvider);
     if (feed.items.isEmpty && !feed.loading) return const [];

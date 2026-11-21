@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 
 import '../../app/theme.dart';
 
-/// Apple-style toza yuklanish indikatori.
 class AppLoader extends StatelessWidget {
   const AppLoader({super.key, this.radius = 14, this.color, this.message});
 
@@ -30,7 +29,6 @@ class AppLoader extends StatelessWidget {
   }
 }
 
-/// Statik, yengil skelet karta (Zero Animation, no performance lag).
 class AppSkeletonCard extends StatelessWidget {
   const AppSkeletonCard({
     super.key,
@@ -59,7 +57,6 @@ class AppSkeletonCard extends StatelessWidget {
   }
 }
 
-/// Apple-style skelet ro'yxati.
 class AppSkeletonList extends StatelessWidget {
   const AppSkeletonList({
     super.key,

@@ -174,7 +174,6 @@ class RoomDetailPage extends ConsumerWidget {
                       ),
                     ],
 
-                    // Developer maslahati bloki
                     const SizedBox(height: 18),
                     Container(
                       padding: const EdgeInsets.all(14),

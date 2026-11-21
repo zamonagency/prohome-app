@@ -1,7 +1,6 @@
 import '../../common/models/paginated.dart';
 import '../../core/utils/media.dart';
 
-/// Yangi bino loyihasi (B2C "advanced" API).
 class B2CProject {
   const B2CProject({
     required this.id,
@@ -24,7 +23,6 @@ class B2CProject {
   );
 }
 
-/// Loyihadagi xonadon.
 class B2CRoom {
   const B2CRoom({
     required this.id,
