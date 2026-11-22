@@ -92,7 +92,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: context.muted,
-                      fontSize: 14,
+                      fontSize: AppFontSize.subhead,
                       height: 1.4,
                     ),
                   ),
@@ -197,7 +197,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 16,
+                                fontSize: AppFontSize.callout,
                                 letterSpacing: -0.3,
                               ),
                             ),

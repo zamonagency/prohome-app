@@ -265,7 +265,7 @@ class CategoryTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFontSize.caption,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
                 color: isDark ? CupertinoColors.white : CupertinoColors.black,

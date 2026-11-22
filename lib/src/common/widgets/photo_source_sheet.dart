@@ -15,7 +15,10 @@ Future<ImageSource?> pushPhotoSourcePicker(
     builder: (ctx) => CupertinoActionSheet(
       title: Text(
         title ?? s('support.pick_source'),
-        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+        style: const TextStyle(
+          fontSize: AppFontSize.footnote,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       actions: [
         CupertinoActionSheetAction(
@@ -35,7 +38,7 @@ Future<ImageSource?> pushPhotoSourcePicker(
               Text(
                 s('photo.camera'),
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: AppFontSize.callout,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
                 ),
@@ -60,7 +63,7 @@ Future<ImageSource?> pushPhotoSourcePicker(
               Text(
                 s('photo.gallery'),
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: AppFontSize.callout,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
                 ),

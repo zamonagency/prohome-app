@@ -142,7 +142,7 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
                 s('map.pick_district'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 13.5,
+                  fontSize: AppFontSize.footnote,
                 ),
               ),
             ),
@@ -235,7 +235,7 @@ class _MapActionButton extends StatelessWidget {
             style: TextStyle(
               color: fg,
               fontWeight: FontWeight.w700,
-              fontSize: 12.5,
+              fontSize: AppFontSize.caption,
             ),
           ),
         ),

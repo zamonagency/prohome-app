@@ -104,7 +104,7 @@ class JobDetailPage extends ConsumerWidget {
                       '${s('job.budget')}: ',
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontSize: AppFontSize.body,
                       ),
                     ),
                     if (job.price != null && job.price! > 0)
@@ -112,7 +112,7 @@ class JobDetailPage extends ConsumerWidget {
                         job.price,
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
-                          fontSize: 16,
+                          fontSize: AppFontSize.callout,
                           color: AppColors.primary,
                         ),
                       )
@@ -121,7 +121,7 @@ class JobDetailPage extends ConsumerWidget {
                         s('job.negotiable'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                          fontSize: AppFontSize.body,
                           color: context.muted,
                         ),
                       ),
@@ -191,7 +191,7 @@ class JobDetailPage extends ConsumerWidget {
                       child: Text(
                         s('job.safety_note'),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFontSize.caption,
                           color: context.muted,
                           height: 1.4,
                         ),
@@ -208,12 +208,18 @@ class JobDetailPage extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     '${job.viewCount}',
-                    style: TextStyle(color: context.muted, fontSize: 12),
+                    style: TextStyle(
+                      color: context.muted,
+                      fontSize: AppFontSize.caption,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     formatDate(job.createdAt),
-                    style: TextStyle(color: context.muted, fontSize: 12),
+                    style: TextStyle(
+                      color: context.muted,
+                      fontSize: AppFontSize.caption,
+                    ),
                   ),
                 ],
               ),
@@ -267,7 +273,7 @@ class JobDetailPage extends ConsumerWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
-                            fontSize: 15,
+                            fontSize: AppFontSize.body,
                           ),
                         ),
                       ),

@@ -137,12 +137,18 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> with FieldErrors {
       children: [
         Text(
           s('wallet.topup_title'),
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: AppFontSize.title3,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           s('wallet.topup_hint'),
-          style: TextStyle(color: context.muted, fontSize: 13),
+          style: TextStyle(
+            color: context.muted,
+            fontSize: AppFontSize.footnote,
+          ),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -202,7 +208,7 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> with FieldErrors {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontSize: AppFontSize.callout,
                     ),
                   ),
           ),
@@ -290,7 +296,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
                 s('wallet.boost_title'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
-                  fontSize: 18,
+                  fontSize: AppFontSize.title3,
                 ),
               ),
             ),
@@ -299,7 +305,10 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
         const SizedBox(height: 6),
         Text(
           s('wallet.spend_boost_d'),
-          style: TextStyle(color: context.muted, fontSize: 13),
+          style: TextStyle(
+            color: context.muted,
+            fontSize: AppFontSize.footnote,
+          ),
         ),
         if (active != null) ...[
           const SizedBox(height: 12),
@@ -311,7 +320,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
             ),
             child: Text(
               '${s('wallet.active_until')} $active\n${s('wallet.extends')}',
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: AppFontSize.footnote),
             ),
           ),
         ],
@@ -391,7 +400,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
                     style: TextStyle(
                       color: context.primaryText,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                   ),
                 ],
@@ -414,7 +423,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 16,
+                        fontSize: AppFontSize.callout,
                       ),
                     ),
             ),
@@ -504,7 +513,7 @@ class OwnerBoostBar extends ConsumerWidget {
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
-                  fontSize: 16,
+                  fontSize: AppFontSize.callout,
                 ),
               ),
             ],

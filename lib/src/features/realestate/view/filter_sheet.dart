@@ -99,7 +99,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                       s('common.reset'),
                       style: const TextStyle(
                         color: CupertinoColors.systemGrey,
-                        fontSize: 14,
+                        fontSize: AppFontSize.subhead,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -135,7 +135,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                             child: Text(
                               s('common.all'),
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: AppFontSize.footnote,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -148,7 +148,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                             child: Text(
                               s('estate.deal_sale'),
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: AppFontSize.footnote,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -161,7 +161,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                             child: Text(
                               s('estate.deal_rent'),
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: AppFontSize.footnote,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -199,7 +199,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                               child: Text(
                                 e.value,
                                 style: const TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppFontSize.footnote,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -218,7 +218,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                           child: Text(
                             s('filter.only_new_buildings'),
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: AppFontSize.body,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -287,7 +287,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
-                              style: const TextStyle(fontSize: 14.5),
+                              style: const TextStyle(
+                                fontSize: AppFontSize.subhead,
+                              ),
                               decoration: InputDecoration(
                                 isDense: true,
                                 filled: false,
@@ -301,7 +303,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                                 hintText: s('filter.price_min'),
                                 hintStyle: const TextStyle(
                                   color: CupertinoColors.systemGrey,
-                                  fontSize: 13.5,
+                                  fontSize: AppFontSize.footnote,
                                 ),
                               ),
                             ),
@@ -321,7 +323,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
-                              style: const TextStyle(fontSize: 14.5),
+                              style: const TextStyle(
+                                fontSize: AppFontSize.subhead,
+                              ),
                               decoration: InputDecoration(
                                 isDense: true,
                                 filled: false,
@@ -335,7 +339,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                                 hintText: s('filter.price_max'),
                                 hintStyle: const TextStyle(
                                   color: CupertinoColors.systemGrey,
-                                  fontSize: 13.5,
+                                  fontSize: AppFontSize.footnote,
                                 ),
                               ),
                             ),
@@ -402,7 +406,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontSize: AppFontSize.callout,
                     ),
                   ),
                 ),
@@ -420,7 +424,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
       t.toUpperCase(),
       style: const TextStyle(
         fontWeight: FontWeight.w700,
-        fontSize: 11.5,
+        fontSize: AppFontSize.caption,
         letterSpacing: 0.6,
         color: CupertinoColors.systemGrey,
       ),
@@ -459,7 +463,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               style: TextStyle(
                 color: active ? Colors.white : (context.inverseCard),
                 fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                fontSize: 13,
+                fontSize: AppFontSize.footnote,
               ),
             ),
           ),

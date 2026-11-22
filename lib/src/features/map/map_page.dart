@@ -99,7 +99,7 @@ class _RegionCard extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                       height: 1.2,
                     ),
                   ),
@@ -108,7 +108,7 @@ class _RegionCard extends StatelessWidget {
                     '${region.districts.length} ta tuman/shahar',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 11,
+                      fontSize: AppFontSize.caption2,
                     ),
                   ),
                 ],

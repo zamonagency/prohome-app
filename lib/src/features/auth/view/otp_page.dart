@@ -200,7 +200,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
                             prettyPhone(widget.phone),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 13.5,
+                              fontSize: AppFontSize.footnote,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -253,7 +253,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 16,
+                                fontSize: AppFontSize.callout,
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -268,7 +268,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
                             '${s('auth.otp_resend')} (00:${_secondsLeft.toString().padLeft(2, '0')})',
                             style: TextStyle(
                               color: context.muted,
-                              fontSize: 13.5,
+                              fontSize: AppFontSize.footnote,
                               fontWeight: FontWeight.w500,
                             ),
                           )
@@ -286,7 +286,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
                               style: TextStyle(
                                 color: context.primaryText,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 14.5,
+                                fontSize: AppFontSize.subhead,
                               ),
                             ),
                           ),

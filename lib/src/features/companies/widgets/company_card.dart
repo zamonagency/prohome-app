@@ -52,7 +52,7 @@ class CompanyCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 14.5,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ),
@@ -69,7 +69,10 @@ class CompanyCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '${company.complexes.length} ta turar-joy majmuasi',
-                    style: TextStyle(fontSize: 12, color: context.muted),
+                    style: TextStyle(
+                      fontSize: AppFontSize.caption,
+                      color: context.muted,
+                    ),
                   ),
                 ],
               ),

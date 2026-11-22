@@ -202,7 +202,7 @@ class UpdateGate extends ConsumerWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
-                            fontSize: 16,
+                            fontSize: AppFontSize.callout,
                           ),
                         ),
                       ),
@@ -281,7 +281,7 @@ class UpdateGate extends ConsumerWidget {
                                 bannerText,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 13.5,
+                                  fontSize: AppFontSize.footnote,
                                 ),
                               ),
                             ),
@@ -306,7 +306,7 @@ class UpdateGate extends ConsumerWidget {
                                   color: isDark
                                       ? Colors.white70
                                       : Colors.black54,
-                                  fontSize: 13.5,
+                                  fontSize: AppFontSize.footnote,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -325,7 +325,7 @@ class UpdateGate extends ConsumerWidget {
                                 bannerActionLabel,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13.5,
+                                  fontSize: AppFontSize.footnote,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),

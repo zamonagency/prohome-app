@@ -67,7 +67,7 @@ class MasterCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 14.5,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ),
@@ -86,7 +86,7 @@ class MasterCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.primaryText,
-                      fontSize: 12.5,
+                      fontSize: AppFontSize.caption,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -105,11 +105,15 @@ class MasterCard extends ConsumerWidget {
                               color: context.muted,
                             ),
                             const SizedBox(width: 3),
-                            Text(
-                              '${master.experience} ${s('master.experience')}',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: context.muted,
+                            Flexible(
+                              child: Text(
+                                '${master.experience} ${s('master.experience')}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: AppFontSize.caption,
+                                  color: context.muted,
+                                ),
                               ),
                             ),
                           ],
@@ -255,7 +259,7 @@ class MasterGridCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
+                      fontSize: AppFontSize.footnote,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -265,7 +269,7 @@ class MasterGridCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: context.primaryText,
-                      fontSize: 11.5,
+                      fontSize: AppFontSize.caption,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -335,14 +339,20 @@ class MasterMiniCard extends ConsumerWidget {
               master.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: AppFontSize.footnote,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               master.primarySkill,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: context.muted),
+              style: TextStyle(
+                fontSize: AppFontSize.caption2,
+                color: context.muted,
+              ),
             ),
             const SizedBox(height: 6),
             if (master.avgRating > 0) StarRating(value: master.avgRating),

@@ -138,7 +138,7 @@ class _ImageGalleryState extends State<ImageGallery> {
                 '${_index + 1}/${imgs.length}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11.5,
+                  fontSize: AppFontSize.caption,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.3,
                 ),
@@ -210,7 +210,7 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
                 '${_current + 1} / ${widget.images.length}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: AppFontSize.callout,
                   fontWeight: FontWeight.w600,
                 ),
               )

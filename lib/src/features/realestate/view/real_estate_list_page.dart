@@ -154,7 +154,7 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                         HapticFeedback.lightImpact();
                         _applySearch();
                       },
-                      style: const TextStyle(fontSize: 14.5),
+                      style: const TextStyle(fontSize: AppFontSize.subhead),
                       decoration: InputDecoration(
                         isDense: true,
                         filled: false,
@@ -164,7 +164,7 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                         hintText: s('common.search'),
                         hintStyle: const TextStyle(
                           color: CupertinoColors.systemGrey,
-                          fontSize: 14,
+                          fontSize: AppFontSize.subhead,
                         ),
                         prefixIcon: const Icon(
                           CupertinoIcons.search,

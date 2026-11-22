@@ -85,7 +85,7 @@ class _ActionCard extends StatelessWidget {
                 style: TextStyle(
                   color: color,
                   fontWeight: FontWeight.w700,
-                  fontSize: 13,
+                  fontSize: AppFontSize.footnote,
                   letterSpacing: -0.2,
                 ),
               ),

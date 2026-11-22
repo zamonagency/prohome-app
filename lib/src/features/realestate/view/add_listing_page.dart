@@ -557,7 +557,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                     s('add_listing.property_category'),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: AppFontSize.footnote,
                       color: context.muted,
                     ),
                   ),
@@ -601,7 +601,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                   Text(
                     s('add_listing.exact_map_point'),
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppFontSize.caption,
                       fontWeight: FontWeight.w700,
                       color: context.muted,
                     ),
@@ -873,7 +873,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontSize: AppFontSize.callout,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -933,7 +933,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                 Text(
                   s('add_listing.add_short'),
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: AppFontSize.caption2,
                     color: context.primaryText,
                     fontWeight: FontWeight.w700,
                   ),

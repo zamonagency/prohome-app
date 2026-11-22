@@ -124,7 +124,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                       ),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: AppFontSize.title3,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
                       ),
@@ -134,7 +134,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                       widget.ref.read(stringsProvider)('master.rate_hint_sub'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: AppFontSize.footnote,
                         color: context.muted,
                         height: 1.35,
                       ),
@@ -169,7 +169,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                     Text(
                       _ratingLabel(_rating),
                       style: const TextStyle(
-                        fontSize: 14.5,
+                        fontSize: AppFontSize.subhead,
                         fontWeight: FontWeight.w700,
                         color: AppColors.accent,
                       ),
@@ -221,7 +221,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                             'master.rate_submit',
                           ),
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: AppFontSize.callout,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),

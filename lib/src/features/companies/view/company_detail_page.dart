@@ -86,7 +86,7 @@ class CompanyDetailPage extends ConsumerWidget {
                                 c.name,
                                 style: context.texts.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 18,
+                                  fontSize: AppFontSize.title3,
                                 ),
                               ),
                             ),
@@ -105,7 +105,7 @@ class CompanyDetailPage extends ConsumerWidget {
                           '${c.complexes.length} ta turar-joy majmuasi',
                           style: TextStyle(
                             color: context.muted,
-                            fontSize: 13,
+                            fontSize: AppFontSize.footnote,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -188,7 +188,7 @@ class CompanyDetailPage extends ConsumerWidget {
                               cx.name,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 15,
+                                fontSize: AppFontSize.body,
                               ),
                             ),
                             if (cx.address.isNotEmpty) ...[
@@ -207,7 +207,7 @@ class CompanyDetailPage extends ConsumerWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: AppFontSize.caption,
                                         color: context.muted,
                                       ),
                                     ),
@@ -260,7 +260,7 @@ class CompanyDetailPage extends ConsumerWidget {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 15,
+                                  fontSize: AppFontSize.body,
                                 ),
                               ),
                             ),

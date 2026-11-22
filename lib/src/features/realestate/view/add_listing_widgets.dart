@@ -39,7 +39,7 @@ class _Hero extends StatelessWidget {
                   s('estate.add'),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 17,
+                    fontSize: AppFontSize.headline,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -48,7 +48,7 @@ class _Hero extends StatelessWidget {
                   s('add_listing.subtitle'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.92),
-                    fontSize: 12,
+                    fontSize: AppFontSize.caption,
                     height: 1.35,
                   ),
                 ),
@@ -108,7 +108,7 @@ class _ImageThumb extends StatelessWidget {
                 s('add_listing.main_badge'),
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 9.5,
+                  fontSize: AppFontSize.micro,
                   fontWeight: FontWeight.w700,
                 ),
               ),

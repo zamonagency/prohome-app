@@ -91,7 +91,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
         Text(
           label,
           style: TextStyle(
-            fontSize: 12.5,
+            fontSize: AppFontSize.caption,
             fontWeight: FontWeight.w700,
             color: context.muted,
           ),
@@ -123,7 +123,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
                   onChanged: (_) => clearFieldError(controller),
                   onSubmitted: (_) => _submit(),
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppFontSize.callout,
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: const InputDecoration(
@@ -202,7 +202,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: context.muted,
-                        fontSize: 14,
+                        fontSize: AppFontSize.subhead,
                         height: 1.4,
                       ),
                     ),
@@ -241,7 +241,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 16,
+                                fontSize: AppFontSize.callout,
                                 letterSpacing: -0.3,
                               ),
                             ),

@@ -270,7 +270,10 @@ class _SupportPageState extends ConsumerState<SupportPage>
       if ((m.content ?? '').isNotEmpty)
         Padding(
           padding: EdgeInsets.only(top: m.isImage ? 6 : 0),
-          child: Text(m.content!, style: TextStyle(color: fg, fontSize: 15)),
+          child: Text(
+            m.content!,
+            style: TextStyle(color: fg, fontSize: AppFontSize.body),
+          ),
         ),
     ];
 

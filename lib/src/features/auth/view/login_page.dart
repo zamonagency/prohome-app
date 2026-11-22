@@ -149,14 +149,17 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
               Text(
                 s('auth.telegram_code_title'),
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: AppFontSize.headline,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 s('auth.telegram_code_subtitle'),
-                style: TextStyle(color: sheetCtx.muted, fontSize: 13.5),
+                style: TextStyle(
+                  color: sheetCtx.muted,
+                  fontSize: AppFontSize.footnote,
+                ),
               ),
               const SizedBox(height: 16),
               if (Env.telegramBotUsername.isNotEmpty)
@@ -194,7 +197,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                   vertical: 14,
                 ),
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppFontSize.title3,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 4,
                 ),
@@ -290,7 +293,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
               s('auth.guest'),
               style: TextStyle(
                 color: context.muted,
-                fontSize: 14.5,
+                fontSize: AppFontSize.subhead,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -324,7 +327,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: context.muted,
-                        fontSize: 14,
+                        fontSize: AppFontSize.subhead,
                         height: 1.4,
                       ),
                     ),
@@ -345,7 +348,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                           child: Text(
                             s('auth.login_with_otp'),
                             style: const TextStyle(
-                              fontSize: 13.5,
+                              fontSize: AppFontSize.footnote,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -355,7 +358,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                           child: Text(
                             s('auth.login_with_password'),
                             style: const TextStyle(
-                              fontSize: 13.5,
+                              fontSize: AppFontSize.footnote,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -374,7 +377,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                   Text(
                     s('auth.phone'),
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppFontSize.caption,
                       fontWeight: FontWeight.w700,
                       color: context.muted,
                     ),
@@ -392,7 +395,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                     Text(
                       s('auth.password'),
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppFontSize.caption,
                         fontWeight: FontWeight.w700,
                         color: context.muted,
                       ),
@@ -428,7 +431,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                               onChanged: (_) => clearFieldError(_password),
                               onSubmitted: (_) => _continue(),
                               style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: AppFontSize.callout,
                                 fontWeight: FontWeight.w600,
                               ),
                               decoration: const InputDecoration(
@@ -471,7 +474,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                           style: TextStyle(
                             color: context.primaryText,
                             fontWeight: FontWeight.w600,
-                            fontSize: 13.5,
+                            fontSize: AppFontSize.footnote,
                           ),
                         ),
                       ),
@@ -507,7 +510,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 16,
+                                    fontSize: AppFontSize.callout,
                                     letterSpacing: -0.3,
                                   ),
                                 ),
@@ -531,7 +534,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                         s('auth.no_account'),
                         style: TextStyle(
                           color: context.muted,
-                          fontSize: 14,
+                          fontSize: AppFontSize.subhead,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -555,7 +558,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                           style: TextStyle(
                             color: context.primaryText,
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ),
@@ -583,7 +586,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                             s('auth.telegram_code_title'),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 14.5,
+                              fontSize: AppFontSize.subhead,
                             ),
                           ),
                         ],

@@ -121,12 +121,18 @@ class NewsDetailPage extends ConsumerWidget {
                           s(
                             'news.read_minutes',
                           ).replaceAll('{minutes}', readMinutes.toString()),
-                          style: TextStyle(color: context.muted, fontSize: 12),
+                          style: TextStyle(
+                            color: context.muted,
+                            fontSize: AppFontSize.caption,
+                          ),
                         ),
                         const Spacer(),
                         Text(
                           formatDate(post.publishedAt),
-                          style: TextStyle(color: context.muted, fontSize: 12),
+                          style: TextStyle(
+                            color: context.muted,
+                            fontSize: AppFontSize.caption,
+                          ),
                         ),
                       ],
                     ),
@@ -147,7 +153,7 @@ class NewsDetailPage extends ConsumerWidget {
                           p.trim(),
                           style: context.texts.bodyLarge?.copyWith(
                             height: 1.7,
-                            fontSize: 15.5,
+                            fontSize: AppFontSize.body,
                             color: isDark
                                 ? const Color(0xFFD1D5DB)
                                 : const Color(0xFF334155),
@@ -182,7 +188,7 @@ class NewsDetailPage extends ConsumerWidget {
                               s('news.share_button'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 14.5,
+                                fontSize: AppFontSize.subhead,
                                 color: context.inverseCard,
                               ),
                             ),

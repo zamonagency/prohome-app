@@ -202,7 +202,7 @@ class _Placeholder extends StatelessWidget {
                     retryLabel,
                     style: TextStyle(
                       color: context.muted,
-                      fontSize: 10,
+                      fontSize: AppFontSize.micro,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -246,7 +246,7 @@ class _Placeholder extends StatelessWidget {
                         noImageLabel,
                         style: TextStyle(
                           color: context.muted.withValues(alpha: 0.75),
-                          fontSize: 10,
+                          fontSize: AppFontSize.micro,
                           fontWeight: FontWeight.w500,
                           letterSpacing: -0.2,
                         ),

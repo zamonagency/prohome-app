@@ -40,7 +40,7 @@ class HomeStatsStrip extends StatelessWidget {
                       data[k].$1,
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                        fontSize: AppFontSize.title3,
                         letterSpacing: -0.4,
                         color: AppColors.primary,
                       ),
@@ -49,7 +49,7 @@ class HomeStatsStrip extends StatelessWidget {
                     Text(
                       data[k].$2,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFontSize.caption2,
                         fontWeight: FontWeight.w500,
                         letterSpacing: -0.1,
                         color: context.muted,

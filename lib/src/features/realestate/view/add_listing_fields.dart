@@ -38,7 +38,7 @@ extension _AddListingFields on _AddListingPageState {
                   title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 15.5,
+                    fontSize: AppFontSize.body,
                   ),
                 ),
               ),
@@ -56,7 +56,7 @@ extension _AddListingFields on _AddListingPageState {
                     ref.read(stringsProvider)('add_listing.required_badge'),
                     style: const TextStyle(
                       color: AppColors.danger,
-                      fontSize: 10.5,
+                      fontSize: AppFontSize.caption2,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -106,7 +106,7 @@ extension _AddListingFields on _AddListingPageState {
                 label,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 13,
+                  fontSize: AppFontSize.footnote,
                 ),
               ),
             ],
@@ -151,7 +151,7 @@ extension _AddListingFields on _AddListingPageState {
           Text(
             required ? '$label *' : label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSize.footnote,
               fontWeight: FontWeight.w600,
               color: context.muted,
             ),
@@ -206,7 +206,7 @@ extension _AddListingFields on _AddListingPageState {
           label,
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            fontSize: 13,
+            fontSize: AppFontSize.footnote,
             color: context.muted,
           ),
         ),
@@ -230,7 +230,7 @@ extension _AddListingFields on _AddListingPageState {
                   child: Text(
                     v,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: AppFontSize.footnote,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

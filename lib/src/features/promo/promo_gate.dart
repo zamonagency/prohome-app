@@ -10,6 +10,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../app/router.dart';
 import '../../app/settings_controller.dart';
+import '../../app/theme.dart';
 import '../../common/widgets/app_pressable.dart';
 import '../../core/providers.dart';
 import '../../core/utils/media.dart';
@@ -321,7 +322,7 @@ class _StoryViewerState extends ConsumerState<_StoryViewer>
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 15,
+                                  fontSize: AppFontSize.body,
                                 ),
                               ),
                             )

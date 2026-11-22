@@ -147,7 +147,7 @@ class _Content extends ConsumerWidget {
                 Text(
                   item.description!.trim(),
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: AppFontSize.subhead,
                     height: 1.55,
                     color: context.isDark
                         ? const Color(0xFFD1D1D6)
@@ -311,7 +311,7 @@ class _SpecGrid extends StatelessWidget {
                     child: Text(
                       rows[i].label,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppFontSize.body,
                         fontWeight: FontWeight.w500,
                         color: labelColor,
                         letterSpacing: -0.2,
@@ -323,7 +323,7 @@ class _SpecGrid extends StatelessWidget {
                       rows[i].value,
                       textAlign: TextAlign.end,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppFontSize.body,
                         fontWeight: FontWeight.w600,
                         color: valueColor,
                         letterSpacing: -0.2,
@@ -390,7 +390,7 @@ class _ContactBar extends ConsumerWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                   ),
                 ),

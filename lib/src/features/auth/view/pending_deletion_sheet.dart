@@ -193,12 +193,18 @@ class _OtpConfirmSheetState extends ConsumerState<_OtpConfirmSheet> {
             const SizedBox(height: 16),
             Text(
               widget.restore ? s('auth.restore_account') : s('auth.start_over'),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: AppFontSize.title2,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               s('auth.confirm_with_code'),
-              style: TextStyle(color: context.muted, fontSize: 14),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.subhead,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -223,7 +229,7 @@ class _OtpConfirmSheetState extends ConsumerState<_OtpConfirmSheet> {
                   LengthLimitingTextInputFormatter(6),
                 ],
                 style: const TextStyle(
-                  fontSize: 22,
+                  fontSize: AppFontSize.title1,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 8,
                 ),
@@ -234,7 +240,10 @@ class _OtpConfirmSheetState extends ConsumerState<_OtpConfirmSheet> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 13),
+                style: const TextStyle(
+                  color: AppColors.danger,
+                  fontSize: AppFontSize.footnote,
+                ),
               ),
             ],
             const SizedBox(height: 18),

@@ -97,7 +97,10 @@ class BlockedUsersPage extends ConsumerWidget {
                     if (b.phone != null && b.phone != b.name)
                       Text(
                         b.phone!,
-                        style: TextStyle(color: context.muted, fontSize: 13),
+                        style: TextStyle(
+                          color: context.muted,
+                          fontSize: AppFontSize.footnote,
+                        ),
                       ),
                   ],
                 ),
@@ -229,7 +232,10 @@ class DevicesPage extends ConsumerWidget {
                       Text(
                         '${s('account.device_since')} ${formatDate(d.createdAt?.toIso8601String())}'
                         '${d.tokenPreview != null ? '  ·  ${d.tokenPreview}' : ''}',
-                        style: TextStyle(color: context.muted, fontSize: 13),
+                        style: TextStyle(
+                          color: context.muted,
+                          fontSize: AppFontSize.footnote,
+                        ),
                       ),
                     ],
                   ),
@@ -326,7 +332,10 @@ class MyBoostsPage extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${b.days} ${s('account.days')} · ${s('account.until')} ${formatDate(b.expiresAt?.toIso8601String())}',
-                  style: TextStyle(color: context.muted, fontSize: 12.5),
+                  style: TextStyle(
+                    color: context.muted,
+                    fontSize: AppFontSize.caption,
+                  ),
                 ),
               ],
             ),
@@ -405,7 +414,10 @@ class MyReviewsPage extends ConsumerWidget {
                   children: [
                     Text(
                       formatDate(r['createdAt']?.toString()),
-                      style: TextStyle(color: context.muted, fontSize: 12.5),
+                      style: TextStyle(
+                        color: context.muted,
+                        fontSize: AppFontSize.caption,
+                      ),
                     ),
                     const Spacer(),
                     CupertinoButton(

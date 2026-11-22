@@ -68,7 +68,7 @@ class _NewBuildsPageState extends ConsumerState<NewBuildsPage> {
                   HapticFeedback.lightImpact();
                   setState(() => _query = v.trim());
                 },
-                style: const TextStyle(fontSize: 14.5),
+                style: const TextStyle(fontSize: AppFontSize.subhead),
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
@@ -78,7 +78,7 @@ class _NewBuildsPageState extends ConsumerState<NewBuildsPage> {
                   hintText: s('common.search'),
                   hintStyle: const TextStyle(
                     color: CupertinoColors.systemGrey,
-                    fontSize: 14,
+                    fontSize: AppFontSize.subhead,
                   ),
                   prefixIcon: const Icon(
                     CupertinoIcons.search,

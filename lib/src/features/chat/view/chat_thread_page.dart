@@ -363,7 +363,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                         },
                         minLines: 1,
                         maxLines: 4,
-                        style: const TextStyle(fontSize: 15),
+                        style: const TextStyle(fontSize: AppFontSize.body),
                         decoration: InputDecoration(
                           isDense: true,
                           filled: false,
@@ -373,7 +373,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                           hintText: s('chat.message_hint'),
                           hintStyle: const TextStyle(
                             color: CupertinoColors.systemGrey,
-                            fontSize: 14,
+                            fontSize: AppFontSize.subhead,
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -473,13 +473,17 @@ class _Bubble extends StatelessWidget {
             if ((message.content ?? '').isNotEmpty)
               Text(
                 message.content!,
-                style: TextStyle(color: textColor, fontSize: 15, height: 1.35),
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: AppFontSize.body,
+                  height: 1.35,
+                ),
               ),
             const SizedBox(height: 2),
             Text(
               formatDateTime(message.createdAt),
               style: TextStyle(
-                fontSize: 10,
+                fontSize: AppFontSize.micro,
                 color: mine
                     ? Colors.white.withValues(alpha: 0.75)
                     : CupertinoColors.systemGrey,

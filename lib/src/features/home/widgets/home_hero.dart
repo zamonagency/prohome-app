@@ -94,7 +94,7 @@ class _HomeHeroState extends State<HomeHero> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 19,
+                                fontSize: AppFontSize.title3,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.4,
                                 height: 1.25,
@@ -119,7 +119,7 @@ class _HomeHeroState extends State<HomeHero> {
                                     style: const TextStyle(
                                       color: Colors.black,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 11.5,
+                                      fontSize: AppFontSize.caption,
                                       letterSpacing: -0.2,
                                     ),
                                   ),
@@ -190,7 +190,7 @@ class BrandHero extends StatelessWidget {
                   'ProHome',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 23,
+                    fontSize: AppFontSize.title1,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
                   ),
@@ -200,7 +200,7 @@ class BrandHero extends StatelessWidget {
                   s('home.brand_tagline'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.95),
-                    fontSize: 13,
+                    fontSize: AppFontSize.footnote,
                     letterSpacing: -0.2,
                     height: 1.35,
                   ),

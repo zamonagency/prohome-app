@@ -51,7 +51,10 @@ class FieldErrorText extends StatelessWidget {
           Expanded(
             child: Text(
               m,
-              style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontSize: AppFontSize.caption,
+              ),
             ),
           ),
         ],

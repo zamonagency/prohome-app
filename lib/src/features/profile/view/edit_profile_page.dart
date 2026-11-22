@@ -140,7 +140,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           user?.initials ?? 'U',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 32,
+                            fontSize: AppFontSize.display,
                             color: context.primaryText,
                           ),
                         ),
@@ -206,7 +206,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                         s('common.save'),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: AppFontSize.callout,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
                         ),

@@ -124,7 +124,7 @@ class _AppleTabBarItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: AppFontSize.caption2,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               letterSpacing: -0.2,
               color: color,

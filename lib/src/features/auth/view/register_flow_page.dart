@@ -281,7 +281,11 @@ class _StepHeader extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.muted, fontSize: 14, height: 1.4),
+          style: TextStyle(
+            color: context.muted,
+            fontSize: AppFontSize.subhead,
+            height: 1.4,
+          ),
         ),
         const SizedBox(height: 24),
       ],
@@ -327,7 +331,7 @@ class _StepButton extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontSize: AppFontSize.callout,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -392,7 +396,7 @@ class _PhoneStep extends StatelessWidget {
               s('auth.has_account'),
               style: TextStyle(
                 color: context.muted,
-                fontSize: 14,
+                fontSize: AppFontSize.subhead,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -408,7 +412,7 @@ class _PhoneStep extends StatelessWidget {
                 style: TextStyle(
                   color: context.primaryText,
                   fontWeight: FontWeight.w700,
-                  fontSize: 14,
+                  fontSize: AppFontSize.subhead,
                 ),
               ),
             ),
@@ -472,7 +476,7 @@ class _OtpStep extends StatelessWidget {
                   ).replaceAll('{sec}', secondsLeft.toString().padLeft(2, '0')),
                   style: TextStyle(
                     color: context.muted,
-                    fontSize: 13.5,
+                    fontSize: AppFontSize.footnote,
                     fontWeight: FontWeight.w500,
                   ),
                 )
@@ -490,7 +494,7 @@ class _OtpStep extends StatelessWidget {
                     style: TextStyle(
                       color: context.primaryText,
                       fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
+                      fontSize: AppFontSize.subhead,
                     ),
                   ),
                 ),
@@ -675,7 +679,7 @@ class _SecurityStepState extends State<_SecurityStep> {
                   onChanged: (_) => widget.onEdited?.call(),
                   onSubmitted: (_) => widget.onSubmit(),
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppFontSize.callout,
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: InputDecoration(

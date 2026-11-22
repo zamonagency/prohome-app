@@ -199,7 +199,7 @@ class _Body extends ConsumerWidget {
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: AppFontSize.subhead,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -337,7 +337,10 @@ class _Body extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               s('master.portfolio_empty'),
-              style: TextStyle(color: context.muted, fontSize: 12.5),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.caption,
+              ),
             ),
           ],
           const SizedBox(height: 10),
@@ -430,14 +433,14 @@ class _Body extends ConsumerWidget {
                       s('master.safe_advice_title'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       s('master.safe_advice_body'),
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFontSize.caption,
                         color: context.muted,
                         height: 1.4,
                       ),
@@ -471,7 +474,7 @@ class _Body extends ConsumerWidget {
                     style: const TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
+                      fontSize: AppFontSize.footnote,
                     ),
                   ),
                 ],
@@ -492,7 +495,10 @@ class _Body extends ConsumerWidget {
             alignment: Alignment.center,
             child: Text(
               s('master.no_reviews'),
-              style: TextStyle(color: context.muted, fontSize: 13),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.footnote,
+              ),
             ),
           )
         else
@@ -526,7 +532,10 @@ class _Body extends ConsumerWidget {
                         const SizedBox(height: 4),
                         Text(
                           r.comment!,
-                          style: TextStyle(color: context.muted, fontSize: 13),
+                          style: TextStyle(
+                            color: context.muted,
+                            fontSize: AppFontSize.footnote,
+                          ),
                         ),
                       ],
                     ],
@@ -581,14 +590,20 @@ class _StatCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: AppFontSize.footnote,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: context.muted, fontSize: 11),
+            style: TextStyle(
+              color: context.muted,
+              fontSize: AppFontSize.caption2,
+            ),
           ),
         ],
       ),
@@ -684,7 +699,7 @@ class _ActionBar extends ConsumerWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontSize: AppFontSize.body,
                       ),
                     ),
                   ],

@@ -1,6 +1,23 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+abstract final class AppFontSize {
+  static const double micro = 10;
+  static const double caption2 = 11;
+  static const double caption = 12;
+  static const double footnote = 13;
+  static const double subhead = 14;
+  static const double body = 15;
+  static const double callout = 16;
+  static const double headline = 17;
+  static const double title3 = 18;
+  static const double title2 = 20;
+  static const double title1 = 22;
+  static const double large = 26;
+  static const double display = 32;
+  static const double hero = 34;
+}
+
 class AppColors {
   AppColors._();
 
@@ -78,7 +95,7 @@ class AppTextStyles {
 
   static TextStyle largeTitle({Color? color}) => TextStyle(
     fontFamily: 'PlusJakartaSans',
-    fontSize: 32,
+    fontSize: AppFontSize.display,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.8,
     color: color,
@@ -86,7 +103,7 @@ class AppTextStyles {
 
   static TextStyle title1({Color? color}) => TextStyle(
     fontFamily: 'PlusJakartaSans',
-    fontSize: 26,
+    fontSize: AppFontSize.large,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.6,
     color: color,
@@ -94,7 +111,7 @@ class AppTextStyles {
 
   static TextStyle title2({Color? color}) => TextStyle(
     fontFamily: 'PlusJakartaSans',
-    fontSize: 20,
+    fontSize: AppFontSize.title2,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.4,
     color: color,
@@ -102,7 +119,7 @@ class AppTextStyles {
 
   static TextStyle title3({Color? color}) => TextStyle(
     fontFamily: 'PlusJakartaSans',
-    fontSize: 17,
+    fontSize: AppFontSize.headline,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.3,
     color: color,
@@ -110,7 +127,7 @@ class AppTextStyles {
 
   static TextStyle headline({Color? color}) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 16,
+    fontSize: AppFontSize.callout,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.3,
     color: color,
@@ -118,7 +135,7 @@ class AppTextStyles {
 
   static TextStyle body({Color? color, double height = 1.35}) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 15,
+    fontSize: AppFontSize.body,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.2,
     height: height,
@@ -128,7 +145,7 @@ class AppTextStyles {
   static TextStyle bodyMedium({Color? color, double height = 1.35}) =>
       TextStyle(
         fontFamily: 'Inter',
-        fontSize: 15,
+        fontSize: AppFontSize.body,
         fontWeight: FontWeight.w500,
         letterSpacing: -0.2,
         height: height,
@@ -137,7 +154,7 @@ class AppTextStyles {
 
   static TextStyle subhead({Color? color}) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 14,
+    fontSize: AppFontSize.subhead,
     fontWeight: FontWeight.w500,
     letterSpacing: -0.2,
     color: color,
@@ -145,7 +162,7 @@ class AppTextStyles {
 
   static TextStyle footnote({Color? color}) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 13,
+    fontSize: AppFontSize.footnote,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.1,
     color: color,
@@ -153,7 +170,7 @@ class AppTextStyles {
 
   static TextStyle caption({Color? color}) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 12,
+    fontSize: AppFontSize.caption,
     fontWeight: FontWeight.w500,
     letterSpacing: -0.1,
     color: color,
@@ -161,7 +178,7 @@ class AppTextStyles {
 
   static TextStyle badge({Color? color}) => TextStyle(
     fontFamily: 'Inter',
-    fontSize: 11,
+    fontSize: AppFontSize.caption2,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
     color: color,
@@ -305,7 +322,7 @@ class AppTheme {
         iconTheme: IconThemeData(color: scheme.onSurface, size: 20),
         titleTextStyle: TextStyle(
           fontFamily: 'PlusJakartaSans',
-          fontSize: 17,
+          fontSize: AppFontSize.headline,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.4,
           color: scheme.onSurface,
@@ -342,7 +359,7 @@ class AppTheme {
         ),
         labelStyle: TextStyle(
           color: scheme.onSurface,
-          fontSize: 12.5,
+          fontSize: AppFontSize.caption,
           fontWeight: FontWeight.w500,
           letterSpacing: -0.2,
         ),
@@ -353,7 +370,11 @@ class AppTheme {
         fillColor: brightness == Brightness.dark
             ? AppColors.darkSurfaceAlt
             : const Color(0xFFE9E9EE),
-        hintStyle: TextStyle(color: muted, fontSize: 15, letterSpacing: -0.2),
+        hintStyle: TextStyle(
+          color: muted,
+          fontSize: AppFontSize.body,
+          letterSpacing: -0.2,
+        ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 13,
@@ -378,7 +399,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(13),
           borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
         ),
-        errorStyle: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+        errorStyle: const TextStyle(
+          color: AppColors.danger,
+          fontSize: AppFontSize.caption,
+        ),
         errorMaxLines: 2,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -390,7 +414,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(50),
           textStyle: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 16,
+            fontSize: AppFontSize.callout,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.3,
           ),
@@ -406,7 +430,7 @@ class AppTheme {
           side: BorderSide(color: border, width: 0.8),
           textStyle: const TextStyle(
             fontFamily: 'Inter',
-            fontSize: 16,
+            fontSize: AppFontSize.callout,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.3,
           ),
@@ -434,7 +458,7 @@ class AppTheme {
             : const Color(0xFF1C1C1E),
         contentTextStyle: const TextStyle(
           color: Colors.white,
-          fontSize: 14,
+          fontSize: AppFontSize.subhead,
           letterSpacing: -0.2,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

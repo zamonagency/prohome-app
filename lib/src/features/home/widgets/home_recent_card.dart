@@ -51,7 +51,7 @@ class HomeRecentCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 12.5,
+                fontSize: AppFontSize.caption,
                 letterSpacing: -0.2,
                 color: isDark ? CupertinoColors.white : CupertinoColors.black,
               ),
@@ -63,7 +63,7 @@ class HomeRecentCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFontSize.caption2,
                   letterSpacing: -0.1,
                   color: context.muted,
                 ),

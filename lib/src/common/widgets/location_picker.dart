@@ -64,7 +64,7 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
                       s('filter.region'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                        fontSize: AppFontSize.title3,
                         letterSpacing: -0.4,
                       ),
                     ),
@@ -100,12 +100,12 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
                   textInputAction: TextInputAction.search,
                   onChanged: (v) =>
                       setState(() => _query = v.trim().toLowerCase()),
-                  style: const TextStyle(fontSize: 15),
+                  style: const TextStyle(fontSize: AppFontSize.body),
                   decoration: InputDecoration(
                     hintText: s('common.search'),
                     hintStyle: TextStyle(
                       color: isDark ? Colors.white38 : Colors.black38,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                     prefixIcon: const Icon(CupertinoIcons.search, size: 18),
                     border: InputBorder.none,
@@ -216,7 +216,7 @@ class LocationField extends ConsumerWidget {
           Text(
             required ? '${s('filter.region')} *' : s('filter.region'),
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSize.footnote,
               fontWeight: FontWeight.w600,
               color: context.muted,
             ),

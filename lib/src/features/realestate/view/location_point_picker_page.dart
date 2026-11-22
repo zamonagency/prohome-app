@@ -112,7 +112,7 @@ class _LocationPointPickerPageState
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: context.primaryText,
-                fontSize: 15,
+                fontSize: AppFontSize.body,
               ),
             ),
           ),

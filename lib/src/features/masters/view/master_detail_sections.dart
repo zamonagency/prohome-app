@@ -20,7 +20,7 @@ class _MasterSocialsSection extends ConsumerWidget {
                 ref.read(stringsProvider)('master.socials'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 14,
+                  fontSize: AppFontSize.subhead,
                 ),
               ),
               const SizedBox(height: 8),
@@ -57,7 +57,7 @@ class _MasterSocialsSection extends ConsumerWidget {
                           soc.platform,
                           style: TextStyle(
                             color: context.colors.onSurface,
-                            fontSize: 12.5,
+                            fontSize: AppFontSize.caption,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -134,13 +134,16 @@ class _MasterHiddenToggleState extends ConsumerState<_MasterHiddenToggle> {
                       : s('master.profile_visible'),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 14,
+                    fontSize: AppFontSize.subhead,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   s('master.profile_hidden_hint'),
-                  style: TextStyle(fontSize: 11.5, color: context.muted),
+                  style: TextStyle(
+                    fontSize: AppFontSize.caption,
+                    color: context.muted,
+                  ),
                 ),
               ],
             ),
@@ -224,14 +227,17 @@ class _MasterFreeStatusToggleState
                       : s('master.free_status_busy'),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 14,
+                    fontSize: AppFontSize.subhead,
                     color: _isFree ? AppColors.primary : AppColors.danger,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   s('master.profile_subtitle'),
-                  style: TextStyle(fontSize: 11.5, color: context.muted),
+                  style: TextStyle(
+                    fontSize: AppFontSize.caption,
+                    color: context.muted,
+                  ),
                 ),
               ],
             ),
@@ -417,7 +423,7 @@ class _AddWorkTile extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
+                fontSize: AppFontSize.caption,
               ),
             ),
           ],

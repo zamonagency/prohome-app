@@ -155,7 +155,7 @@ class ErrorView extends ConsumerWidget {
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: AppFontSize.body,
                   ),
                 ),
               ),
@@ -182,7 +182,7 @@ class ErrorView extends ConsumerWidget {
                     Text(
                       s('common.retry'),
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: AppFontSize.subhead,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),

@@ -171,7 +171,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 _triggerSearch(trimmed);
               }
             },
-            style: const TextStyle(fontSize: 15),
+            style: const TextStyle(fontSize: AppFontSize.body),
             decoration: InputDecoration(
               isDense: true,
               filled: false,
@@ -213,7 +213,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               hintText: s('home.search_hint'),
               hintStyle: const TextStyle(
                 color: CupertinoColors.systemGrey,
-                fontSize: 14,
+                fontSize: AppFontSize.subhead,
               ),
               contentPadding: const EdgeInsets.symmetric(vertical: 9),
             ),
@@ -241,7 +241,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       s('cat.estates'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                   ),
@@ -254,7 +254,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       s('cat.masters'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                   ),
@@ -267,7 +267,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       s('cat.jobs'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                   ),
@@ -306,7 +306,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                                 'Takliflar',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 15,
+                                  fontSize: AppFontSize.body,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -344,7 +344,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                                           Text(
                                             sug,
                                             style: TextStyle(
-                                              fontSize: 13,
+                                              fontSize: AppFontSize.footnote,
                                               fontWeight: FontWeight.w700,
                                               color: context.primaryText,
                                             ),
@@ -370,7 +370,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         s('search.recent_searches'),
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                          fontSize: AppFontSize.body,
                         ),
                       ),
                       CupertinoButton(
@@ -380,7 +380,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                           s('search.clear_history'),
                           style: TextStyle(
                             color: context.muted,
-                            fontSize: 13,
+                            fontSize: AppFontSize.footnote,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -419,7 +419,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                               Text(
                                 item,
                                 style: const TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppFontSize.footnote,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -435,7 +435,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   s('search.popular_tags'),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: AppFontSize.body,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -466,7 +466,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                             Text(
                               tag,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: AppFontSize.footnote,
                                 fontWeight: FontWeight.w600,
                                 color: context.primaryText,
                               ),

@@ -162,7 +162,7 @@ class _WalletBody extends ConsumerWidget {
                       s('wallet.spend_boost'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontSize: AppFontSize.body,
                       ),
                     ),
                   ),
@@ -171,7 +171,10 @@ class _WalletBody extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 s('wallet.spend_boost_d'),
-                style: TextStyle(color: context.muted, fontSize: 13),
+                style: TextStyle(
+                  color: context.muted,
+                  fontSize: AppFontSize.footnote,
+                ),
               ),
               if (dayCost != null) ...[
                 const SizedBox(height: 10),
@@ -209,7 +212,7 @@ class _WalletBody extends ConsumerWidget {
                         style: TextStyle(
                           color: context.primaryText,
                           fontWeight: FontWeight.w700,
-                          fontSize: 14.5,
+                          fontSize: AppFontSize.subhead,
                         ),
                       ),
                     ],
@@ -236,7 +239,7 @@ class _WalletBody extends ConsumerWidget {
                   s('common.view_all'),
                   style: TextStyle(
                     color: context.primaryText,
-                    fontSize: 13.5,
+                    fontSize: AppFontSize.footnote,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -297,7 +300,7 @@ class _BalanceCard extends ConsumerWidget {
                     formatPrice(wallet.balance),
                     style: const TextStyle(
                       color: onCard,
-                      fontSize: 34,
+                      fontSize: AppFontSize.hero,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -353,7 +356,7 @@ class _BalanceCard extends ConsumerWidget {
                           style: const TextStyle(
                             color: AppColors.primaryDeep,
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ],
@@ -387,7 +390,7 @@ class _BalanceCard extends ConsumerWidget {
                           style: const TextStyle(
                             color: onCard,
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ],
@@ -412,7 +415,7 @@ class _BalanceCard extends ConsumerWidget {
       text,
       style: const TextStyle(
         color: Colors.white,
-        fontSize: 12.5,
+        fontSize: AppFontSize.caption,
         fontWeight: FontWeight.w600,
       ),
     ),
@@ -442,13 +445,16 @@ class _InviteCard extends ConsumerWidget {
         children: [
           Text(
             s('wallet.invite_title'),
-            style: TextStyle(color: context.muted, fontSize: 13),
+            style: TextStyle(
+              color: context.muted,
+              fontSize: AppFontSize.footnote,
+            ),
           ),
           const SizedBox(height: 4),
           SelectableText(
             code,
             style: const TextStyle(
-              fontSize: 22,
+              fontSize: AppFontSize.title1,
               fontWeight: FontWeight.w900,
               letterSpacing: 2,
             ),
@@ -486,7 +492,7 @@ class _InviteCard extends ConsumerWidget {
                           style: const TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ],
@@ -523,7 +529,7 @@ class _InviteCard extends ConsumerWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: AppFontSize.subhead,
                           ),
                         ),
                       ],
@@ -585,14 +591,17 @@ class _AppleWayTile extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 14.5,
+                      fontSize: AppFontSize.subhead,
                       letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(color: context.muted, fontSize: 12.5),
+                    style: TextStyle(
+                      color: context.muted,
+                      fontSize: AppFontSize.caption,
+                    ),
                   ),
                 ],
               ),
@@ -619,7 +628,10 @@ class _SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
     child: Text(
       text,
-      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+      style: const TextStyle(
+        fontWeight: FontWeight.w800,
+        fontSize: AppFontSize.headline,
+      ),
     ),
   );
 }

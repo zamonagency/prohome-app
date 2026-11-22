@@ -85,7 +85,7 @@ class ProfilePage extends ConsumerWidget {
                                 user!.initials,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 20,
+                                  fontSize: AppFontSize.title2,
                                   letterSpacing: -0.5,
                                   color: AppColors.primary,
                                 ),
@@ -106,7 +106,7 @@ class ProfilePage extends ConsumerWidget {
                         authed ? (user?.fullName ?? '') : s('auth.guest'),
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: 17,
+                          fontSize: AppFontSize.headline,
                           letterSpacing: -0.4,
                         ),
                       ),
@@ -115,7 +115,7 @@ class ProfilePage extends ConsumerWidget {
                         user?.phone ?? s('auth.need_login'),
                         style: TextStyle(
                           color: context.muted,
-                          fontSize: 13.5,
+                          fontSize: AppFontSize.footnote,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -161,7 +161,7 @@ class ProfilePage extends ConsumerWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                   ),
                 ],
@@ -228,7 +228,7 @@ class ProfilePage extends ConsumerWidget {
                         s('master.free_now'),
                         style: const TextStyle(
                           color: AppColors.indigo,
-                          fontSize: 11.5,
+                          fontSize: AppFontSize.caption,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -253,7 +253,7 @@ class ProfilePage extends ConsumerWidget {
                         s('profile.join'),
                         style: const TextStyle(
                           color: AppColors.primary,
-                          fontSize: 11.5,
+                          fontSize: AppFontSize.caption,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -412,7 +412,7 @@ class ProfilePage extends ConsumerWidget {
                       style: const TextStyle(
                         color: AppColors.danger,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontSize: AppFontSize.body,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -470,7 +470,7 @@ class ProfilePage extends ConsumerWidget {
                     style: TextStyle(
                       color: AppColors.danger.withValues(alpha: 0.75),
                       fontWeight: FontWeight.w500,
-                      fontSize: 13,
+                      fontSize: AppFontSize.footnote,
                     ),
                   ),
                 ),
@@ -503,7 +503,7 @@ class _WalletBalanceTrailing extends ConsumerWidget {
           formatPrice(wallet.balance),
           style: const TextStyle(
             fontWeight: FontWeight.w700,
-            fontSize: 14,
+            fontSize: AppFontSize.subhead,
             letterSpacing: -0.2,
           ),
         ),
@@ -589,7 +589,7 @@ class _AppleListTile extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppFontSize.body,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -0.3,
                 ),
@@ -603,7 +603,7 @@ class _AppleListTile extends StatelessWidget {
                 value!,
                 style: TextStyle(
                   color: context.muted,
-                  fontSize: 14.5,
+                  fontSize: AppFontSize.subhead,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -772,7 +772,7 @@ class _OptionsPickerPage<T> extends StatelessWidget {
                                 child: Text(
                                   entry.value,
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: AppFontSize.callout,
                                     fontWeight: isSelected
                                         ? FontWeight.w700
                                         : FontWeight.w500,

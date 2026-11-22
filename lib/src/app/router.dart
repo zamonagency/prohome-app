@@ -111,7 +111,10 @@ class NotFoundPage extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(
               s('common.not_found'),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: AppFontSize.callout,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 24),
             CupertinoButton(

@@ -122,7 +122,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                       s('cat.estates'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                   ),
@@ -135,7 +135,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                       s('cat.masters'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                   ),
@@ -148,7 +148,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                       s('cat.jobs'),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFontSize.footnote,
                       ),
                     ),
                   ),
@@ -243,7 +243,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                   ),
                 ),

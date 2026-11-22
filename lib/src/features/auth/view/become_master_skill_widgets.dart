@@ -52,7 +52,7 @@ class _SkillTypeSelector extends StatelessWidget {
           child: Text(
             s('become_master.specialization_field'),
             style: const TextStyle(
-              fontSize: 11.5,
+              fontSize: AppFontSize.caption,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
               color: CupertinoColors.systemGrey,
@@ -101,7 +101,7 @@ class _SkillTypeSelector extends StatelessWidget {
                             ? s('become_master.selected_profession')
                             : s('become_master.select_direction'),
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppFontSize.caption,
                           fontWeight: FontWeight.w500,
                           color: CupertinoColors.systemGrey,
                         ),
@@ -114,7 +114,7 @@ class _SkillTypeSelector extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 14.5,
+                          fontSize: AppFontSize.subhead,
                           fontWeight: hasSelection
                               ? FontWeight.w700
                               : FontWeight.w500,
@@ -180,7 +180,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                 Text(
                   widget.s('become_master.profession_direction'),
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: AppFontSize.title3,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
                   ),
@@ -193,7 +193,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                     widget.s('common.close'),
                     style: const TextStyle(
                       color: AppColors.primary,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -212,7 +212,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                 child: TextField(
                   textInputAction: TextInputAction.search,
                   onChanged: (v) => setState(() => _search = v),
-                  style: const TextStyle(fontSize: 14.5),
+                  style: const TextStyle(fontSize: AppFontSize.subhead),
                   decoration: InputDecoration(
                     isDense: true,
                     filled: false,
@@ -231,7 +231,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                     hintText: widget.s('become_master.search_hint'),
                     hintStyle: const TextStyle(
                       color: CupertinoColors.systemGrey,
-                      fontSize: 14,
+                      fontSize: AppFontSize.subhead,
                     ),
                   ),
                 ),
@@ -290,7 +290,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                           child: Text(
                             item.name,
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: AppFontSize.body,
                               fontWeight: isSelected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -372,7 +372,7 @@ class _SkillPicker extends ConsumerWidget {
                       Text(
                         s('become_master.exact_skills_field'),
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppFontSize.caption,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
                           color: CupertinoColors.systemGrey,
@@ -381,7 +381,10 @@ class _SkillPicker extends ConsumerWidget {
                       const SizedBox(height: 2),
                       Text(
                         s('become_master.select_at_least_one'),
-                        style: TextStyle(fontSize: 12, color: context.muted),
+                        style: TextStyle(
+                          fontSize: AppFontSize.caption,
+                          color: context.muted,
+                        ),
                       ),
                     ],
                   ),
@@ -406,7 +409,7 @@ class _SkillPicker extends ConsumerWidget {
                             ).replaceAll('{n}', '${selected.length}'),
                             style: TextStyle(
                               color: context.primaryText,
-                              fontSize: 11.5,
+                              fontSize: AppFontSize.caption,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -427,7 +430,7 @@ class _SkillPicker extends ConsumerWidget {
                         child: Text(
                           allSelected ? s('common.reset') : s('common.all'),
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppFontSize.caption,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
                           ),
@@ -495,7 +498,7 @@ class _SkillPicker extends ConsumerWidget {
                               fontWeight: isSelected
                                   ? FontWeight.w700
                                   : FontWeight.w600,
-                              fontSize: 13,
+                              fontSize: AppFontSize.footnote,
                               letterSpacing: -0.2,
                             ),
                           ),
@@ -556,7 +559,7 @@ class _SkillPickerPlaceholder extends StatelessWidget {
                 Text(
                   s('become_master.exact_skills_title'),
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppFontSize.footnote,
                     fontWeight: FontWeight.w600,
                     color: CupertinoColors.systemGrey,
                   ),
@@ -565,7 +568,7 @@ class _SkillPickerPlaceholder extends StatelessWidget {
                 Text(
                   s('become_master.exact_skills_hint'),
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppFontSize.caption,
                     color: CupertinoColors.systemGrey2,
                   ),
                 ),

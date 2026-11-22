@@ -213,7 +213,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                         style: const TextStyle(
                                           color: AppColors.primary,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 17,
+                                          fontSize: AppFontSize.headline,
                                         ),
                                       ),
                                     )
@@ -238,7 +238,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 15.5,
+                                          fontSize: AppFontSize.body,
                                           letterSpacing: -0.3,
                                         ),
                                       ),
@@ -247,7 +247,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                       Text(
                                         _ago(c.lastMessage!.createdAt!),
                                         style: const TextStyle(
-                                          fontSize: 12,
+                                          fontSize: AppFontSize.caption,
                                           color: CupertinoColors.systemGrey,
                                         ),
                                       ),
@@ -265,7 +265,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 13.5,
+                                          fontSize: AppFontSize.footnote,
                                           color: context.muted,
                                           letterSpacing: -0.2,
                                         ),

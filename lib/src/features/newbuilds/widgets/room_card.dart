@@ -64,7 +64,7 @@ class RoomCard extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: context.primaryText,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -74,7 +74,7 @@ class RoomCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: AppFontSize.footnote,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -95,7 +95,10 @@ class RoomCard extends StatelessWidget {
                           details.join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: context.muted),
+                          style: TextStyle(
+                            fontSize: AppFontSize.caption,
+                            color: context.muted,
+                          ),
                         ),
                       );
                     },
@@ -116,7 +119,7 @@ class RoomCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: AppFontSize.caption,
                               color: context.muted,
                             ),
                           ),

@@ -195,7 +195,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 s('notif.mark_all_read'),
                 style: TextStyle(
                   color: context.primaryText,
-                  fontSize: 13,
+                  fontSize: AppFontSize.footnote,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -315,14 +315,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                           n.title.isEmpty ? 'ProHome' : n.title,
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w700,
-                                            fontSize: 14.5,
+                                            fontSize: AppFontSize.subhead,
                                           ),
                                         ),
                                       ),
                                       Text(
                                         formatDate(n.createdAt),
                                         style: TextStyle(
-                                          fontSize: 11,
+                                          fontSize: AppFontSize.caption2,
                                           color: context.muted,
                                         ),
                                       ),
@@ -345,7 +345,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                     Text(
                                       n.body,
                                       style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: AppFontSize.footnote,
                                         height: 1.35,
                                         color: context.muted,
                                       ),

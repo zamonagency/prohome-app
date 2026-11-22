@@ -108,7 +108,7 @@ class JobGridCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: AppFontSize.footnote,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -118,7 +118,7 @@ class JobGridCard extends ConsumerWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: context.primaryText,
-                        fontSize: 12.5,
+                        fontSize: AppFontSize.caption,
                       ),
                     )
                   else if (job.status == 'OPEN')
@@ -189,7 +189,7 @@ class JobCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                     ),
                   ),
                 ),
@@ -206,7 +206,10 @@ class JobCard extends ConsumerWidget {
               job.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, color: context.muted),
+              style: TextStyle(
+                fontSize: AppFontSize.caption,
+                color: context.muted,
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -223,7 +226,7 @@ class JobCard extends ConsumerWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: context.primaryText,
-                      fontSize: 12.5,
+                      fontSize: AppFontSize.caption,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -236,21 +239,31 @@ class JobCard extends ConsumerWidget {
                       job.skillTypeName!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: context.muted),
+                      style: TextStyle(
+                        fontSize: AppFontSize.caption,
+                        color: context.muted,
+                      ),
                     ),
                   ),
                 ],
-                const Spacer(),
                 if (job.locationName.isNotEmpty) ...[
+                  const SizedBox(width: 12),
                   Icon(
                     CupertinoIcons.location_solid,
                     size: 13,
                     color: context.muted,
                   ),
                   const SizedBox(width: 3),
-                  Text(
-                    job.locationName,
-                    style: TextStyle(fontSize: 12, color: context.muted),
+                  Flexible(
+                    child: Text(
+                      job.locationName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppFontSize.caption,
+                        color: context.muted,
+                      ),
+                    ),
                   ),
                 ],
               ],

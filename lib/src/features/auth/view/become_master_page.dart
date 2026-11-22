@@ -202,7 +202,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                           s('become_master.title'),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 18,
+                            fontSize: AppFontSize.title3,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
@@ -211,7 +211,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                           s('become_master.subtitle'),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 12.5,
+                            fontSize: AppFontSize.caption,
                             height: 1.4,
                           ),
                         ),
@@ -263,7 +263,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
-                            fontSize: 16,
+                            fontSize: AppFontSize.callout,
                           ),
                         ),
                 ),
@@ -387,7 +387,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 16,
+                          fontSize: AppFontSize.callout,
                         ),
                       ),
               ),

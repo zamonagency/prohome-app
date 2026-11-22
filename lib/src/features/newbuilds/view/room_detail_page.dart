@@ -205,14 +205,14 @@ class RoomDetailPage extends ConsumerWidget {
                                   'Quruvchi ma’lumoti',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
+                                    fontSize: AppFontSize.footnote,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
                                   'Bo‘lib to‘lash (muddatli to‘lov), ipoteka va chegirmalar shartlarini bevosita sotuv bo‘limidan aniqlashtiring.',
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: AppFontSize.caption,
                                     color: context.muted,
                                     height: 1.4,
                                   ),
@@ -268,7 +268,7 @@ class RoomDetailPage extends ConsumerWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
-                            fontSize: 15,
+                            fontSize: AppFontSize.body,
                           ),
                         ),
                       ),
@@ -324,7 +324,7 @@ class RoomDetailPage extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 13,
+                    fontSize: AppFontSize.footnote,
                   ),
                 ),
                 const SizedBox(height: 1),
@@ -332,7 +332,10 @@ class RoomDetailPage extends ConsumerWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10.5, color: context.muted),
+                  style: TextStyle(
+                    fontSize: AppFontSize.caption2,
+                    color: context.muted,
+                  ),
                 ),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/settings_controller.dart';
+import '../../app/theme.dart';
 import '../models/paginated.dart';
 import 'state_views.dart';
 
@@ -168,7 +169,7 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
                         Text(
                           s('common.retry'),
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: AppFontSize.footnote,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

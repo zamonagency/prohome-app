@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,7 +87,7 @@ class SectionHeader extends StatelessWidget {
                   Text(
                     seeAllLabel ?? 'Barchasi',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppFontSize.body,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,
                       color: context.primaryText,
@@ -410,8 +412,9 @@ class HScroller extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: height),
+      constraints: BoxConstraints(maxHeight: height * math.max(1.0, scale)),
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         scrollDirection: Axis.horizontal,
@@ -447,7 +450,7 @@ Future<void> showAppErrorDialog(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
           message,
-          style: const TextStyle(fontSize: 14, height: 1.35),
+          style: const TextStyle(fontSize: AppFontSize.subhead, height: 1.35),
         ),
       ),
       actions: [

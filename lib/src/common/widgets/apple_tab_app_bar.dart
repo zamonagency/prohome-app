@@ -130,7 +130,7 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
-                                  fontSize: 18,
+                                  fontSize: AppFontSize.title3,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.4,
                                   color: context.colors.onSurface,
@@ -143,7 +143,7 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: AppFontSize.caption,
                                     fontWeight: FontWeight.w500,
                                     color: context.muted,
                                     letterSpacing: -0.2,

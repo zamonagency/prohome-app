@@ -89,7 +89,7 @@ class _MastersPageState extends ConsumerState<MastersPage> {
                   HapticFeedback.lightImpact();
                   setState(() => _query = v.trim());
                 },
-                style: const TextStyle(fontSize: 14.5),
+                style: const TextStyle(fontSize: AppFontSize.subhead),
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
@@ -99,7 +99,7 @@ class _MastersPageState extends ConsumerState<MastersPage> {
                   hintText: s('common.search'),
                   hintStyle: const TextStyle(
                     color: CupertinoColors.systemGrey,
-                    fontSize: 14,
+                    fontSize: AppFontSize.subhead,
                   ),
                   prefixIcon: const Icon(
                     CupertinoIcons.search,

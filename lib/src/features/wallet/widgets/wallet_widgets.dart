@@ -44,7 +44,7 @@ class WalletBalanceChip extends ConsumerWidget {
                   formatPrice(wallet.balance),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 13.5,
+                    fontSize: AppFontSize.footnote,
                   ),
                 ),
               ],
@@ -130,7 +130,10 @@ class WalletTxTile extends ConsumerWidget {
       ),
       title: Text(
         s(key),
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: AppFontSize.subhead,
+        ),
       ),
       subtitle: Text(
         [
@@ -139,14 +142,14 @@ class WalletTxTile extends ConsumerWidget {
         ].join('\n'),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, color: context.muted),
+        style: TextStyle(fontSize: AppFontSize.caption, color: context.muted),
       ),
       trailing: Text(
         '${tx.isCredit ? '+' : ''}${formatPrice(tx.amount)}',
         style: TextStyle(
           fontWeight: FontWeight.w800,
           color: color,
-          fontSize: 15,
+          fontSize: AppFontSize.body,
         ),
       ),
     );

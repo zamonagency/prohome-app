@@ -65,7 +65,7 @@ class ApplePhoneField extends StatelessWidget {
                   '+998',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 16,
+                    fontSize: AppFontSize.callout,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -83,7 +83,7 @@ class ApplePhoneField extends StatelessWidget {
               autofillHints: const [AutofillHints.telephoneNumberNational],
               onSubmitted: onSubmitted,
               style: const TextStyle(
-                fontSize: 17,
+                fontSize: AppFontSize.headline,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
               ),
@@ -256,7 +256,7 @@ class _ApplePinInputState extends State<ApplePinInput> {
                         child: Text(
                           char,
                           style: const TextStyle(
-                            fontSize: 23,
+                            fontSize: AppFontSize.title1,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                           ),

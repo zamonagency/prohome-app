@@ -45,7 +45,7 @@ class NewsCard extends StatelessWidget {
                     Text(
                       post.category!.toUpperCase(),
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: AppFontSize.caption2,
                         fontWeight: FontWeight.w700,
                         color: context.primaryText,
                         letterSpacing: 0.5,
@@ -58,7 +58,7 @@ class NewsCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
+                      fontSize: AppFontSize.footnote,
                     ),
                   ),
                   if ((post.excerpt ?? '').isNotEmpty) ...[
@@ -67,13 +67,19 @@ class NewsCard extends StatelessWidget {
                       post.excerpt!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, color: context.muted),
+                      style: TextStyle(
+                        fontSize: AppFontSize.caption,
+                        color: context.muted,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 6),
                   Text(
                     formatDate(post.publishedAt),
-                    style: TextStyle(fontSize: 11, color: context.muted),
+                    style: TextStyle(
+                      fontSize: AppFontSize.caption2,
+                      color: context.muted,
+                    ),
                   ),
                 ],
               ),

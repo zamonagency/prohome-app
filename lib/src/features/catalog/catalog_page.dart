@@ -190,7 +190,7 @@ class _AppleCatalogTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
-                fontSize: 15.5,
+                fontSize: AppFontSize.body,
                 letterSpacing: -0.3,
                 height: 1.2,
                 color: isDark ? CupertinoColors.white : CupertinoColors.black,

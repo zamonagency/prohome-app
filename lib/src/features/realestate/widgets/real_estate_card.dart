@@ -189,7 +189,7 @@ class RealEstateCard extends ConsumerWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11.5,
+          fontSize: AppFontSize.caption,
           fontWeight: FontWeight.w500,
           color: context.muted,
         ),
@@ -258,7 +258,7 @@ class RealEstateMiniCard extends ConsumerWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: context.primaryText,
-                      fontSize: 14,
+                      fontSize: AppFontSize.subhead,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -268,7 +268,7 @@ class RealEstateMiniCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
+                      fontSize: AppFontSize.caption,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -289,7 +289,7 @@ class RealEstateMiniCard extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppFontSize.caption,
                             color: context.muted,
                           ),
                         ),

@@ -83,7 +83,10 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
                 controller: _ctrl,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _submit(),
-                style: const TextStyle(fontSize: 15, letterSpacing: -0.2),
+                style: const TextStyle(
+                  fontSize: AppFontSize.body,
+                  letterSpacing: -0.2,
+                ),
                 decoration: InputDecoration(
                   isDense: true,
                   isCollapsed: true,
@@ -94,7 +97,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
                   hintText: s('home.search_hint'),
                   hintStyle: TextStyle(
                     color: context.muted,
-                    fontSize: 14.5,
+                    fontSize: AppFontSize.subhead,
                     letterSpacing: -0.2,
                   ),
                 ),

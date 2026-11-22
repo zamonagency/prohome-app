@@ -90,7 +90,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                   HapticFeedback.lightImpact();
                   setState(() => _query = v.trim());
                 },
-                style: const TextStyle(fontSize: 14.5),
+                style: const TextStyle(fontSize: AppFontSize.subhead),
                 decoration: InputDecoration(
                   isDense: true,
                   filled: false,
@@ -100,7 +100,7 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                   hintText: s('common.search'),
                   hintStyle: const TextStyle(
                     color: CupertinoColors.systemGrey,
-                    fontSize: 14,
+                    fontSize: AppFontSize.subhead,
                   ),
                   prefixIcon: const Icon(
                     CupertinoIcons.search,
