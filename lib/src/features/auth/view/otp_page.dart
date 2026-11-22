@@ -207,7 +207,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          GestureDetector(
+                          AppPressable(
                             onTap: () {
                               HapticFeedback.lightImpact();
                               context.pop();

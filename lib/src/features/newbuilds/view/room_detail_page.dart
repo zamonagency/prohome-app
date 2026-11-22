@@ -27,6 +27,7 @@ class RoomDetailPage extends ConsumerWidget {
         title: Text(s('cat.newbuilds')),
         actions: [
           IconButton(
+            tooltip: stringsOf(context)('common.share'),
             icon: const Icon(CupertinoIcons.share),
             onPressed: () => async.maybeWhen(
               data: (room) => shareText(
@@ -45,7 +46,8 @@ class RoomDetailPage extends ConsumerWidget {
         ),
         data: (room) {
           final isDark = Theme.of(context).brightness == Brightness.dark;
-          return ListView(
+          return RefreshableListView(
+            onRefresh: () => ref.refresh(b2cRoomDetailProvider(id).future),
             padding: EdgeInsets.zero,
             children: [
               ImageGallery(

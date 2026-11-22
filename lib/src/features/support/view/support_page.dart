@@ -311,12 +311,16 @@ class _SupportPageState extends ConsumerState<SupportPage>
       child: Row(
         children: [
           IconButton(
+            tooltip: stringsOf(context)('common.attach_photo'),
             onPressed: _sending ? null : _sendImage,
             icon: const Icon(CupertinoIcons.photo, color: AppColors.primary),
           ),
           Expanded(
             child: TextField(
               controller: _input,
+              textCapitalization: TextCapitalization.sentences,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
               minLines: 1,
               maxLines: 4,
               maxLength: 5000,
@@ -328,6 +332,7 @@ class _SupportPageState extends ConsumerState<SupportPage>
             ),
           ),
           IconButton(
+            tooltip: stringsOf(context)('common.send'),
             onPressed: _sending ? null : _sendText,
             icon: _sending
                 ? const CupertinoActivityIndicator()

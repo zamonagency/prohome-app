@@ -7,6 +7,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 import '../../core/utils/media.dart';
+import 'app_pressable.dart';
 
 class AppNetworkImage extends ConsumerWidget {
   const AppNetworkImage({
@@ -102,7 +103,7 @@ class _RetryableImageState extends State<_RetryableImage> {
       fadeInDuration: const Duration(milliseconds: 180),
       placeholder: (_, _) =>
           _Shimmer(width: widget.width, height: widget.height),
-      errorWidget: (_, _, _) => GestureDetector(
+      errorWidget: (_, _, _) => AppPressable(
         onTap: () async {
           await CachedNetworkImage.evictFromCache(widget.url);
           if (mounted) setState(() => _attempt++);

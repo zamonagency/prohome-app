@@ -211,6 +211,7 @@ class _ApplePinInputState extends State<ApplePinInput> {
                   controller: widget.controller,
                   focusNode: _focusNode,
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
                   maxLength: widget.length,
                   autofillHints: const [AutofillHints.oneTimeCode],
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],

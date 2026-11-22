@@ -164,6 +164,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 children: [
                   TextField(
                     controller: _first,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.givenName],
                     decoration: InputDecoration(
                       labelText: s('auth.first_name'),
                       prefixIcon: const Icon(CupertinoIcons.person, size: 20),
@@ -173,6 +175,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                   const SizedBox(height: 14),
                   TextField(
                     controller: _last,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.familyName],
                     decoration: InputDecoration(
                       labelText: s('auth.last_name'),
                       prefixIcon: const Icon(CupertinoIcons.person, size: 20),

@@ -9,6 +9,7 @@ import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 import '../../features/notifications/notifications_repository.dart';
 import '../../features/wallet/widgets/wallet_widgets.dart';
+import 'app_pressable.dart';
 
 class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const AppleTabAppBar({
@@ -114,8 +115,7 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       const SizedBox(width: 10),
                     ],
                     Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      child: AppPressable(
                         onTap: onTitleTap,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -159,6 +159,9 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
                     if (showWallet) const WalletBalanceChip(),
                     ...?extraTrailing,
                     RoundIconButton(
+                      tooltip: stringsOf(context)(
+                        isDark ? 'profile.theme_light' : 'profile.theme_dark',
+                      ),
                       icon: isDark
                           ? CupertinoIcons.sun_max_fill
                           : CupertinoIcons.moon_stars_fill,
@@ -169,8 +172,9 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
                             .toggleTheme(Theme.of(context).brightness);
                       },
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 2),
                     RoundIconButton(
+                      tooltip: stringsOf(context)('profile.notifications'),
                       icon: CupertinoIcons.bell,
                       showDot: ref
                           .watch(unreadCountProvider)
@@ -198,19 +202,22 @@ class RoundIconButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.showDot = false,
+    this.tooltip,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final bool showDot;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
 
-    return CupertinoButton(
+    final label = tooltip;
+    final button = CupertinoButton(
       padding: EdgeInsets.zero,
-      minimumSize: const Size(38, 38),
+      minimumSize: const Size(44, 44),
       onPressed: onTap,
       child: Container(
         width: 38,
@@ -248,6 +255,11 @@ class RoundIconButton extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (label == null) return button;
+    return Tooltip(
+      message: label,
+      child: Semantics(button: true, label: label, child: button),
     );
   }
 }

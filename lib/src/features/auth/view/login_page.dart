@@ -186,6 +186,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                 controller: codeCtrl,
                 autofocus: true,
                 keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
                 textAlign: TextAlign.center,
                 placeholder: s('auth.telegram_code_hint'),
                 padding: const EdgeInsets.symmetric(

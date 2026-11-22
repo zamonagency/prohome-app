@@ -206,12 +206,16 @@ class _OtpConfirmSheetState extends ConsumerState<_OtpConfirmSheet> {
               controller: _phone,
               enabled: !_sent,
               keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.telephoneNumber],
               decoration: const InputDecoration(hintText: '+998 90 123 45 67'),
             ),
             if (_sent) ...[
               const SizedBox(height: 12),
               TextField(
                 controller: _code,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.oneTimeCode],
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,

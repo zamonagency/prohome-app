@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/app_network_image.dart';
+import '../../../common/widgets/app_pressable.dart';
 import '../../../core/utils/actions.dart';
 import '../../../l10n/strings.dart';
 import '../home_repository.dart';
@@ -47,7 +48,7 @@ class _HomeHeroState extends State<HomeHero> {
           ),
           itemBuilder: (ctx, i, _) {
             final b = banners[i];
-            return GestureDetector(
+            return AppPressable(
               onTap: (b.link == null || b.link!.isEmpty)
                   ? null
                   : () => openUrlExternal(ctx, b.link!),

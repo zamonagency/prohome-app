@@ -45,6 +45,7 @@ class RealEstateDetailPage extends ConsumerWidget {
         actions: [
           async.maybeWhen(
             data: (item) => IconButton(
+              tooltip: stringsOf(context)('common.share'),
               icon: const Icon(CupertinoIcons.share),
               onPressed: () => shareText(
                 '${item.title}\n${moneyOf(item.price, ref.read(settingsProvider))}\n'
@@ -82,7 +83,8 @@ class _Content extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
-    return ListView(
+    return RefreshableListView(
+      onRefresh: () => ref.refresh(realEstateDetailProvider(item.id).future),
       padding: EdgeInsets.zero,
       children: [
         ImageGallery(

@@ -355,7 +355,7 @@ class _OwnerAvatarEdit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
-    return GestureDetector(
+    return AppPressable(
       onTap: onTap,
       child: Stack(
         clipBehavior: Clip.none,
@@ -392,7 +392,7 @@ class _AddWorkTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppPressable(
       onTap: onTap,
       child: Container(
         width: 120,

@@ -36,6 +36,7 @@ class NewsDetailPage extends ConsumerWidget {
                   (p.ownerUserId != null &&
                       p.ownerUserId == ref.watch(currentUserProvider)?.id))
             IconButton(
+              tooltip: stringsOf(context)('common.delete'),
               icon: const Icon(CupertinoIcons.trash),
               onPressed: () async {
                 final ok = await showCupertinoDialog<bool>(
@@ -67,6 +68,7 @@ class NewsDetailPage extends ConsumerWidget {
               },
             ),
           IconButton(
+            tooltip: stringsOf(context)('common.share'),
             onPressed: () => async.whenData(
               (p) => shareText('${p.title}\n${Env.webBaseUrl}/blog/$id'),
             ),
@@ -88,9 +90,9 @@ class NewsDetailPage extends ConsumerWidget {
           final readMinutes = (words / 150).ceil().clamp(1, 30);
           final paragraphs = text.split(RegExp(r'\n\s*\n'));
 
-          return ListView(
+          return RefreshableListView(
+            onRefresh: () => ref.refresh(newsDetailProvider(id).future),
             padding: EdgeInsets.zero,
-            physics: const BouncingScrollPhysics(),
             children: [
               if (post.cover.isNotEmpty)
                 ImageGallery(images: [post.cover], aspectRatio: 16 / 9),

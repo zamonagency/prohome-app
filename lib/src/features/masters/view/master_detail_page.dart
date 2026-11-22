@@ -53,6 +53,7 @@ class MasterDetailPage extends ConsumerWidget {
         actions: [
           async.maybeWhen(
             data: (m) => IconButton(
+              tooltip: stringsOf(context)('common.share'),
               icon: const Icon(CupertinoIcons.share),
               onPressed: () =>
                   shareText('${m.name}\n${Env.webBaseUrl}/masters/$id'),
@@ -97,7 +98,12 @@ class _Body extends ConsumerWidget {
         me?.masterId == master.id ||
         ((me?.phone?.isNotEmpty ?? false) && me?.phone == master.phone);
 
-    return ListView(
+    return RefreshableListView(
+      onRefresh: () async {
+        ref.invalidate(masterRatingsListProvider(master.id));
+        ref.invalidate(masterDetailProvider(master.id));
+        await ref.read(masterDetailProvider(master.id).future);
+      },
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
       children: [
         if (isOwner) _MasterFreeStatusToggle(master: master),
@@ -350,7 +356,7 @@ class _Body extends ConsumerWidget {
                   );
                 }
                 final i = isOwner ? idx - 1 : idx;
-                final image = GestureDetector(
+                final image = AppPressable(
                   onTap: () => openImageViewer(context, master.portfolio, i),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
@@ -368,7 +374,7 @@ class _Body extends ConsumerWidget {
                     Positioned(
                       top: 6,
                       right: 6,
-                      child: GestureDetector(
+                      child: AppPressable(
                         onTap: () => _deleteWorkImage(
                           context,
                           ref,

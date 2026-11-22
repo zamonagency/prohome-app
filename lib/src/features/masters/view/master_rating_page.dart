@@ -146,7 +146,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                       children: List.generate(5, (i) {
                         final star = i + 1;
                         final active = star <= _rating;
-                        return GestureDetector(
+                        return AppPressable(
                           onTap: () {
                             HapticFeedback.selectionClick();
                             setState(() => _rating = star);
@@ -192,10 +192,14 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                 child: TextField(
                   controller: _comment,
                   maxLines: 4,
-                  decoration: const InputDecoration(
+                  textCapitalization: TextCapitalization.sentences,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText:
-                        'Fikringiz, tavsiya yoki izohingizni yozing (ixtiyoriy)...',
+                    hintText: widget.ref.read(stringsProvider)(
+                      'master.rating_comment_hint',
+                    ),
                     filled: false,
                   ),
                 ),

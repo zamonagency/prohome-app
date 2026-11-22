@@ -6,6 +6,7 @@ import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/image_gallery.dart';
+import '../../../common/widgets/refreshable_list_view.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/actions.dart';
 import '../company_repository.dart';
@@ -27,6 +28,7 @@ class CompanyDetailPage extends ConsumerWidget {
         actions: [
           async.maybeWhen(
             data: (c) => IconButton(
+              tooltip: stringsOf(context)('common.share'),
               icon: const Icon(CupertinoIcons.share, size: 20),
               onPressed: () =>
                   shareText('${c.name}\n${c.phone ?? ''}\n${c.website ?? ''}'),
@@ -41,7 +43,8 @@ class CompanyDetailPage extends ConsumerWidget {
           error: e,
           onRetry: () => ref.invalidate(companyDetailProvider(id)),
         ),
-        data: (c) => ListView(
+        data: (c) => RefreshableListView(
+          onRefresh: () => ref.refresh(companyDetailProvider(id).future),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
           children: [
             Container(

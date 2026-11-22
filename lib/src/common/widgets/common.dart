@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
+import 'app_pressable.dart';
 
 export 'app_buttons.dart';
 export 'app_empty_widgets.dart';
@@ -11,6 +12,7 @@ export 'app_error_widgets.dart';
 export 'app_loaders.dart';
 export 'app_pressable.dart';
 export 'field_errors.dart';
+export 'refreshable_list_view.dart';
 export 'unsaved_changes_scope.dart';
 
 class StatCounters extends StatelessWidget {
@@ -167,8 +169,7 @@ class AppleFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return AppPressable(
       onTap: () {
         HapticFeedback.selectionClick();
         onTap();

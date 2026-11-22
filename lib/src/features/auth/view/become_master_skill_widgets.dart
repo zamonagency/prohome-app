@@ -217,6 +217,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: TextField(
+                  textInputAction: TextInputAction.search,
                   onChanged: (v) => setState(() => _search = v),
                   style: const TextStyle(fontSize: 14.5),
                   decoration: InputDecoration(
@@ -465,7 +466,7 @@ class _SkillPicker extends ConsumerWidget {
                 runSpacing: 8,
                 children: list.map((sk) {
                   final isSelected = selected.contains(sk.id);
-                  return GestureDetector(
+                  return AppPressable(
                     onTap: () {
                       HapticFeedback.selectionClick();
                       final next = {...selected};

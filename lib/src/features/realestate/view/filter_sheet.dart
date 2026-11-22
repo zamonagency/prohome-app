@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/app_pressable.dart';
 import '../real_estate_repository.dart';
 
 class FilterSheet extends ConsumerStatefulWidget {
@@ -288,6 +289,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                             child: TextField(
                               controller: _minCtrl,
                               keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.next,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
@@ -323,6 +325,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                             child: TextField(
                               controller: _maxCtrl,
                               keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
@@ -444,7 +447,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
       runSpacing: 8,
       children: values.map((v) {
         final active = selected == v;
-        return GestureDetector(
+        return AppPressable(
           onTap: () {
             HapticFeedback.selectionClick();
             onTap(active ? null : v);

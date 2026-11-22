@@ -43,8 +43,12 @@ class ProfilePage extends ConsumerWidget {
         title: s('nav.profile'),
         subtitle: authed ? (user?.fullName ?? '') : s('auth.guest'),
       ),
-      body: ListView(
-        physics: const BouncingScrollPhysics(),
+      body: RefreshableListView(
+        onRefresh: () async {
+          if (!authed) return;
+          ref.invalidate(walletProvider);
+          await ref.read(authControllerProvider.notifier).refreshMe();
+        },
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 92),
         children: [
           Container(
@@ -120,6 +124,7 @@ class ProfilePage extends ConsumerWidget {
                 ),
                 if (authed)
                   IconButton(
+                    tooltip: stringsOf(context)('profile.edit'),
                     splashColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                     onPressed: () {
@@ -356,8 +361,7 @@ class ProfilePage extends ConsumerWidget {
 
           if (authed) ...[
             const SizedBox(height: 20),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            AppPressable(
               onTap: () async {
                 unawaited(HapticFeedback.lightImpact());
                 final confirm = await showCupertinoDialog<bool>(
@@ -417,8 +421,7 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            AppPressable(
               onTap: () async {
                 unawaited(HapticFeedback.heavyImpact());
                 final confirm = await showCupertinoDialog<bool>(

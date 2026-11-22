@@ -235,10 +235,12 @@ class AppIconButton extends StatelessWidget {
     this.iconColor,
     this.borderColor,
     this.isCircle = false,
+    this.tooltip,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
+  final String? tooltip;
   final double size;
   final double iconSize;
   final Color? backgroundColor;
@@ -255,9 +257,9 @@ class AppIconButton extends StatelessWidget {
     final fg = iconColor ?? (isDark ? Colors.white : AppColors.lightText);
     final border = borderColor;
 
-    return CupertinoButton(
+    final button = CupertinoButton(
       padding: EdgeInsets.zero,
-      minimumSize: Size(size, size),
+      minimumSize: Size(size < 44 ? 44 : size, size < 44 ? 44 : size),
       onPressed: onPressed,
       child: Container(
         width: size,
@@ -272,6 +274,12 @@ class AppIconButton extends StatelessWidget {
           child: Icon(icon, size: iconSize, color: fg),
         ),
       ),
+    );
+    final label = tooltip;
+    if (label == null) return button;
+    return Tooltip(
+      message: label,
+      child: Semantics(button: true, label: label, child: button),
     );
   }
 }

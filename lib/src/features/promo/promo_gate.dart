@@ -10,6 +10,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../app/router.dart';
 import '../../app/settings_controller.dart';
+import '../../common/widgets/app_pressable.dart';
 import '../../core/providers.dart';
 import '../../core/utils/media.dart';
 
@@ -385,7 +386,7 @@ class _RoundButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
-    child: GestureDetector(
+    child: AppPressable(
       onTap: onTap,
       child: Container(
         width: 36,

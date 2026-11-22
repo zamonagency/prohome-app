@@ -32,6 +32,7 @@ class JobDetailPage extends ConsumerWidget {
         title: Text(s('cat.jobs')),
         actions: [
           IconButton(
+            tooltip: stringsOf(context)('common.share'),
             icon: const Icon(CupertinoIcons.share),
             onPressed: () => async.maybeWhen(
               data: (job) => shareText(
@@ -54,7 +55,8 @@ class JobDetailPage extends ConsumerWidget {
         ),
         data: (job) {
           final isDark = Theme.of(context).brightness == Brightness.dark;
-          return ListView(
+          return RefreshableListView(
+            onRefresh: () => ref.refresh(jobDetailProvider(id).future),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
             children: [
               Text(

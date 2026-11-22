@@ -60,6 +60,21 @@ class AppStrings {
       AppLang.ru: 'Остаться',
       AppLang.en: 'Keep editing',
     },
+    'master.rating_comment_hint': {
+      AppLang.uz: 'Fikringiz, tavsiya yoki izohingizni yozing (ixtiyoriy)...',
+      AppLang.ru: 'Ваш отзыв, рекомендация или комментарий (необязательно)...',
+      AppLang.en: 'Your feedback, tips or comment (optional)...',
+    },
+    'common.send': {
+      AppLang.uz: 'Yuborish',
+      AppLang.ru: 'Отправить',
+      AppLang.en: 'Send',
+    },
+    'common.attach_photo': {
+      AppLang.uz: 'Rasm biriktirish',
+      AppLang.ru: 'Прикрепить фото',
+      AppLang.en: 'Attach photo',
+    },
     'common.retry': {
       AppLang.uz: 'Qayta urinish',
       AppLang.ru: 'Повторить',
