@@ -226,3 +226,57 @@ class SkeletonList extends StatelessWidget {
     );
   }
 }
+
+class InlineErrorRetry extends StatelessWidget {
+  const InlineErrorRetry({
+    super.key,
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.exclamationmark_circle,
+                size: 18,
+                color: context.muted,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: context.texts.bodyMedium?.copyWith(
+                    color: context.muted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          CupertinoButton(
+            onPressed: onRetry,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(CupertinoIcons.arrow_clockwise, size: 16),
+                const SizedBox(width: 6),
+                Text(retryLabel),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

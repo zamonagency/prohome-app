@@ -20,7 +20,8 @@ class ResetPasswordPage extends ConsumerStatefulWidget {
   ConsumerState<ResetPasswordPage> createState() => _ResetPasswordPageState();
 }
 
-class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
+class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
+    with FieldErrors {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _obscure1 = true;
@@ -37,11 +38,11 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
     if (_password.text.trim().length < 6) {
-      unawaited(showAppErrorDialog(context, s('auth.password_too_short')));
+      showFieldError(_password, s('auth.password_too_short'));
       return;
     }
     if (_password.text != _confirm.text) {
-      unawaited(showAppErrorDialog(context, s('auth.passwords_dont_match')));
+      showFieldError(_confirm, s('auth.passwords_dont_match'));
       return;
     }
     unawaited(HapticFeedback.mediumImpact());
@@ -102,8 +103,12 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-              width: 0.8,
+              color: errorOf(controller) != null
+                  ? AppColors.danger
+                  : (isDark
+                        ? const Color(0xFF38383A)
+                        : const Color(0xFFE5E5EA)),
+              width: errorOf(controller) != null ? 1.2 : 0.8,
             ),
           ),
           padding: const EdgeInsets.only(left: 14, right: 6),
@@ -117,6 +122,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                   obscureText: obscure,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.newPassword],
+                  onChanged: (_) => clearFieldError(controller),
                   onSubmitted: (_) => _submit(),
                   style: const TextStyle(
                     fontSize: 16,
@@ -147,6 +153,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             ],
           ),
         ),
+        FieldErrorText(errorOf(controller)),
       ],
     );
   }

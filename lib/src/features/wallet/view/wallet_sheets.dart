@@ -93,7 +93,7 @@ class _TopUpSheet extends ConsumerStatefulWidget {
   ConsumerState<_TopUpSheet> createState() => _TopUpSheetState();
 }
 
-class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
+class _TopUpSheetState extends ConsumerState<_TopUpSheet> with FieldErrors {
   static const _presets = [100, 300, 500, 1000];
   final _amount = TextEditingController(text: '100');
   final _note = TextEditingController();
@@ -110,7 +110,7 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
     final s = ref.read(stringsProvider);
     final amount = int.tryParse(_amount.text.trim()) ?? 0;
     if (amount < 1) {
-      unawaited(showAppErrorDialog(context, s('wallet.enter_amount')));
+      showFieldError(_amount, s('wallet.enter_amount'));
       return;
     }
     setState(() => _busy = true);
@@ -163,8 +163,13 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
           controller: _amount,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.next,
+          onChanged: (_) {
+            clearFieldError(_amount);
+            setState(() {});
+          },
           decoration: InputDecoration(
+            errorText: errorOf(_amount),
             labelText: s('wallet.amount'),
             suffixText: currency,
             prefixIcon: const Icon(
@@ -177,6 +182,8 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> {
         TextField(
           controller: _note,
           maxLines: 2,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.done,
           decoration: InputDecoration(labelText: s('wallet.note')),
         ),
         const SizedBox(height: 16),

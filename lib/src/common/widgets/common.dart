@@ -10,6 +10,8 @@ export 'app_empty_widgets.dart';
 export 'app_error_widgets.dart';
 export 'app_loaders.dart';
 export 'app_pressable.dart';
+export 'field_errors.dart';
+export 'unsaved_changes_scope.dart';
 
 class StatCounters extends StatelessWidget {
   const StatCounters({

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/theme.dart';
+import '../../../common/widgets/field_errors.dart';
 
 class UzbekPhoneFormatter extends TextInputFormatter {
   @override
@@ -32,24 +33,28 @@ class ApplePhoneField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = true,
+    this.errorText,
   });
 
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    return Container(
+    final field = Container(
       height: 56,
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-          width: 0.8,
+          color: errorText != null
+              ? AppColors.danger
+              : (isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA)),
+          width: errorText != null ? 1.2 : 0.8,
         ),
       ),
       child: Row(
@@ -84,6 +89,7 @@ class ApplePhoneField extends StatelessWidget {
               autofocus: autofocus,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.telephoneNumberNational],
               onSubmitted: onSubmitted,
               style: const TextStyle(
                 fontSize: 17,
@@ -135,6 +141,12 @@ class ApplePhoneField extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (errorText == null) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [field, FieldErrorText(errorText)],
     );
   }
 }

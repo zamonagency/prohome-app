@@ -138,8 +138,12 @@ extension _AddListingFields on _AddListingPageState {
     bool decimal = false,
     int maxLines = 1,
     IconData? icon,
+    String? autofill,
+    TextInputAction? action,
+    TextInputType? keyboard,
   }) {
     return Padding(
+      key: _keyFor(c),
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,9 +160,21 @@ extension _AddListingFields on _AddListingPageState {
           TextField(
             controller: c,
             maxLines: maxLines,
-            keyboardType: number
-                ? TextInputType.numberWithOptions(decimal: decimal)
-                : TextInputType.text,
+            onChanged: (_) => clearFieldError(c),
+            autofillHints: autofill == null ? null : [autofill],
+            textInputAction:
+                action ??
+                (maxLines > 1 ? TextInputAction.newline : TextInputAction.next),
+            textCapitalization: number
+                ? TextCapitalization.none
+                : TextCapitalization.sentences,
+            keyboardType:
+                keyboard ??
+                (number
+                    ? TextInputType.numberWithOptions(decimal: decimal)
+                    : (maxLines > 1
+                          ? TextInputType.multiline
+                          : TextInputType.text)),
             inputFormatters: number
                 ? [
                     FilteringTextInputFormatter.allow(
@@ -167,6 +183,7 @@ extension _AddListingFields on _AddListingPageState {
                   ]
                 : null,
             decoration: InputDecoration(
+              errorText: errorOf(c),
               prefixIcon: icon != null ? Icon(icon, size: 20) : null,
             ),
           ),

@@ -11,12 +11,14 @@ class HomeFeedState {
     this.nextCursor,
     this.loading = false,
     this.done = false,
+    this.failed = false,
   });
   final List<RealEstate> items;
   final String? nextCursor;
   final bool loading;
 
   final bool done;
+  final bool failed;
 }
 
 class HomeFeedController extends Notifier<HomeFeedState> {
@@ -56,10 +58,16 @@ class HomeFeedController extends Notifier<HomeFeedState> {
         items: state.items,
         nextCursor: state.nextCursor,
         done: true,
+        failed: true,
       );
     } finally {
       _busy = false;
     }
+  }
+
+  Future<void> retry() {
+    state = HomeFeedState(items: state.items, nextCursor: state.nextCursor);
+    return loadMore();
   }
 
   void reset() => ref.invalidateSelf();

@@ -24,7 +24,7 @@ class LoginPage extends ConsumerStatefulWidget {
   ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends ConsumerState<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   bool _usePassword = false;
@@ -42,26 +42,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   Future<void> _continue() async {
     if (!isValidPhone(_fullPhone)) {
-      unawaited(
-        showAppErrorDialog(
-          context,
-          ref.read(stringsProvider)('auth.enter_phone_full'),
-        ),
+      showFieldError(
+        _phone,
+        ref.read(stringsProvider)('auth.enter_phone_full'),
+      );
+      return;
+    }
+    if (_usePassword && _password.text.trim().isEmpty) {
+      showFieldError(
+        _password,
+        ref.read(stringsProvider)('auth.enter_password'),
       );
       return;
     }
     setState(() => _busy = true);
     try {
       if (_usePassword) {
-        if (_password.text.trim().isEmpty) {
-          unawaited(
-            showAppErrorDialog(
-              context,
-              ref.read(stringsProvider)('auth.enter_password'),
-            ),
-          );
-          return;
-        }
         await ref
             .read(authControllerProvider.notifier)
             .loginWithPassword(_fullPhone, _password.text);
@@ -100,7 +96,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _forgotPassword() async {
     final s = ref.read(stringsProvider);
     if (!isValidPhone(_fullPhone)) {
-      unawaited(showAppErrorDialog(context, s('auth.enter_phone_first')));
+      showFieldError(_phone, s('auth.enter_phone_first'));
       return;
     }
     setState(() => _busy = true);
@@ -389,6 +385,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   const SizedBox(height: 8),
                   ApplePhoneField(
                     controller: _phone,
+                    errorText: errorOf(_phone),
+                    onChanged: (_) => clearFieldError(_phone),
                     onSubmitted: (_) => _continue(),
                   ),
 
@@ -409,10 +407,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isDark
-                              ? const Color(0xFF38383A)
-                              : const Color(0xFFE5E5EA),
-                          width: 0.8,
+                          color: errorOf(_password) != null
+                              ? AppColors.danger
+                              : (isDark
+                                    ? const Color(0xFF38383A)
+                                    : const Color(0xFFE5E5EA)),
+                          width: errorOf(_password) != null ? 1.2 : 0.8,
                         ),
                       ),
                       padding: const EdgeInsets.only(left: 14, right: 6),
@@ -430,6 +430,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               obscureText: _obscurePassword,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.password],
+                              onChanged: (_) => clearFieldError(_password),
                               onSubmitted: (_) => _continue(),
                               style: const TextStyle(
                                 fontSize: 16,
@@ -464,6 +465,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ],
                       ),
                     ),
+                    FieldErrorText(errorOf(_password)),
                     Align(
                       alignment: Alignment.centerRight,
                       child: CupertinoButton(

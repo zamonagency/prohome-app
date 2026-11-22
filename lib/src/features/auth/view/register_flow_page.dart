@@ -25,7 +25,8 @@ class RegisterFlowPage extends ConsumerStatefulWidget {
   ConsumerState<RegisterFlowPage> createState() => _RegisterFlowPageState();
 }
 
-class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
+class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage>
+    with FieldErrors {
   final _localPhone = TextEditingController();
   final _otp = TextEditingController();
   final _first = TextEditingController();
@@ -68,11 +69,9 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
 
   Future<void> _sendOtp() async {
     if (!isValidPhone(_fullPhone)) {
-      unawaited(
-        showAppErrorDialog(
-          context,
-          ref.read(stringsProvider)('auth.enter_phone_full'),
-        ),
+      showFieldError(
+        _localPhone,
+        ref.read(stringsProvider)('auth.enter_phone_full'),
       );
       return;
     }
@@ -104,10 +103,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
 
   void _verifyOtp() {
     if (_otp.text.trim().length != 6) {
-      showAppErrorDialog(
-        context,
-        ref.read(stringsProvider)('auth.enter_otp_6digits'),
-      );
+      showFieldError(_otp, ref.read(stringsProvider)('auth.enter_otp_6digits'));
       return;
     }
     setState(() => _step = 2);
@@ -115,7 +111,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
 
   void _goToSecurity() {
     if (_first.text.trim().isEmpty) {
-      showAppErrorDialog(context, ref.read(stringsProvider)('auth.enter_name'));
+      showFieldError(_first, ref.read(stringsProvider)('auth.enter_name'));
       return;
     }
     setState(() => _step = 3);
@@ -124,11 +120,9 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
   Future<void> _finish() async {
     final pass = _password.text;
     if (pass.isNotEmpty && pass.length < 6) {
-      unawaited(
-        showAppErrorDialog(
-          context,
-          ref.read(stringsProvider)('auth.password_too_short'),
-        ),
+      showFieldError(
+        _password,
+        ref.read(stringsProvider)('auth.password_too_short'),
       );
       return;
     }
@@ -147,10 +141,13 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
       if (mounted) context.pop(true);
     } on ApiException catch (e) {
       final otpError = e.message.toUpperCase().contains('OTP');
+      if (!mounted) return;
       if (otpError) {
         setState(() => _step = 1);
+        showFieldError(_otp, e.message);
+      } else {
+        unawaited(showAppErrorDialog(context, e.message));
       }
-      if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -163,39 +160,50 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
 
   void _back() {
     HapticFeedback.lightImpact();
-    if (_step > 0) {
-      setState(() => _step--);
-    } else {
-      context.pop();
-    }
+    unawaited(Navigator.of(context).maybePop());
+  }
+
+  bool _isDirty() =>
+      _localPhone.text.trim().isNotEmpty ||
+      _first.text.trim().isNotEmpty ||
+      _last.text.trim().isNotEmpty;
+
+  bool _stepBack() {
+    if (_step == 0) return false;
+    setState(() => _step--);
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    return Scaffold(
-      appBar: AppBar(
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: _back,
-          child: Tooltip(
-            message: s('common.back'),
-            child: const Icon(CupertinoIcons.chevron_back, size: 24),
+    return UnsavedChangesScope(
+      isDirty: _isDirty,
+      onBack: _stepBack,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: _back,
+            child: Tooltip(
+              message: s('common.back'),
+              child: const Icon(CupertinoIcons.chevron_back, size: 24),
+            ),
           ),
+          elevation: 0,
+          scrolledUnderElevation: 0,
         ),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: KeyedSubtree(
-                key: ValueKey(_step),
-                child: _buildStep(context, s),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: KeyedSubtree(
+                  key: ValueKey(_step),
+                  child: _buildStep(context, s),
+                ),
               ),
             ),
           ),
@@ -210,6 +218,8 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
         return _PhoneStep(
           s: s,
           controller: _localPhone,
+          error: errorOf(_localPhone),
+          onEdited: () => clearFieldError(_localPhone),
           busy: _busy,
           onSubmit: _sendOtp,
           onLoginTap: _openLogin,
@@ -218,6 +228,8 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
         return _OtpStep(
           s: s,
           controller: _otp,
+          error: errorOf(_otp),
+          onEdited: () => clearFieldError(_otp),
           phone: _fullPhone,
           busy: _busy,
           secondsLeft: _secondsLeft,
@@ -230,12 +242,16 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage> {
           first: _first,
           last: _last,
           referral: _referral,
+          error: errorOf(_first),
+          onEdited: () => clearFieldError(_first),
           onSubmit: _goToSecurity,
         );
       default:
         return _SecurityStep(
           s: s,
           password: _password,
+          error: errorOf(_password),
+          onEdited: () => clearFieldError(_password),
           busy: _busy,
           onSubmit: _finish,
         );
@@ -333,10 +349,14 @@ class _PhoneStep extends StatelessWidget {
     required this.busy,
     required this.onSubmit,
     required this.onLoginTap,
+    this.error,
+    this.onEdited,
   });
 
   final AppStrings s;
   final TextEditingController controller;
+  final String? error;
+  final VoidCallback? onEdited;
   final bool busy;
   final VoidCallback onSubmit;
   final VoidCallback onLoginTap;
@@ -352,7 +372,12 @@ class _PhoneStep extends StatelessWidget {
           title: s('register_flow.create_account_title'),
           subtitle: s('register_flow.create_account_subtitle'),
         ),
-        ApplePhoneField(controller: controller, onSubmitted: (_) => onSubmit()),
+        ApplePhoneField(
+          controller: controller,
+          errorText: error,
+          onChanged: (_) => onEdited?.call(),
+          onSubmitted: (_) => onSubmit(),
+        ),
         const SizedBox(height: 20),
         _StepButton(
           label: s('register_flow.send_code'),
@@ -403,10 +428,14 @@ class _OtpStep extends StatelessWidget {
     required this.secondsLeft,
     required this.onSubmit,
     required this.onResend,
+    this.error,
+    this.onEdited,
   });
 
   final AppStrings s;
   final TextEditingController controller;
+  final String? error;
+  final VoidCallback? onEdited;
   final String phone;
   final bool busy;
   final int secondsLeft;
@@ -428,9 +457,10 @@ class _OtpStep extends StatelessWidget {
         ),
         ApplePinInput(
           controller: controller,
-          onChanged: (_) {},
+          onChanged: (_) => onEdited?.call(),
           onCompleted: (_) => onSubmit(),
         ),
+        FieldErrorText(error),
         const SizedBox(height: 24),
         _StepButton(label: s('auth.continue'), busy: busy, onTap: onSubmit),
         const SizedBox(height: 18),
@@ -477,9 +507,13 @@ class _InfoStep extends StatelessWidget {
     required this.last,
     required this.referral,
     required this.onSubmit,
+    this.error,
+    this.onEdited,
   });
 
   final AppStrings s;
+  final String? error;
+  final VoidCallback? onEdited;
   final TextEditingController first;
   final TextEditingController last;
   final TextEditingController referral;
@@ -503,8 +537,12 @@ class _InfoStep extends StatelessWidget {
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-              width: 0.8,
+              color: error != null
+                  ? AppColors.danger
+                  : (isDark
+                        ? const Color(0xFF38383A)
+                        : const Color(0xFFE5E5EA)),
+              width: error != null ? 1.2 : 0.8,
             ),
           ),
           child: Column(
@@ -515,6 +553,9 @@ class _InfoStep extends StatelessWidget {
                   controller: first,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.givenName],
+                  onChanged: (_) => onEdited?.call(),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     labelText: s('auth.first_name'),
@@ -537,6 +578,8 @@ class _InfoStep extends StatelessWidget {
                 child: TextField(
                   controller: last,
                   textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.familyName],
                   style: const TextStyle(fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     labelText: s('auth.last_name'),
@@ -559,6 +602,8 @@ class _InfoStep extends StatelessWidget {
                 child: TextField(
                   controller: referral,
                   textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => onSubmit(),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
@@ -578,6 +623,7 @@ class _InfoStep extends StatelessWidget {
             ],
           ),
         ),
+        FieldErrorText(error),
         const SizedBox(height: 24),
         _StepButton(label: s('auth.continue'), onTap: onSubmit),
       ],
@@ -591,9 +637,13 @@ class _SecurityStep extends StatefulWidget {
     required this.password,
     required this.busy,
     required this.onSubmit,
+    this.error,
+    this.onEdited,
   });
 
   final AppStrings s;
+  final String? error;
+  final VoidCallback? onEdited;
   final TextEditingController password;
   final bool busy;
   final VoidCallback onSubmit;
@@ -624,8 +674,12 @@ class _SecurityStepState extends State<_SecurityStep> {
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-              width: 0.8,
+              color: widget.error != null
+                  ? AppColors.danger
+                  : (isDark
+                        ? const Color(0xFF38383A)
+                        : const Color(0xFFE5E5EA)),
+              width: widget.error != null ? 1.2 : 0.8,
             ),
           ),
           padding: const EdgeInsets.only(left: 14, right: 6),
@@ -638,6 +692,10 @@ class _SecurityStepState extends State<_SecurityStep> {
                   controller: widget.password,
                   autofocus: true,
                   obscureText: _obscure,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.newPassword],
+                  onChanged: (_) => widget.onEdited?.call(),
+                  onSubmitted: (_) => widget.onSubmit(),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -667,6 +725,7 @@ class _SecurityStepState extends State<_SecurityStep> {
             ],
           ),
         ),
+        FieldErrorText(widget.error),
         const SizedBox(height: 24),
         _StepButton(
           label: widget.s('auth.register'),

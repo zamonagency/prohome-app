@@ -35,6 +35,31 @@ class AppStrings {
       AppLang.ru: 'Нет фото',
       AppLang.en: 'No photo',
     },
+    'common.load_failed': {
+      AppLang.uz: "Yuklab bo'lmadi",
+      AppLang.ru: 'Не удалось загрузить',
+      AppLang.en: "Couldn't load",
+    },
+    'common.unsaved_title': {
+      AppLang.uz: 'Chiqib ketasizmi?',
+      AppLang.ru: 'Выйти без сохранения?',
+      AppLang.en: 'Discard changes?',
+    },
+    'common.unsaved_body': {
+      AppLang.uz: "Kiritilgan ma'lumotlar saqlanmaydi.",
+      AppLang.ru: 'Введённые данные не будут сохранены.',
+      AppLang.en: "What you've entered won't be saved.",
+    },
+    'common.leave': {
+      AppLang.uz: 'Chiqish',
+      AppLang.ru: 'Выйти',
+      AppLang.en: 'Discard',
+    },
+    'common.stay': {
+      AppLang.uz: 'Qolish',
+      AppLang.ru: 'Остаться',
+      AppLang.en: 'Keep editing',
+    },
     'common.retry': {
       AppLang.uz: 'Qayta urinish',
       AppLang.ru: 'Повторить',

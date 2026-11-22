@@ -35,7 +35,12 @@ class AddListingPage extends ConsumerStatefulWidget {
   ConsumerState<AddListingPage> createState() => _AddListingPageState();
 }
 
-class _AddListingPageState extends ConsumerState<AddListingPage> {
+class _AddListingPageState extends ConsumerState<AddListingPage>
+    with FieldErrors {
+  final Map<Object, GlobalKey> _fieldKeys = {};
+
+  GlobalKey _keyFor(Object field) => _fieldKeys[field] ??= GlobalKey();
+
   final _title = TextEditingController();
   final _desc = TextEditingController();
   final _price = TextEditingController();
@@ -270,6 +275,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
         maxHeight: 1920,
       );
       if (picked.isEmpty) return;
+      clearFieldError(#images);
       setState(() => _images.addAll(picked));
     } catch (_) {
       if (mounted) {
@@ -297,7 +303,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
 
   Future<void> _pickPoint() async {
     final p = await LocationPointPickerPage.show(context, initial: _point);
-    if (p != null) setState(() => _point = p);
+    if (p != null) {
+      clearFieldError(#point);
+      setState(() => _point = p);
+    }
   }
 
   void _generateDescription() {
@@ -331,42 +340,59 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
     }
   }
 
-  String? _validate() {
+  (Object, String)? _validate() {
     final s = ref.read(stringsProvider);
-    if (_title.text.trim().isEmpty) return s('add_listing.enter_title');
-    if (num.tryParse(_price.text) == null || num.parse(_price.text) <= 0) {
-      return s('add_listing.enter_price');
-    }
-    if (_locationId == null) return s('add_listing.select_region');
+    if (_locationId == null) return (#location, s('add_listing.select_region'));
     if (_point == null) {
-      return s('add_listing.mark_point_required');
-    }
-    if (_floor.text.isNotEmpty) {
-      final f = int.tryParse(_floor.text);
-      if (f == null) return s('add_listing.enter_floor_valid');
-    }
-    if (_totalFloors.text.isNotEmpty) {
-      final tf = int.tryParse(_totalFloors.text);
-      if (tf == null) return s('add_listing.enter_total_floors_valid');
+      return (#point, s('add_listing.mark_point_required'));
     }
     if (num.tryParse(_area.text) == null || num.parse(_area.text) <= 0) {
-      return s('add_listing.enter_area');
+      return (_area, s('add_listing.enter_area'));
     }
     if (int.tryParse(_rooms.text) == null) {
-      return s('add_listing.enter_rooms');
+      return (_rooms, s('add_listing.enter_rooms'));
+    }
+    if (_floor.text.isNotEmpty && int.tryParse(_floor.text) == null) {
+      return (_floor, s('add_listing.enter_floor_valid'));
+    }
+    if (_totalFloors.text.isNotEmpty &&
+        int.tryParse(_totalFloors.text) == null) {
+      return (_totalFloors, s('add_listing.enter_total_floors_valid'));
+    }
+    if (_images.isEmpty) {
+      return (#images, s('add_listing.add_at_least_one_photo'));
+    }
+    if (_title.text.trim().isEmpty) {
+      return (_title, s('add_listing.enter_title'));
+    }
+    if (num.tryParse(_price.text) == null || num.parse(_price.text) <= 0) {
+      return (_price, s('add_listing.enter_price'));
     }
     if (normalizePhone(_phone.text).isEmpty ||
         !isValidPhone(normalizePhone(_phone.text))) {
-      return s('become_master.enter_phone_valid');
+      return (_phone, s('become_master.enter_phone_valid'));
     }
-    if (_images.isEmpty) return s('add_listing.add_at_least_one_photo');
     return null;
   }
 
   Future<void> _submit() async {
     final err = _validate();
     if (err != null) {
-      unawaited(showAppErrorDialog(context, err));
+      final (field, message) = err;
+      showFieldError(field, message);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _fieldKeys[field]?.currentContext;
+        if (ctx != null && ctx.mounted) {
+          unawaited(
+            Scrollable.ensureVisible(
+              ctx,
+              alignment: 0.2,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+            ),
+          );
+        }
+      });
       return;
     }
     setState(() => _busy = true);
@@ -559,15 +585,18 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                 required: true,
                 children: [
                   LocationField(
+                    key: _keyFor(#location),
                     locationId: _locationId,
                     required: true,
                     onChanged: (l) {
+                      clearFieldError(#location);
                       setState(() {
                         _locationId = l.id;
                         _locationName = l.name;
                       });
                     },
                   ),
+                  FieldErrorText(errorOf(#location)),
                   const SizedBox(height: 12),
                   Text(
                     s('add_listing.exact_map_point'),
@@ -579,6 +608,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                   ),
                   const SizedBox(height: 8),
                   AppPressable(
+                    key: _keyFor(#point),
                     onTap: _pickPoint,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -590,6 +620,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                             ? AppColors.darkSurfaceAlt
                             : const Color(0xFFF1F3F6),
                         borderRadius: BorderRadius.circular(16),
+                        border: errorOf(#point) != null
+                            ? Border.all(color: AppColors.danger, width: 1.2)
+                            : null,
                       ),
                       child: Row(
                         children: [
@@ -624,6 +657,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                       ),
                     ),
                   ),
+                  FieldErrorText(errorOf(#point)),
                 ],
               ),
 
@@ -764,7 +798,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                 color: const Color(0xFF10B782),
                 title: s('add_listing.photos'),
                 required: true,
-                children: [_photosGrid()],
+                children: [
+                  KeyedSubtree(key: _keyFor(#images), child: _photosGrid()),
+                  FieldErrorText(errorOf(#images)),
+                ],
               ),
 
               _sectionCard(
@@ -809,6 +846,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage> {
                     s('auth.phone'),
                     required: true,
                     icon: CupertinoIcons.phone,
+                    autofill: AutofillHints.telephoneNumber,
+                    action: TextInputAction.done,
+                    keyboard: TextInputType.phone,
                   ),
                 ],
               ),

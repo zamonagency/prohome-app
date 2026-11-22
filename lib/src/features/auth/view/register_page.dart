@@ -19,7 +19,7 @@ class RegisterPage extends ConsumerStatefulWidget {
   ConsumerState<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _RegisterPageState extends ConsumerState<RegisterPage> {
+class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
   final _first = TextEditingController();
   final _last = TextEditingController();
   final _password = TextEditingController();
@@ -36,11 +36,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
     if (_first.text.trim().isEmpty) {
-      unawaited(showAppErrorDialog(context, s('auth.enter_name')));
+      showFieldError(_first, s('auth.enter_name'));
       return;
     }
     if (_password.text.isNotEmpty && _password.text.length < 6) {
-      unawaited(showAppErrorDialog(context, s('auth.password_too_short')));
+      showFieldError(_password, s('auth.password_too_short'));
       return;
     }
     setState(() => _busy = true);
@@ -104,10 +104,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           : Colors.white,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: context.isDark
-                            ? const Color(0xFF38383A)
-                            : const Color(0xFFE5E5EA),
-                        width: 0.8,
+                        color: hasFieldErrors
+                            ? AppColors.danger
+                            : (context.isDark
+                                  ? const Color(0xFF38383A)
+                                  : const Color(0xFFE5E5EA)),
+                        width: hasFieldErrors ? 1.2 : 0.8,
                       ),
                     ),
                     child: Column(
@@ -118,6 +120,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             controller: _first,
                             autofocus: true,
                             textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.givenName],
+                            onChanged: (_) => clearFieldError(_first),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                             decoration: InputDecoration(
                               labelText: s('auth.first_name'),
@@ -140,6 +145,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           child: TextField(
                             controller: _last,
                             textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.familyName],
                             style: const TextStyle(fontWeight: FontWeight.w600),
                             decoration: InputDecoration(
                               labelText: s('auth.last_name'),
@@ -162,6 +169,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           child: TextField(
                             controller: _password,
                             obscureText: true,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.newPassword],
+                            onChanged: (_) => clearFieldError(_password),
+                            onSubmitted: (_) => _submit(),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                             decoration: InputDecoration(
                               labelText: s('auth.password_optional'),
@@ -175,6 +186,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       ],
                     ),
                   ),
+                  FieldErrorText(errorOf(_first) ?? errorOf(_password)),
                   const SizedBox(height: 24),
                   SizedBox(
                     height: 52,

@@ -366,6 +366,16 @@ class AppTheme {
           borderRadius: BorderRadius.circular(13),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.2),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+        ),
+        errorStyle: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+        errorMaxLines: 2,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

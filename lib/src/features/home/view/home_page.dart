@@ -98,7 +98,7 @@ class HomePage extends ConsumerWidget {
 
   List<Widget> _feed(WidgetRef ref, AppStrings s) {
     final feed = ref.watch(homeFeedProvider);
-    if (feed.items.isEmpty && !feed.loading) return const [];
+    if (feed.items.isEmpty && !feed.loading && !feed.failed) return const [];
     return [
       SliverToBoxAdapter(child: SectionHeader(title: s('home.sec_feed'))),
       SliverPadding(
@@ -114,6 +114,14 @@ class HomePage extends ConsumerWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 20),
             child: Center(child: CupertinoActivityIndicator(radius: 12)),
+          ),
+        ),
+      if (feed.failed && !feed.loading)
+        SliverToBoxAdapter(
+          child: InlineErrorRetry(
+            message: s('common.load_failed'),
+            retryLabel: s('common.retry'),
+            onRetry: () => ref.read(homeFeedProvider.notifier).retry(),
           ),
         ),
     ];

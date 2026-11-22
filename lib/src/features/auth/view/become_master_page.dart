@@ -25,7 +25,8 @@ class BecomeMasterPage extends ConsumerStatefulWidget {
   ConsumerState<BecomeMasterPage> createState() => _BecomeMasterPageState();
 }
 
-class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
+class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
+    with FieldErrors {
   final _phone = TextEditingController(text: '+998 ');
   final _otp = TextEditingController();
   final _first = TextEditingController();
@@ -61,9 +62,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     final s = ref.read(stringsProvider);
     final phone = normalizePhone(_phone.text);
     if (!isValidPhone(phone)) {
-      unawaited(
-        showAppErrorDialog(context, s('become_master.enter_phone_valid')),
-      );
+      showFieldError(_phone, s('become_master.enter_phone_valid'));
       return;
     }
     setState(() => _busy = true);
@@ -84,37 +83,29 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     final authed = ref.read(isAuthenticatedProvider);
     if (!authed) {
       if (_otp.text.trim().length < 4) {
-        unawaited(showAppErrorDialog(context, s('become_master.enter_otp')));
+        showFieldError(_otp, s('become_master.enter_otp'));
         return;
       }
       if (_first.text.trim().isEmpty) {
-        unawaited(
-          showAppErrorDialog(context, s('become_master.enter_first_name')),
-        );
+        showFieldError(_first, s('become_master.enter_first_name'));
         return;
       }
       if (_last.text.trim().isEmpty) {
-        unawaited(
-          showAppErrorDialog(context, s('become_master.enter_last_name')),
-        );
+        showFieldError(_last, s('become_master.enter_last_name'));
         return;
       }
     }
     if (_skillType == null) {
-      unawaited(
-        showAppErrorDialog(context, s('become_master.select_specialization')),
-      );
+      showFieldError(#skillType, s('become_master.select_specialization'));
       return;
     }
     final experience = int.tryParse(_experience.text);
     if (experience == null) {
-      unawaited(
-        showAppErrorDialog(context, s('become_master.enter_experience')),
-      );
+      showFieldError(_experience, s('become_master.enter_experience'));
       return;
     }
     if (_selectedSkillIds.isEmpty) {
-      unawaited(showAppErrorDialog(context, s('become_master.select_skill')));
+      showFieldError(#skills, s('become_master.select_skill'));
       return;
     }
     setState(() => _busy = true);
@@ -167,6 +158,20 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     }
   }
 
+  bool _isDirty() =>
+      _skillType != null ||
+      _selectedSkillIds.isNotEmpty ||
+      _phone.text.replaceAll(RegExp(r'\D'), '').length > 3 ||
+      [
+        _otp,
+        _first,
+        _last,
+        _experience,
+        _salary,
+        _bio,
+        _referral,
+      ].any((c) => c.text.trim().isNotEmpty);
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
@@ -174,80 +179,211 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     final authed = ref.watch(isAuthenticatedProvider);
     final showForm = authed || _otpSent;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s('intent.become_master'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: AppColors.brandGradient,
-              borderRadius: BorderRadius.circular(AppTheme.radius),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s('become_master.title'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
+    return UnsavedChangesScope(
+      isDirty: _isDirty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(s('intent.become_master'))),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: AppColors.brandGradient,
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s('become_master.title'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        s('become_master.subtitle'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12.5,
-                          height: 1.4,
+                        const SizedBox(height: 6),
+                        Text(
+                          s('become_master.subtitle'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.5,
+                            height: 1.4,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                const Icon(
-                  AppIllustrations.master,
-                  size: 56,
-                  color: AppColors.primary,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          if (!authed) ...[
-            TextField(
-              controller: _phone,
-              enabled: !_otpSent,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
-              ],
-              decoration: InputDecoration(
-                labelText: s('auth.phone'),
-                hintText: s('auth.phone_hint'),
-                prefixIcon: const Icon(CupertinoIcons.phone),
+                  const SizedBox(width: 12),
+                  const Icon(
+                    AppIllustrations.master,
+                    size: 56,
+                    color: AppColors.primary,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 18),
 
-            if (!_otpSent)
+            if (!authed) ...[
+              TextField(
+                controller: _phone,
+                enabled: !_otpSent,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                onChanged: (_) => clearFieldError(_phone),
+                onSubmitted: (_) => _sendOtp(),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
+                ],
+                decoration: InputDecoration(
+                  errorText: errorOf(_phone),
+                  labelText: s('auth.phone'),
+                  hintText: s('auth.phone_hint'),
+                  prefixIcon: const Icon(CupertinoIcons.phone),
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              if (!_otpSent)
+                CupertinoButton(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  onPressed: _busy ? null : _sendOtp,
+                  child: _busy
+                      ? const CupertinoActivityIndicator(color: Colors.white)
+                      : Text(
+                          s('auth.continue'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                ),
+            ],
+
+            if (showForm) ...[
+              if (!authed) ...[
+                TextField(
+                  controller: _otp,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  onChanged: (_) => clearFieldError(_otp),
+                  maxLength: 6,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    errorText: errorOf(_otp),
+                    labelText: s('auth.otp_title'),
+                    counterText: '',
+                    prefixIcon: const Icon(CupertinoIcons.chat_bubble_text),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _tf(
+                        _first,
+                        s('auth.first_name'),
+                        autofill: AutofillHints.givenName,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _tf(
+                        _last,
+                        s('auth.last_name'),
+                        autofill: AutofillHints.familyName,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _tf(_referral, s('become_master.referral_code')),
+                const SizedBox(height: 10),
+              ],
+              skills.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: CupertinoActivityIndicator()),
+                ),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (list) => _SkillTypeSelector(
+                  s: s,
+                  selected: _skillType,
+                  types: list,
+                  onSelected: (v) {
+                    clearFieldError(#skillType);
+                    setState(() {
+                      _skillType = v;
+                      _selectedSkillIds.clear();
+                    });
+                  },
+                ),
+              ),
+              FieldErrorText(errorOf(#skillType)),
+              const SizedBox(height: 12),
+              if (_skillType != null)
+                _SkillPicker(
+                  typeId: _skillType!.id,
+                  selected: _selectedSkillIds,
+                  onChanged: (ids) {
+                    clearFieldError(#skills);
+                    setState(() {
+                      _selectedSkillIds
+                        ..clear()
+                        ..addAll(ids);
+                    });
+                  },
+                )
+              else
+                _SkillPickerPlaceholder(s: s),
+              FieldErrorText(errorOf(#skills)),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _tf(
+                      _experience,
+                      s('become_master.experience_years'),
+                      number: true,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _tf(
+                      _salary,
+                      s('become_master.price_sum'),
+                      number: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _tf(
+                _bio,
+                s('estate.description'),
+                maxLines: 4,
+                action: TextInputAction.newline,
+              ),
+              const SizedBox(height: 18),
               CupertinoButton(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(14),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                onPressed: _busy ? null : _sendOtp,
+                onPressed: _busy ? null : _submit,
                 child: _busy
                     ? const CupertinoActivityIndicator(color: Colors.white)
                     : Text(
-                        s('auth.continue'),
+                        s('auth.register'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -255,103 +391,9 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
                         ),
                       ),
               ),
-          ],
-
-          if (showForm) ...[
-            if (!authed) ...[
-              TextField(
-                controller: _otp,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: s('auth.otp_title'),
-                  counterText: '',
-                  prefixIcon: const Icon(CupertinoIcons.chat_bubble_text),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: _tf(_first, s('auth.first_name'))),
-                  const SizedBox(width: 12),
-                  Expanded(child: _tf(_last, s('auth.last_name'))),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _tf(_referral, s('become_master.referral_code')),
-              const SizedBox(height: 10),
             ],
-            skills.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Center(child: CupertinoActivityIndicator()),
-              ),
-              error: (_, _) => const SizedBox.shrink(),
-              data: (list) => _SkillTypeSelector(
-                s: s,
-                selected: _skillType,
-                types: list,
-                onSelected: (v) => setState(() {
-                  _skillType = v;
-                  _selectedSkillIds.clear();
-                }),
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (_skillType != null)
-              _SkillPicker(
-                typeId: _skillType!.id,
-                selected: _selectedSkillIds,
-                onChanged: (ids) => setState(() {
-                  _selectedSkillIds
-                    ..clear()
-                    ..addAll(ids);
-                }),
-              )
-            else
-              _SkillPickerPlaceholder(s: s),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _tf(
-                    _experience,
-                    s('become_master.experience_years'),
-                    number: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _tf(
-                    _salary,
-                    s('become_master.price_sum'),
-                    number: true,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _tf(_bio, s('estate.description'), maxLines: 4),
-            const SizedBox(height: 18),
-            CupertinoButton(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(14),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const CupertinoActivityIndicator(color: Colors.white)
-                  : Text(
-                      s('auth.register'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                      ),
-                    ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -361,13 +403,23 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage> {
     String label, {
     bool number = false,
     int maxLines = 1,
+    String? autofill,
+    TextInputAction action = TextInputAction.next,
   }) {
     return TextField(
       controller: c,
       maxLines: maxLines,
-      keyboardType: number ? TextInputType.number : TextInputType.text,
+      textInputAction: action,
+      textCapitalization: number
+          ? TextCapitalization.none
+          : TextCapitalization.sentences,
+      autofillHints: autofill == null ? null : [autofill],
+      onChanged: (_) => clearFieldError(c),
+      keyboardType: number
+          ? TextInputType.number
+          : (maxLines > 1 ? TextInputType.multiline : TextInputType.text),
       inputFormatters: number ? [FilteringTextInputFormatter.digitsOnly] : null,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: label, errorText: errorOf(c)),
     );
   }
 }

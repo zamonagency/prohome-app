@@ -87,120 +87,130 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     }
   }
 
+  bool _isDirty() {
+    final user = ref.read(currentUserProvider);
+    return _first.text.trim() != (user?.firstName ?? '') ||
+        _last.text.trim() != (user?.lastName ?? '') ||
+        _locationId != user?.locationId;
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final user = ref.watch(currentUserProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s('profile.edit'))),
-      body: ListView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        children: [
-          Center(
-            child: Container(
-              width: 96,
-              height: 96,
+    return UnsavedChangesScope(
+      isDirty: _isDirty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(s('profile.edit'))),
+        body: ListView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          children: [
+            Center(
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  border: Border.all(
+                    color: context.border.withValues(alpha: 0.8),
+                    width: 2,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: ClipOval(
+                  child: (user?.profileImg ?? '').isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: mediaUrl(user!.profileImg),
+                          width: 96,
+                          height: 96,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) =>
+                              const CupertinoActivityIndicator(),
+                          errorWidget: (_, _, _) => const Icon(
+                            CupertinoIcons.person_fill,
+                            size: 48,
+                            color: AppColors.primary,
+                          ),
+                        )
+                      : Text(
+                          user?.initials ?? 'U',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 32,
+                            color: context.primaryText,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            Container(
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: context.border.withValues(alpha: 0.8),
-                  width: 2,
+                  color: context.border.withValues(alpha: isDark ? 0.35 : 0.65),
+                  width: 0.5,
                 ),
               ),
-              alignment: Alignment.center,
-              child: ClipOval(
-                child: (user?.profileImg ?? '').isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: mediaUrl(user!.profileImg),
-                        width: 96,
-                        height: 96,
-                        fit: BoxFit.cover,
-                        placeholder: (_, _) =>
-                            const CupertinoActivityIndicator(),
-                        errorWidget: (_, _, _) => const Icon(
-                          CupertinoIcons.person_fill,
-                          size: 48,
-                          color: AppColors.primary,
-                        ),
-                      )
-                    : Text(
-                        user?.initials ?? 'U',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 32,
-                          color: context.primaryText,
-                        ),
-                      ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: context.border.withValues(alpha: isDark ? 0.35 : 0.65),
-                width: 0.5,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: _first,
-                  decoration: InputDecoration(
-                    labelText: s('auth.first_name'),
-                    prefixIcon: const Icon(CupertinoIcons.person, size: 20),
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _last,
-                  decoration: InputDecoration(
-                    labelText: s('auth.last_name'),
-                    prefixIcon: const Icon(CupertinoIcons.person, size: 20),
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                ),
-                const SizedBox(height: 14),
-                LocationField(
-                  locationId: _locationId,
-                  onChanged: (l) => setState(() => _locationId = l.id),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-
-          SizedBox(
-            height: 52,
-            child: CupertinoButton(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(16),
-              padding: EdgeInsets.zero,
-              onPressed: _busy ? null : _save,
-              child: _busy
-                  ? const CupertinoActivityIndicator(color: Colors.white)
-                  : Text(
-                      s('common.save'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: _first,
+                    decoration: InputDecoration(
+                      labelText: s('auth.first_name'),
+                      prefixIcon: const Icon(CupertinoIcons.person, size: 20),
                     ),
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _last,
+                    decoration: InputDecoration(
+                      labelText: s('auth.last_name'),
+                      prefixIcon: const Icon(CupertinoIcons.person, size: 20),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  const SizedBox(height: 14),
+                  LocationField(
+                    locationId: _locationId,
+                    onChanged: (l) => setState(() => _locationId = l.id),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 28),
+
+            SizedBox(
+              height: 52,
+              child: CupertinoButton(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(16),
+                padding: EdgeInsets.zero,
+                onPressed: _busy ? null : _save,
+                child: _busy
+                    ? const CupertinoActivityIndicator(color: Colors.white)
+                    : Text(
+                        s('common.save'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

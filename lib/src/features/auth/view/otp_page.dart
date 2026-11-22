@@ -26,7 +26,7 @@ class OtpPage extends ConsumerStatefulWidget {
   ConsumerState<OtpPage> createState() => _OtpPageState();
 }
 
-class _OtpPageState extends ConsumerState<OtpPage> {
+class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
   final _ctrl = TextEditingController();
   bool _busy = false;
   int _secondsLeft = 60;
@@ -89,11 +89,9 @@ class _OtpPageState extends ConsumerState<OtpPage> {
   Future<void> _verify() async {
     final otp = _ctrl.text.trim();
     if (otp.length < 6) {
-      unawaited(
-        showAppErrorDialog(
-          context,
-          ref.read(stringsProvider)('auth.enter_otp_6digits'),
-        ),
+      showFieldError(
+        _ctrl,
+        ref.read(stringsProvider)('auth.enter_otp_6digits'),
       );
       return;
     }
@@ -230,10 +228,12 @@ class _OtpPageState extends ConsumerState<OtpPage> {
                   ApplePinInput(
                     controller: _ctrl,
                     onChanged: (val) {
+                      clearFieldError(_ctrl);
                       setState(() {});
                     },
                     onCompleted: (val) => _verify(),
                   ),
+                  FieldErrorText(errorOf(_ctrl)),
 
                   const SizedBox(height: 24),
 
