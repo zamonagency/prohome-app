@@ -36,6 +36,7 @@ void _toast(BuildContext context, String msg) {
 }
 
 Future<void> showTopUpSheet(BuildContext context) => showModalBottomSheet(
+  useRootNavigator: true,
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
@@ -49,6 +50,7 @@ Future<bool> showBoostSheet(
   String? boostedUntil,
 }) async =>
     await showModalBottomSheet<bool>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

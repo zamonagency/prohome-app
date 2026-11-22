@@ -142,6 +142,7 @@ class _Content extends ConsumerWidget {
                   ],
                 ),
               ],
+              _KeyFacts(item: item, s: s),
               if ((item.description ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: 18),
                 Text(
@@ -214,6 +215,92 @@ class _Content extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _KeyFacts extends StatelessWidget {
+  const _KeyFacts({required this.item, required this.s});
+  final RealEstate item;
+  final AppStrings s;
+
+  String _num(num v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+  @override
+  Widget build(BuildContext context) {
+    final facts = <(IconData, String, String)>[
+      if (item.roomCount > 0)
+        (
+          CupertinoIcons.bed_double,
+          '${item.roomCount}',
+          s('estate.fact_rooms'),
+        ),
+      if (item.areaSize > 0)
+        (
+          CupertinoIcons.square_split_2x2,
+          '${_num(item.areaSize)} m²',
+          s('estate.fact_area'),
+        ),
+      if (item.floor != null)
+        (
+          CupertinoIcons.building_2_fill,
+          item.totalFloors != null
+              ? '${item.floor}/${item.totalFloors}'
+              : '${item.floor}',
+          s('estate.fact_floor'),
+        ),
+      if ((item.plotSize ?? 0) > 0)
+        (CupertinoIcons.tree, _num(item.plotSize!), s('estate.fact_plot')),
+    ];
+    if (facts.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        children: [
+          for (var i = 0; i < facts.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: context.cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: context.hairline, width: 0.5),
+                ),
+                child: Column(
+                  children: [
+                    Icon(facts[i].$1, size: 20, color: AppColors.primary),
+                    const SizedBox(height: 6),
+                    Text(
+                      facts[i].$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: AppFontSize.body,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      facts[i].$3,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.muted,
+                        fontSize: AppFontSize.caption2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

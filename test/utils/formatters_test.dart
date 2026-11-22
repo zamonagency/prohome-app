@@ -18,7 +18,7 @@ void main() {
 
     test('money formats USD and UZS currencies correctly', () {
       expect(money(50000, usd: true), '\$50 000');
-      expect(money(100, usd: false), "1 290 000 so'm");
+      expect(money(100, usd: false), '1 290 000 so‘m');
       expect(money(0, usd: true), 'Kelishilgan');
       expect(money(null, usd: false), 'Kelishilgan');
     });

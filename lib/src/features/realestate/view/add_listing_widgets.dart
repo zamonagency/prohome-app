@@ -36,20 +36,12 @@ class _Hero extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  s('estate.add'),
+                  s('add_listing.subtitle'),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: AppFontSize.headline,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  s('add_listing.subtitle'),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.92),
-                    fontSize: AppFontSize.caption,
-                    height: 1.35,
+                    fontSize: AppFontSize.footnote,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
                   ),
                 ),
               ],

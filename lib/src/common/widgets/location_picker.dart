@@ -13,6 +13,7 @@ Future<AppLocation?> showLocationPicker(
   int? currentId,
 }) {
   return showModalBottomSheet<AppLocation>(
+    useRootNavigator: true,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

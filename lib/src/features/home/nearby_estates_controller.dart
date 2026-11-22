@@ -4,13 +4,29 @@ import 'package:geolocator/geolocator.dart';
 import '../realestate/real_estate_model.dart';
 import '../realestate/real_estate_repository.dart';
 
+final locationPermissionProvider = FutureProvider<LocationPermission>((
+  ref,
+) async {
+  try {
+    return await Geolocator.checkPermission();
+  } catch (_) {
+    return LocationPermission.unableToDetermine;
+  }
+});
+
+Future<void> requestNearbyLocation(WidgetRef ref) async {
+  try {
+    await Geolocator.requestPermission();
+  } catch (_) {}
+  ref
+    ..invalidate(locationPermissionProvider)
+    ..invalidate(currentPositionProvider);
+}
+
 final currentPositionProvider = FutureProvider<Position?>((ref) async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) return null;
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
-    }
+    final perm = await ref.watch(locationPermissionProvider.future);
     if (perm == LocationPermission.denied ||
         perm == LocationPermission.deniedForever) {
       return null;

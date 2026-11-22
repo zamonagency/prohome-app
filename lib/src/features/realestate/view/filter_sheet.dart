@@ -17,6 +17,7 @@ class FilterSheet extends ConsumerStatefulWidget {
     RealEstateFilter initial,
   ) {
     return showModalBottomSheet<RealEstateFilter>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -240,10 +241,13 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                       [
                         'APARTMENT',
                         'HOUSE',
-                        'NEW_BUILDING',
+                        if (_type == 'NEW_BUILDING') 'NEW_BUILDING',
                         'DACHA',
+                        'DAILY_RENTAL',
+                        'LAND',
                         'OFFICE',
                         'RETAIL',
+                        'GARAGE_WAREHOUSE',
                       ],
                       _type,
                       (v) => setState(() => _type = v),
@@ -253,6 +257,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         'DACHA' => s('estate.type_dacha'),
                         'OFFICE' => s('estate.type_office'),
                         'RETAIL' => s('estate.type_retail'),
+                        'DAILY_RENTAL' => s('cat.daily'),
+                        'LAND' => s('cat.land'),
+                        'GARAGE_WAREHOUSE' => s('cat.garage'),
                         _ => s('estate.type_apartment'),
                       },
                       isDark,

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
+import 'tab_reselect.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.state, required this.child});
@@ -73,7 +74,11 @@ class AppShell extends ConsumerWidget {
                     label: it.$3,
                     isSelected: isSelected,
                     onTap: () {
-                      if (i == currentIndex) return;
+                      if (i == currentIndex) {
+                        HapticFeedback.selectionClick();
+                        ref.read(tabReselectProvider.notifier).reselect(i);
+                        return;
+                      }
                       HapticFeedback.selectionClick();
                       context.go(_tabs[i]);
                     },

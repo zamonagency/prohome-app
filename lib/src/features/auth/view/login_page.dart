@@ -129,6 +129,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
     final s = ref.read(stringsProvider);
     final codeCtrl = TextEditingController();
     final code = await showModalBottomSheet<String>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

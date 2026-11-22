@@ -7,21 +7,21 @@ class AmenityOption {
 }
 
 const repairOptions = [
-  "Ta'mirsiz",
-  "Yangi ta'mir",
+  'Ta’mirsiz',
+  'Yangi ta’mir',
   'Qora suvoq',
   'Oq suvoq',
-  "Evro ta'mir",
-  "Dizayner ta'mir",
-  "O'rtacha",
+  'Evro ta’mir',
+  'Dizayner ta’mir',
+  'O‘rtacha',
 ];
-const gasOptions = ["Yo'q", 'Magistral', 'Gaz balloni'];
-const heatingOptions = ["Yo'q", 'Markaziy', 'Avtonom', 'Elektr'];
-const sewageOptions = ["Yo'q", 'Markaziy', 'Septik'];
-const waterOptions = ["Yo'q", 'Markaziy', 'Quduq', 'Doimiy'];
-const electricityOptions = ["Yo'q", 'Markaziy', 'Quyosh batareyalik'];
-const parkingOptions = ['Yer usti', 'Yer osti', "Yo'q"];
-const buildingTypeOptions = ['Panel', "G'isht", 'Monolit', 'Blok'];
+const gasOptions = ['Yo‘q', 'Magistral', 'Gaz balloni'];
+const heatingOptions = ['Yo‘q', 'Markaziy', 'Avtonom', 'Elektr'];
+const sewageOptions = ['Yo‘q', 'Markaziy', 'Septik'];
+const waterOptions = ['Yo‘q', 'Markaziy', 'Quduq', 'Doimiy'];
+const electricityOptions = ['Yo‘q', 'Markaziy', 'Quyosh batareyalik'];
+const parkingOptions = ['Yer usti', 'Yer osti', 'Yo‘q'];
+const buildingTypeOptions = ['Panel', 'G‘isht', 'Monolit', 'Blok'];
 
 class PropertyCategory {
   const PropertyCategory(this.label, this.propertyType);

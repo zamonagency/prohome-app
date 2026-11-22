@@ -18,13 +18,14 @@ class CatalogPage extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final isDark = context.isDark;
 
-    final items = <(IconData, String, String, Color, IconData)>[
+    final items = <(IconData, String, String, Color, IconData, String)>[
       (
         CupertinoIcons.building_2_fill,
         s('cat.estates'),
         Routes.estates,
         AppColors.primary,
         AppIllustrations.realEstate,
+        s('cat.desc_estates'),
       ),
       (
         CupertinoIcons.layers_alt_fill,
@@ -32,6 +33,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.newbuilds,
         AppColors.info,
         AppIllustrations.newbuild,
+        s('cat.desc_newbuilds'),
       ),
       (
         CupertinoIcons.wrench_fill,
@@ -39,6 +41,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.masters,
         AppColors.accent,
         AppIllustrations.master,
+        s('cat.desc_masters'),
       ),
       (
         CupertinoIcons.briefcase_fill,
@@ -46,6 +49,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.jobs,
         AppColors.indigo,
         AppIllustrations.jobs,
+        s('cat.desc_jobs'),
       ),
       (
         CupertinoIcons.chart_bar_alt_fill,
@@ -53,6 +57,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.companies,
         AppColors.teal,
         AppIllustrations.repair,
+        s('cat.desc_companies'),
       ),
       (
         CupertinoIcons.news_solid,
@@ -60,6 +65,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.news,
         AppColors.danger,
         CupertinoIcons.news_solid,
+        s('cat.desc_news'),
       ),
       (
         CupertinoIcons.creditcard_fill,
@@ -67,6 +73,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.wallet,
         AppColors.accent,
         AppIllustrations.wallet,
+        s('cat.desc_wallet'),
       ),
       (
         CupertinoIcons.map_fill,
@@ -74,6 +81,7 @@ class CatalogPage extends ConsumerWidget {
         Routes.map,
         AppColors.success,
         AppIllustrations.location,
+        s('cat.desc_map'),
       ),
     ];
 
@@ -84,13 +92,17 @@ class CatalogPage extends ConsumerWidget {
         title: s('nav.catalog'),
         subtitle: s('cat.subtitle'),
       ),
-      body: GridView.extent(
-        maxCrossAxisExtent: 240,
+      body: GridView(
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 240,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          mainAxisExtent:
+              90 +
+              MediaQuery.textScalerOf(context).scale(AppFontSize.body) * 3.6,
+        ),
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.96,
         children: items
             .map(
               (it) => _AppleCatalogTile(
@@ -99,6 +111,7 @@ class CatalogPage extends ConsumerWidget {
                 route: it.$3,
                 color: it.$4,
                 illustration: it.$5,
+                description: it.$6,
                 isDark: isDark,
               ),
             )
@@ -115,6 +128,7 @@ class _AppleCatalogTile extends StatelessWidget {
     required this.route,
     required this.color,
     required this.illustration,
+    required this.description,
     required this.isDark,
   });
 
@@ -123,6 +137,7 @@ class _AppleCatalogTile extends StatelessWidget {
   final String route;
   final Color color;
   final IconData illustration;
+  final String description;
   final bool isDark;
 
   @override
@@ -152,18 +167,18 @@ class _AppleCatalogTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 76,
-                  height: 76,
-                  padding: const EdgeInsets.all(8),
+                  width: 48,
+                  height: 48,
+                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: isDark ? 0.20 : 0.10),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: color.withValues(alpha: isDark ? 0.25 : 0.18),
                       width: 0.8,
                     ),
                   ),
-                  child: Icon(illustration, size: 40, color: color),
+                  child: Icon(illustration, size: 26, color: color),
                 ),
                 Container(
                   width: 28,
@@ -186,7 +201,7 @@ class _AppleCatalogTile extends StatelessWidget {
             const Spacer(),
             Text(
               title,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
@@ -194,6 +209,17 @@ class _AppleCatalogTile extends StatelessWidget {
                 letterSpacing: -0.3,
                 height: 1.2,
                 color: isDark ? CupertinoColors.white : CupertinoColors.black,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppFontSize.caption,
+                color: context.muted,
+                height: 1.3,
               ),
             ),
           ],

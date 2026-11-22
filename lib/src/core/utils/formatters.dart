@@ -38,7 +38,7 @@ String money(
   }
   final sum = n * (rate <= 0 ? 12900 : rate);
   final currency = switch (lang) {
-    AppLang.uz => "so'm",
+    AppLang.uz => 'so‘m',
     AppLang.ru => 'сум',
     AppLang.en => 'UZS',
   };

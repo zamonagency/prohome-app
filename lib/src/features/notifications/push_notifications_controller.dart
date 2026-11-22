@@ -20,7 +20,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 const _androidChannel = AndroidNotificationChannel(
   'prohome_default_channel',
   'ProHome bildirishnomalari',
-  description: "Yangi xabar, mos e'lon va boshqa bildirishnomalar",
+  description: 'Yangi xabar, mos e’lon va boshqa bildirishnomalar',
   importance: Importance.high,
 );
 
@@ -74,13 +74,6 @@ class PushNotificationsController {
         FirebaseMessaging.instance
             .subscribeToTopic('all')
             .then((_) {}, onError: (_) {}),
-      );
-
-      unawaited(
-        FirebaseMessaging.instance.requestPermission().then(
-          (_) {},
-          onError: (_) {},
-        ),
       );
 
       if (kDebugMode) {
@@ -154,6 +147,11 @@ class PushNotificationsController {
 
   Future<void> registerToken() async {
     try {
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
+      if (settings.authorizationStatus == AuthorizationStatus.notDetermined) {
+        await FirebaseMessaging.instance.requestPermission();
+      }
       // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;

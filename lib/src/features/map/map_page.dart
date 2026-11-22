@@ -52,6 +52,7 @@ class _RegionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = stringsOf(context);
     return CupertinoButton(
       padding: EdgeInsets.zero,
       minimumSize: Size.zero,
@@ -105,7 +106,9 @@ class _RegionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${region.districts.length} ta tuman/shahar',
+                    s(
+                      'map.districts_count',
+                    ).replaceAll('{n}', '${region.districts.length}'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: AppFontSize.caption2,

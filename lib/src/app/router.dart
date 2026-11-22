@@ -39,6 +39,7 @@ import '../features/realestate/view/real_estate_detail_page.dart';
 import '../features/realestate/view/real_estate_list_page.dart';
 import '../features/search/view/search_page.dart';
 import '../features/shell/app_shell.dart';
+import '../features/shell/tab_reselect.dart';
 import '../features/support/view/support_page.dart';
 import '../features/wallet/view/wallet_page.dart';
 
@@ -153,20 +154,27 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: Routes.home,
-            pageBuilder: (c, s) => const NoTransitionPage(child: HomePage()),
+            pageBuilder: (c, s) => const NoTransitionPage(
+              child: ScrollToTopOnReselect(tab: 0, child: HomePage()),
+            ),
           ),
           GoRoute(
             path: Routes.catalog,
-            pageBuilder: (c, s) => const NoTransitionPage(child: CatalogPage()),
+            pageBuilder: (c, s) => const NoTransitionPage(
+              child: ScrollToTopOnReselect(tab: 1, child: CatalogPage()),
+            ),
           ),
           GoRoute(
             path: Routes.map,
-            pageBuilder: (c, s) => const NoTransitionPage(child: MapPage()),
+            pageBuilder: (c, s) => const NoTransitionPage(
+              child: ScrollToTopOnReselect(tab: 2, child: MapPage()),
+            ),
           ),
           GoRoute(
             path: Routes.favorites,
-            pageBuilder: (c, s) =>
-                const NoTransitionPage(child: FavoritesPage()),
+            pageBuilder: (c, s) => const NoTransitionPage(
+              child: ScrollToTopOnReselect(tab: 3, child: FavoritesPage()),
+            ),
           ),
           GoRoute(
             path: Routes.chats,
@@ -174,7 +182,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.profile,
-            pageBuilder: (c, s) => const NoTransitionPage(child: ProfilePage()),
+            pageBuilder: (c, s) => const NoTransitionPage(
+              child: ScrollToTopOnReselect(tab: 4, child: ProfilePage()),
+            ),
           ),
         ],
       ),

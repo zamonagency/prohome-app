@@ -20,6 +20,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_repository.dart';
+import '../../map/regions_data.dart';
 import '../drafts_repository.dart';
 import '../real_estate_repository.dart';
 import 'add_listing_amenities.dart';
@@ -56,7 +57,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
 
   String _postedBy = 'OWNER';
 
-  String _buildingCondition = 'SECONDARY';
+  String _buildingCondition = 'NEW';
   bool get _hasBuilding => _category.propertyType != 'LAND';
   PropertyCategory _category = propertyCategories.first;
   int? _locationId;
@@ -302,7 +303,11 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   }
 
   Future<void> _pickPoint() async {
-    final p = await LocationPointPickerPage.show(context, initial: _point);
+    final p = await LocationPointPickerPage.show(
+      context,
+      initial: _point,
+      approximate: regionCenterFor(_locationName),
+    );
     if (p != null) {
       clearFieldError(#point);
       setState(() => _point = p);
@@ -346,11 +351,19 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     if (_point == null) {
       return (#point, s('add_listing.mark_point_required'));
     }
-    if (num.tryParse(_area.text) == null || num.parse(_area.text) <= 0) {
+    final area = num.tryParse(_area.text);
+    if (area == null || area <= 0) {
       return (_area, s('add_listing.enter_area'));
     }
-    if (int.tryParse(_rooms.text) == null) {
+    if (area < 5 || area > 100000) {
+      return (_area, s('add_listing.area_out_of_range'));
+    }
+    final rooms = int.tryParse(_rooms.text);
+    if (rooms == null) {
       return (_rooms, s('add_listing.enter_rooms'));
+    }
+    if (rooms < 0 || rooms > 50) {
+      return (_rooms, s('add_listing.rooms_out_of_range'));
     }
     if (_floor.text.isNotEmpty && int.tryParse(_floor.text) == null) {
       return (_floor, s('add_listing.enter_floor_valid'));
@@ -549,7 +562,19 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                         'SECONDARY': s('add_listing.building_secondary'),
                         'NEW': s('add_listing.building_new'),
                       },
-                      onChanged: (v) => setState(() => _buildingCondition = v),
+                      onChanged: (v) => setState(() {
+                        _buildingCondition = v;
+                        final apt = _category.propertyType;
+                        if (v == 'NEW' && apt == 'APARTMENT') {
+                          _category = propertyCategories.firstWhere(
+                            (c) => c.propertyType == 'NEW_BUILDING',
+                          );
+                        } else if (v == 'SECONDARY' && apt == 'NEW_BUILDING') {
+                          _category = propertyCategories.firstWhere(
+                            (c) => c.propertyType == 'APARTMENT',
+                          );
+                        }
+                      }),
                     ),
                   ],
                   const SizedBox(height: 16),
@@ -570,7 +595,14 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                           (c) => AppleFilterChip(
                             label: c.label,
                             selected: _category.label == c.label,
-                            onTap: () => setState(() => _category = c),
+                            onTap: () => setState(() {
+                              _category = c;
+                              if (c.propertyType == 'NEW_BUILDING') {
+                                _buildingCondition = 'NEW';
+                              } else if (c.propertyType == 'APARTMENT') {
+                                _buildingCondition = 'SECONDARY';
+                              }
+                            }),
                           ),
                         )
                         .toList(),
@@ -869,7 +901,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
             child: _busy
                 ? const CupertinoActivityIndicator(color: Colors.white)
                 : Text(
-                    s('common.save'),
+                    s('add_listing.publish'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,

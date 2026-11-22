@@ -43,13 +43,8 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
     return null;
   }
 
-  String _ratingLabel(int r) => switch (r) {
-    5 => "A'lo darajada! ⭐⭐⭐⭐⭐",
-    4 => 'Yaxshi ⭐⭐⭐⭐',
-    3 => "O'rtacha ⭐⭐⭐",
-    2 => 'Qoniqarsiz ⭐⭐',
-    _ => 'Yomon ⭐',
-  };
+  String _ratingLabel(int r) =>
+      widget.ref.read(stringsProvider)('master.rating_label_${r.clamp(1, 5)}');
 
   Future<void> _submit() async {
     setState(() => _submitting = true);

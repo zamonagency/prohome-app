@@ -128,13 +128,26 @@ class _Shimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final base = dark ? const Color(0xFF232A3A) : const Color(0xFFEDEFF3);
-    final highlight = dark ? const Color(0xFF3D4A5F) : Colors.white;
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      period: const Duration(milliseconds: 1200),
-      child: Container(width: width, height: height, color: base),
+    final base = dark ? AppColors.darkSurfaceAlt : const Color(0xFFE9E9EE);
+    final highlight = dark ? const Color(0xFF3A3A3C) : const Color(0xFFF7F7F9);
+    final compact =
+        (height != null && height! < 65) || (width != null && width! < 65);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Shimmer.fromColors(
+          baseColor: base,
+          highlightColor: highlight,
+          period: const Duration(milliseconds: 1200),
+          child: Container(width: width, height: height, color: base),
+        ),
+        if (!compact)
+          Icon(
+            CupertinoIcons.photo,
+            size: 28,
+            color: context.muted.withValues(alpha: 0.35),
+          ),
+      ],
     );
   }
 }

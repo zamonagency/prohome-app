@@ -41,7 +41,7 @@ class ProfilePage extends ConsumerWidget {
         icon: CupertinoIcons.person_crop_circle_fill,
         iconColor: AppColors.primary,
         title: s('nav.profile'),
-        subtitle: authed ? (user?.fullName ?? '') : s('auth.guest'),
+        subtitle: s('profile.subtitle'),
       ),
       body: RefreshableListView(
         onRefresh: () async {

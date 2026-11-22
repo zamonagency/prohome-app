@@ -70,6 +70,7 @@ Future<bool> handlePendingDeletion(
   }
 
   final done = await showModalBottomSheet<bool>(
+    useRootNavigator: true,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

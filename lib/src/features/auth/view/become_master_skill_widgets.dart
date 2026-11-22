@@ -17,6 +17,7 @@ class _SkillTypeSelector extends StatelessWidget {
     HapticFeedback.lightImpact();
 
     showModalBottomSheet<void>(
+      useRootNavigator: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

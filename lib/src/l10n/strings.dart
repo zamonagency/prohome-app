@@ -36,7 +36,7 @@ class AppStrings {
       AppLang.en: 'No photo',
     },
     'common.load_failed': {
-      AppLang.uz: "Yuklab bo'lmadi",
+      AppLang.uz: 'Yuklab bo‘lmadi',
       AppLang.ru: 'Не удалось загрузить',
       AppLang.en: "Couldn't load",
     },
@@ -46,7 +46,7 @@ class AppStrings {
       AppLang.en: 'Discard changes?',
     },
     'common.unsaved_body': {
-      AppLang.uz: "Kiritilgan ma'lumotlar saqlanmaydi.",
+      AppLang.uz: 'Kiritilgan ma’lumotlar saqlanmaydi.',
       AppLang.ru: 'Введённые данные не будут сохранены.',
       AppLang.en: "What you've entered won't be saved.",
     },
@@ -74,6 +74,131 @@ class AppStrings {
       AppLang.uz: 'Rasm biriktirish',
       AppLang.ru: 'Прикрепить фото',
       AppLang.en: 'Attach photo',
+    },
+    'map.pick_point_hint': {
+      AppLang.uz: 'Xaritani surib, uyning aniq joyini belgining',
+      AppLang.ru: 'Передвиньте карту и отметьте точное место',
+      AppLang.en: 'Move the map to mark the exact spot',
+    },
+    'map.districts_count': {
+      AppLang.uz: '{n} ta tuman va shahar',
+      AppLang.ru: '{n} районов и городов',
+      AppLang.en: '{n} districts and cities',
+    },
+    'home.nearby_prompt_title': {
+      AppLang.uz: 'Yaqin atrofdagi e’lonlar',
+      AppLang.ru: 'Объявления рядом',
+      AppLang.en: 'Listings near you',
+    },
+    'home.nearby_prompt_body': {
+      AppLang.uz: 'Joylashuvingiz bo‘yicha yaqin uylarni ko‘rsatamiz',
+      AppLang.ru: 'Покажем жильё рядом с вами',
+      AppLang.en: 'We’ll show homes close to you',
+    },
+    'home.nearby_prompt_action': {
+      AppLang.uz: 'Ko‘rsatish',
+      AppLang.ru: 'Показать',
+      AppLang.en: 'Show',
+    },
+    'add_listing.publish': {
+      AppLang.uz: 'E’lonni joylash',
+      AppLang.ru: 'Опубликовать',
+      AppLang.en: 'Publish listing',
+    },
+    'add_listing.area_out_of_range': {
+      AppLang.uz: 'Maydon 5 dan 100 000 m² gacha bo‘lishi kerak',
+      AppLang.ru: 'Площадь должна быть от 5 до 100 000 м²',
+      AppLang.en: 'Area must be between 5 and 100,000 m²',
+    },
+    'add_listing.rooms_out_of_range': {
+      AppLang.uz: 'Xonalar soni 0 dan 50 gacha bo‘lishi kerak',
+      AppLang.ru: 'Количество комнат — от 0 до 50',
+      AppLang.en: 'Rooms must be between 0 and 50',
+    },
+    'master.rating_label_5': {
+      AppLang.uz: 'A’lo darajada!',
+      AppLang.ru: 'Отлично!',
+      AppLang.en: 'Excellent!',
+    },
+    'master.rating_label_4': {
+      AppLang.uz: 'Yaxshi',
+      AppLang.ru: 'Хорошо',
+      AppLang.en: 'Good',
+    },
+    'master.rating_label_3': {
+      AppLang.uz: 'O‘rtacha',
+      AppLang.ru: 'Средне',
+      AppLang.en: 'Average',
+    },
+    'master.rating_label_2': {
+      AppLang.uz: 'Qoniqarsiz',
+      AppLang.ru: 'Неудовлетворительно',
+      AppLang.en: 'Poor',
+    },
+    'master.rating_label_1': {
+      AppLang.uz: 'Yomon',
+      AppLang.ru: 'Плохо',
+      AppLang.en: 'Bad',
+    },
+    'cat.desc_estates': {
+      AppLang.uz: 'Sotuv va ijara e’lonlari',
+      AppLang.ru: 'Продажа и аренда жилья',
+      AppLang.en: 'Homes for sale and rent',
+    },
+    'cat.desc_newbuilds': {
+      AppLang.uz: 'Quruvchilardan yangi uylar',
+      AppLang.ru: 'Новостройки от застройщиков',
+      AppLang.en: 'New homes from developers',
+    },
+    'cat.desc_masters': {
+      AppLang.uz: 'Ta’mir va qurilish ustalari',
+      AppLang.ru: 'Мастера ремонта и стройки',
+      AppLang.en: 'Repair and building pros',
+    },
+    'cat.desc_jobs': {
+      AppLang.uz: 'Ustalar uchun buyurtmalar',
+      AppLang.ru: 'Заказы для мастеров',
+      AppLang.en: 'Jobs for pros',
+    },
+    'cat.desc_companies': {
+      AppLang.uz: 'Qurilish kompaniyalari',
+      AppLang.ru: 'Строительные компании',
+      AppLang.en: 'Construction companies',
+    },
+    'cat.desc_news': {
+      AppLang.uz: 'Yangiliklar va foydali maqolalar',
+      AppLang.ru: 'Новости и полезные статьи',
+      AppLang.en: 'News and useful articles',
+    },
+    'cat.desc_wallet': {
+      AppLang.uz: 'Balans, to‘ldirish va reklama',
+      AppLang.ru: 'Баланс, пополнение и реклама',
+      AppLang.en: 'Balance, top-up and ads',
+    },
+    'cat.desc_map': {
+      AppLang.uz: 'Viloyat va tumanlar bo‘yicha',
+      AppLang.ru: 'По регионам и районам',
+      AppLang.en: 'Browse by region',
+    },
+    'estate.fact_rooms': {
+      AppLang.uz: 'xona',
+      AppLang.ru: 'комн.',
+      AppLang.en: 'rooms',
+    },
+    'estate.fact_area': {
+      AppLang.uz: 'maydon',
+      AppLang.ru: 'площадь',
+      AppLang.en: 'area',
+    },
+    'estate.fact_floor': {
+      AppLang.uz: 'qavat',
+      AppLang.ru: 'этаж',
+      AppLang.en: 'floor',
+    },
+    'estate.fact_plot': {
+      AppLang.uz: 'sotix',
+      AppLang.ru: 'соток',
+      AppLang.en: 'sotix',
     },
     'common.retry': {
       AppLang.uz: 'Qayta urinish',
@@ -688,7 +813,7 @@ class AppStrings {
       AppLang.en: 'Transaction',
     },
     'profile.update_success': {
-      AppLang.uz: 'Profil ma\'lumotlaringiz muvaffaqiyatli yangilandi.',
+      AppLang.uz: 'Profil ma’lumotlaringiz muvaffaqiyatli yangilandi.',
       AppLang.ru: 'Данные профиля успешно обновлены.',
       AppLang.en: 'Your profile has been updated successfully.',
     },
@@ -2292,7 +2417,7 @@ class AppStrings {
     },
     'add_listing.subtitle': {
       AppLang.uz:
-          "Ma'lumotlarni to'ldiring — e'loningiz moderatsiyadan so'ng chop etiladi.",
+          'Ma’lumotlarni to‘ldiring — e’loningiz moderatsiyadan so‘ng chop etiladi.',
       AppLang.ru:
           'Заполните данные — объявление будет размещено после модерации.',
       AppLang.en:

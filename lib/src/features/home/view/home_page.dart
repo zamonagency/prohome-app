@@ -1,10 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
 import '../../../common/widgets/apple_tab_app_bar.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/state_views.dart';
@@ -174,6 +176,13 @@ class HomePage extends ConsumerWidget {
         ),
       ],
 
+      if (nearby.isEmpty &&
+          ref.watch(locationPermissionProvider).value ==
+              LocationPermission.denied)
+        SliverToBoxAdapter(
+          child: _NearbyPrompt(s: s, onAllow: () => requestNearbyLocation(ref)),
+        ),
+
       if (nearby.isNotEmpty) ...[
         SliverToBoxAdapter(
           child: SectionHeader(
@@ -308,5 +317,82 @@ class HomePage extends ConsumerWidget {
         ),
       ],
     ];
+  }
+}
+
+class _NearbyPrompt extends StatelessWidget {
+  const _NearbyPrompt({required this.s, required this.onAllow});
+  final AppStrings s;
+  final VoidCallback onAllow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: context.cardColor,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: context.hairline, width: 0.5),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                CupertinoIcons.location_fill,
+                color: AppColors.primary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s('home.nearby_prompt_title'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: AppFontSize.subhead,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    s('home.nearby_prompt_body'),
+                    style: TextStyle(
+                      color: context.muted,
+                      fontSize: AppFontSize.caption,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              minimumSize: const Size(0, 36),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(12),
+              onPressed: onAllow,
+              child: Text(
+                s('home.nearby_prompt_action'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: AppFontSize.footnote,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

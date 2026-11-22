@@ -52,7 +52,8 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
 
   void _focusDistrict(String name) {
     setState(() => _selectedDistrict = name);
-    _map.move(region?.center ?? uzRegions.first.center, 11);
+    final query = name.replaceAll(RegExp(r'\s+(shahri|tumani)$'), '').trim();
+    context.push(Routes.estates, extra: RealEstateFilter(search: query));
   }
 
   @override

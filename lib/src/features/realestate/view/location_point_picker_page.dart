@@ -12,13 +12,20 @@ import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 
 class LocationPointPickerPage extends ConsumerStatefulWidget {
-  const LocationPointPickerPage({super.key, this.initial});
+  const LocationPointPickerPage({super.key, this.initial, this.approximate});
   final LatLng? initial;
 
-  static Future<LatLng?> show(BuildContext context, {LatLng? initial}) {
+  final LatLng? approximate;
+
+  static Future<LatLng?> show(
+    BuildContext context, {
+    LatLng? initial,
+    LatLng? approximate,
+  }) {
     return Navigator.of(context).push<LatLng>(
       CupertinoPageRoute(
-        builder: (_) => LocationPointPickerPage(initial: initial),
+        builder: (_) =>
+            LocationPointPickerPage(initial: initial, approximate: approximate),
       ),
     );
   }
@@ -31,7 +38,11 @@ class LocationPointPickerPage extends ConsumerStatefulWidget {
 class _LocationPointPickerPageState
     extends ConsumerState<LocationPointPickerPage> {
   late final _map = MapController();
-  late LatLng _center = widget.initial ?? const LatLng(41.311081, 69.240562);
+  late LatLng _center =
+      widget.initial ??
+      widget.approximate ??
+      const LatLng(41.311081, 69.240562);
+  late bool _confirmed = widget.initial != null;
   bool _locating = false;
 
   @override
@@ -77,7 +88,10 @@ class _LocationPointPickerPageState
         ),
       );
       final p = LatLng(pos.latitude, pos.longitude);
-      setState(() => _center = p);
+      setState(() {
+        _center = p;
+        _confirmed = true;
+      });
       _map.move(p, 16);
     } catch (_) {
       if (mounted) {
@@ -103,15 +117,17 @@ class _LocationPointPickerPageState
           CupertinoButton(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             minimumSize: const Size(0, 32),
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              Navigator.of(context).pop(_center);
-            },
+            onPressed: _confirmed
+                ? () {
+                    HapticFeedback.mediumImpact();
+                    Navigator.of(context).pop(_center);
+                  }
+                : null,
             child: Text(
               s('map.pick_point_select'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: context.primaryText,
+                color: _confirmed ? context.primaryText : context.muted,
                 fontSize: AppFontSize.body,
               ),
             ),
@@ -125,9 +141,11 @@ class _LocationPointPickerPageState
             mapController: _map,
             options: MapOptions(
               initialCenter: _center,
-              initialZoom: 14,
+              initialZoom: widget.initial != null ? 16 : 12,
               onPositionChanged: (pos, hasGesture) {
-                if (hasGesture) _center = pos.center;
+                if (!hasGesture) return;
+                _center = pos.center;
+                if (!_confirmed) setState(() => _confirmed = true);
               },
             ),
             children: [
@@ -147,6 +165,44 @@ class _LocationPointPickerPageState
               ),
             ),
           ),
+          if (!_confirmed)
+            Positioned(
+              top: 16,
+              left: 16,
+              right: 16,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: context.softShadow,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        CupertinoIcons.hand_draw,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          s('map.pick_point_hint'),
+                          style: const TextStyle(
+                            fontSize: AppFontSize.footnote,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             right: 16,
             bottom: 24,
