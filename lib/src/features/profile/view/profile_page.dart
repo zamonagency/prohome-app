@@ -175,7 +175,7 @@ class ProfilePage extends ConsumerWidget {
               children: [
                 _AppleListTile(
                   icon: CupertinoIcons.creditcard_fill,
-                  iconColor: const Color(0xFFFF9500),
+                  iconColor: AppColors.accent,
                   title: s('profile.wallet'),
                   trailingWidget: const _WalletBalanceTrailing(),
                   onTap: () => context.push(Routes.wallet),
@@ -188,32 +188,32 @@ class ProfilePage extends ConsumerWidget {
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.chat_bubble_fill,
-                  iconColor: const Color(0xFF007AFF),
+                  iconColor: AppColors.info,
                   title: s('nav.chats'),
                   onTap: () => context.push(Routes.chats),
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.question_circle_fill,
-                  iconColor: const Color(0xFF5856D6),
+                  iconColor: AppColors.indigo,
                   title: s('support.title'),
                   onTap: () => context.push(Routes.support),
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.bell_fill,
-                  iconColor: const Color(0xFFFF3B30),
+                  iconColor: AppColors.danger,
                   title: s('profile.notifications'),
                   onTap: () => context.push(Routes.notifications),
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.plus_circle_fill,
-                  iconColor: const Color(0xFF30B0C7),
+                  iconColor: AppColors.teal,
                   title: s('estate.add'),
                   onTap: () => context.push(Routes.addListing),
                 ),
                 if (user?.isMaster ?? false)
                   _AppleListTile(
                     icon: CupertinoIcons.wrench_fill,
-                    iconColor: const Color(0xFF5856D6),
+                    iconColor: AppColors.indigo,
                     title: s('profile.my_master_profile'),
                     trailingWidget: Container(
                       padding: const EdgeInsets.symmetric(
@@ -221,13 +221,13 @@ class ProfilePage extends ConsumerWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF5856D6).withValues(alpha: 0.12),
+                        color: AppColors.indigo.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         s('master.free_now'),
                         style: const TextStyle(
-                          color: Color(0xFF5856D6),
+                          color: AppColors.indigo,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -238,7 +238,7 @@ class ProfilePage extends ConsumerWidget {
                 else
                   _AppleListTile(
                     icon: CupertinoIcons.wrench_fill,
-                    iconColor: const Color(0xFFFF9500),
+                    iconColor: AppColors.accent,
                     title: s('profile.become_master'),
                     trailingWidget: Container(
                       padding: const EdgeInsets.symmetric(
@@ -270,25 +270,25 @@ class ProfilePage extends ConsumerWidget {
               children: [
                 _AppleListTile(
                   icon: CupertinoIcons.bolt_fill,
-                  iconColor: const Color(0xFFFF9500),
+                  iconColor: AppColors.accent,
                   title: s('account.boosts'),
                   onTap: () => context.push(Routes.myBoosts),
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.star_fill,
-                  iconColor: const Color(0xFFFFB300),
+                  iconColor: AppColors.amber,
                   title: s('account.my_reviews'),
                   onTap: () => context.push(Routes.myReviews),
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.hand_raised_fill,
-                  iconColor: const Color(0xFFFF3B30),
+                  iconColor: AppColors.danger,
                   title: s('account.blocked'),
                   onTap: () => context.push(Routes.blockedUsers),
                 ),
                 _AppleListTile(
                   icon: CupertinoIcons.device_phone_portrait,
-                  iconColor: const Color(0xFF8E8E93),
+                  iconColor: AppColors.lightMuted,
                   title: s('account.devices'),
                   onTap: () => context.push(Routes.devices),
                 ),
@@ -304,27 +304,27 @@ class ProfilePage extends ConsumerWidget {
             children: [
               _AppleListTile(
                 icon: CupertinoIcons.chat_bubble_2_fill,
-                iconColor: const Color(0xFF007AFF),
+                iconColor: AppColors.info,
                 title: s('profile.feedback'),
                 onTap: () => openUrlExternal(context, _feedbackGroupUrl),
               ),
               _AppleListTile(
                 icon: CupertinoIcons.shield_fill,
-                iconColor: const Color(0xFF34C759),
+                iconColor: AppColors.success,
                 title: s('profile.privacy'),
                 onTap: () =>
                     openUrlExternal(context, '${Env.webBaseUrl}/privacy'),
               ),
               _AppleListTile(
                 icon: CupertinoIcons.doc_text_fill,
-                iconColor: const Color(0xFF5856D6),
+                iconColor: AppColors.indigo,
                 title: s('profile.terms'),
                 onTap: () =>
                     openUrlExternal(context, '${Env.webBaseUrl}/terms'),
               ),
               _AppleListTile(
                 icon: CupertinoIcons.info_circle_fill,
-                iconColor: const Color(0xFF8E8E93),
+                iconColor: AppColors.lightMuted,
                 title: s('profile.about'),
                 onTap: () async {
                   unawaited(HapticFeedback.lightImpact());
@@ -644,7 +644,7 @@ class _AppleSettingsGroup extends ConsumerWidget {
       children: [
         _AppleListTile(
           icon: CupertinoIcons.globe,
-          iconColor: const Color(0xFF007AFF),
+          iconColor: AppColors.info,
           title: s('profile.language'),
           value: langs[settings.lang],
           onTap: () => _pick(
@@ -657,7 +657,7 @@ class _AppleSettingsGroup extends ConsumerWidget {
         ),
         _AppleListTile(
           icon: CupertinoIcons.moon_fill,
-          iconColor: const Color(0xFF5856D6),
+          iconColor: AppColors.indigo,
           title: s('profile.theme'),
           value: themes[settings.themeMode],
           onTap: () => _pick(
@@ -670,7 +670,7 @@ class _AppleSettingsGroup extends ConsumerWidget {
         ),
         _AppleListTile(
           icon: CupertinoIcons.money_dollar,
-          iconColor: const Color(0xFF34C759),
+          iconColor: AppColors.success,
           title: s('profile.currency'),
           value: currencies[settings.currency],
           onTap: () => _pick(
@@ -724,8 +724,8 @@ class _OptionsPickerPage<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final border = isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
+    final cardBg = context.cardColor;
+    final border = context.hairline;
 
     return Scaffold(
       appBar: AppBar(

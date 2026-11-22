@@ -521,8 +521,6 @@ class _InfoStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -534,14 +532,10 @@ class _InfoStep extends StatelessWidget {
         ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: context.cardColor,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: error != null
-                  ? AppColors.danger
-                  : (isDark
-                        ? const Color(0xFF38383A)
-                        : const Color(0xFFE5E5EA)),
+              color: error != null ? AppColors.danger : (context.hairline),
               width: error != null ? 1.2 : 0.8,
             ),
           ),
@@ -566,13 +560,7 @@ class _InfoStep extends StatelessWidget {
                   ),
                 ),
               ),
-              Divider(
-                height: 0.5,
-                indent: 52,
-                color: isDark
-                    ? const Color(0xFF38383A)
-                    : const Color(0xFFE5E5EA),
-              ),
+              Divider(height: 0.5, indent: 52, color: context.hairline),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
@@ -590,13 +578,7 @@ class _InfoStep extends StatelessWidget {
                   ),
                 ),
               ),
-              Divider(
-                height: 0.5,
-                indent: 52,
-                color: isDark
-                    ? const Color(0xFF38383A)
-                    : const Color(0xFFE5E5EA),
-              ),
+              Divider(height: 0.5, indent: 52, color: context.hairline),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
@@ -657,8 +639,6 @@ class _SecurityStepState extends State<_SecurityStep> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -671,14 +651,12 @@ class _SecurityStepState extends State<_SecurityStep> {
         Container(
           height: 56,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: context.cardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: widget.error != null
                   ? AppColors.danger
-                  : (isDark
-                        ? const Color(0xFF38383A)
-                        : const Color(0xFFE5E5EA)),
+                  : (context.hairline),
               width: widget.error != null ? 1.2 : 0.8,
             ),
           ),

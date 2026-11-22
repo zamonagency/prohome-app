@@ -168,12 +168,11 @@ class _OtpConfirmSheetState extends ConsumerState<_OtpConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final isDark = context.isDark;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          color: context.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),

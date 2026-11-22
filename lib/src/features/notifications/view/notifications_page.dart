@@ -56,10 +56,10 @@ IconData _iconForCategory(String? cat, String? entityType) {
 
 Color _colorForCategory(String? cat, String? entityType) {
   final t = (entityType ?? cat ?? '').toLowerCase();
-  if (t.contains('chat')) return const Color(0xFF007AFF);
+  if (t.contains('chat')) return AppColors.info;
   if (t.contains('real') || t.contains('estate')) return AppColors.primary;
-  if (t.contains('job')) return const Color(0xFFFF9500);
-  if (t.contains('master')) return const Color(0xFF5856D6);
+  if (t.contains('job')) return AppColors.accent;
+  if (t.contains('master')) return AppColors.indigo;
   return AppColors.primary;
 }
 

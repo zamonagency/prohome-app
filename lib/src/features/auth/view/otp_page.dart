@@ -141,7 +141,6 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    final isDark = context.isDark;
 
     return Scaffold(
       appBar: AppBar(
@@ -185,9 +184,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF2C2C2E)
-                            : const Color(0xFFF2F2F7),
+                        color: context.groupedFill,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(

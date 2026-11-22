@@ -109,9 +109,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
               child: CupertinoSlidingSegmentedControl<int>(
                 groupValue: _selectedSegment,
                 backgroundColor: isDark
-                    ? const Color(0xFF1C1C1E)
-                    : const Color(0xFFE5E5EA).withValues(alpha: 0.6),
-                thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+                    ? AppColors.darkSurface
+                    : AppColors.lightBorder.withValues(alpha: 0.6),
+                thumbColor: context.elevatedFill,
                 children: {
                   0: Padding(
                     padding: const EdgeInsets.symmetric(

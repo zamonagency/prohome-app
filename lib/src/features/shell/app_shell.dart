@@ -60,9 +60,7 @@ class AppShell extends ConsumerWidget {
               color: isDark ? const Color(0xFF1E1E22) : Colors.white,
               borderRadius: BorderRadius.circular(32),
               border: Border.all(
-                color: isDark
-                    ? const Color(0xFF38383A)
-                    : const Color(0xFFEBEBF0),
+                color: isDark ? AppColors.darkBorder : const Color(0xFFEBEBF0),
               ),
             ),
             child: Row(
@@ -108,7 +106,7 @@ class _AppleTabBarItem extends StatelessWidget {
     final isDark = context.isDark;
     final activeColor = isDark ? Colors.white : const Color(0xFF111111);
     final inactiveColor = isDark
-        ? const Color(0xFF8E8E93)
+        ? AppColors.lightMuted
         : const Color(0xFFA1A1AA);
     final color = isSelected ? activeColor : inactiveColor;
 

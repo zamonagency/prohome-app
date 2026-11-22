@@ -143,8 +143,8 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                     height: 42,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1C1E)
-                          : const Color(0xFFE5E5EA).withValues(alpha: 0.65),
+                          ? AppColors.darkSurface
+                          : AppColors.lightBorder.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: TextField(

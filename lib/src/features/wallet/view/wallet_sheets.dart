@@ -370,9 +370,7 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
             width: double.infinity,
             height: 48,
             child: CupertinoButton(
-              color: context.isDark
-                  ? const Color(0xFF2C2C2E)
-                  : const Color(0xFFF2F2F7),
+              color: context.groupedFill,
               borderRadius: BorderRadius.circular(14),
               padding: EdgeInsets.zero,
               onPressed: () {

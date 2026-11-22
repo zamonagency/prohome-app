@@ -18,7 +18,7 @@ class MapPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppleTabAppBar(
         icon: CupertinoIcons.map_fill,
-        iconColor: const Color(0xFF34C759),
+        iconColor: AppColors.success,
         title: s('map.title'),
         subtitle: s('map.pick_region'),
       ),

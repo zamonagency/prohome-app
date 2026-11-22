@@ -393,7 +393,7 @@ class MyReviewsPage extends ConsumerWidget {
                             ? CupertinoIcons.star_fill
                             : CupertinoIcons.star,
                         size: 15,
-                        color: const Color(0xFFFFB300),
+                        color: AppColors.amber,
                       ),
                   ],
                 ),

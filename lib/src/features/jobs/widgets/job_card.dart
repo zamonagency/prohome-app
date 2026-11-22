@@ -59,11 +59,7 @@ class JobGridCard extends ConsumerWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color:
-                            (context.isDark
-                                    ? const Color(0xFF2C2C2E)
-                                    : Colors.white)
-                                .withValues(alpha: 0.85),
+                        color: context.elevatedFill.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: (context.isDark
@@ -75,7 +71,7 @@ class JobGridCard extends ConsumerWidget {
                       alignment: Alignment.center,
                       child: const Icon(
                         CupertinoIcons.briefcase_fill,
-                        color: Color(0xFF5856D6),
+                        color: AppColors.indigo,
                         size: 24,
                       ),
                     ),

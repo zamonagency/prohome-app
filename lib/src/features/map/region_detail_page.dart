@@ -245,9 +245,7 @@ class _MapActionButton extends StatelessWidget {
       height: 48,
       child: CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        color: filled
-            ? AppColors.primary
-            : (context.isDark ? const Color(0xFF1C1C1E) : Colors.white),
+        color: filled ? AppColors.primary : (context.cardColor),
         borderRadius: BorderRadius.circular(14),
         onPressed: () {
           HapticFeedback.lightImpact();

@@ -84,9 +84,8 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final border = isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
+    final cardBg = context.cardColor;
+    final border = context.hairline;
 
     return Scaffold(
       appBar: AppBar(
@@ -158,7 +157,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                                   ? CupertinoIcons.star_fill
                                   : CupertinoIcons.star,
                               color: active
-                                  ? const Color(0xFFFFB300)
+                                  ? AppColors.amber
                                   : context.muted.withValues(alpha: 0.4),
                               size: 40,
                             ),
@@ -172,7 +171,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                       style: const TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFFFF9500),
+                        color: AppColors.accent,
                       ),
                     ),
                   ],

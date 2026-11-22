@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import 'app_buttons.dart';
@@ -67,7 +66,7 @@ class AppEmptyWidget extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: AppTextStyles.title3(
-                color: isDark ? Colors.white : AppColors.lightText,
+                color: context.strongText,
               ).copyWith(fontWeight: FontWeight.w700),
             ),
             if (message != null) ...[

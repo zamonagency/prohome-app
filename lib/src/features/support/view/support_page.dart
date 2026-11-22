@@ -300,13 +300,8 @@ class _SupportPageState extends ConsumerState<SupportPage>
     child: Container(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 0.5,
-          ),
-        ),
+        color: context.cardColor,
+        border: Border(top: BorderSide(color: context.hairline, width: 0.5)),
       ),
       child: Row(
         children: [

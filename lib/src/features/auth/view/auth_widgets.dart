@@ -44,16 +44,13 @@ class ApplePhoneField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
     final field = Container(
       height: 56,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: errorText != null
-              ? AppColors.danger
-              : (isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA)),
+          color: errorText != null ? AppColors.danger : (context.hairline),
           width: errorText != null ? 1.2 : 0.8,
         ),
       ),
@@ -73,13 +70,7 @@ class ApplePhoneField extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Container(
-                  width: 1,
-                  height: 24,
-                  color: isDark
-                      ? const Color(0xFF38383A)
-                      : const Color(0xFFE5E5EA),
-                ),
+                Container(width: 1, height: 24, color: context.hairline),
               ],
             ),
           ),
@@ -249,20 +240,16 @@ class _ApplePinInputState extends State<ApplePinInput> {
                         decoration: BoxDecoration(
                           color: isDark
                               ? (isCurrent
-                                    ? const Color(0xFF2C2C2E)
-                                    : const Color(0xFF1C1C1E))
-                              : (isCurrent
-                                    ? Colors.white
-                                    : const Color(0xFFF2F2F7)),
+                                    ? AppColors.darkSurfaceAlt
+                                    : AppColors.darkSurface)
+                              : (isCurrent ? Colors.white : AppColors.lightBg),
                           borderRadius: BorderRadius.circular(15),
                           border: Border.all(
                             color: isCurrent
                                 ? AppColors.primary
                                 : (isFilled
                                       ? AppColors.primary.withValues(alpha: 0.6)
-                                      : (isDark
-                                            ? const Color(0xFF38383A)
-                                            : const Color(0xFFE5E5EA))),
+                                      : (context.hairline)),
                             width: isCurrent ? 2.0 : 1.0,
                           ),
                         ),

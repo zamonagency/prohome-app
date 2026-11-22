@@ -179,9 +179,7 @@ class RealEstateCard extends ConsumerWidget {
     builder: (context) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: context.isDark
-            ? const Color(0xFF2C2C2E)
-            : const Color(0xFFF2F2F7),
+        color: context.groupedFill,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: context.border.withValues(alpha: context.isDark ? 0.35 : 0.65),

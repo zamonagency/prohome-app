@@ -100,14 +100,12 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
         Container(
           height: 56,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: context.cardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: errorOf(controller) != null
                   ? AppColors.danger
-                  : (isDark
-                        ? const Color(0xFF38383A)
-                        : const Color(0xFFE5E5EA)),
+                  : (context.hairline),
               width: errorOf(controller) != null ? 1.2 : 0.8,
             ),
           ),

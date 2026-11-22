@@ -21,9 +21,7 @@ class FilterSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF1C1C1E)
-          : Colors.white,
+      backgroundColor: context.cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -61,9 +59,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final viewInsets = MediaQuery.of(context).viewInsets;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final dividerColor = isDark
-        ? const Color(0xFF38383A)
-        : const Color(0xFFE5E5EA);
+    final dividerColor = context.hairline;
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.82,
@@ -125,8 +121,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                       child: CupertinoSlidingSegmentedControl<String>(
                         groupValue: _deal ?? 'ALL',
                         backgroundColor: isDark
-                            ? const Color(0xFF2C2C2E)
-                            : const Color(0xFFE5E5EA).withValues(alpha: 0.7),
+                            ? AppColors.darkSurfaceAlt
+                            : AppColors.lightBorder.withValues(alpha: 0.7),
                         thumbColor: isDark
                             ? const Color(0xFF3A3A3C)
                             : Colors.white,
@@ -184,8 +180,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                       child: CupertinoSlidingSegmentedControl<String>(
                         groupValue: _postedBy ?? 'ALL',
                         backgroundColor: isDark
-                            ? const Color(0xFF2C2C2E)
-                            : const Color(0xFFE5E5EA).withValues(alpha: 0.7),
+                            ? AppColors.darkSurfaceAlt
+                            : AppColors.lightBorder.withValues(alpha: 0.7),
                         thumbColor: isDark
                             ? const Color(0xFF3A3A3C)
                             : Colors.white,
@@ -281,9 +277,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         Expanded(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF2C2C2E)
-                                  : const Color(0xFFF2F2F7),
+                              color: context.groupedFill,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
@@ -317,9 +311,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         Expanded(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF2C2C2E)
-                                  : const Color(0xFFF2F2F7),
+                              color: context.groupedFill,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
@@ -365,7 +357,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                 12 + (viewInsets.bottom > 0 ? 6 : bottomPadding),
               ),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                color: context.cardColor,
                 border: Border(
                   top: BorderSide(color: dividerColor, width: 0.5),
                 ),
@@ -455,27 +447,17 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: active
-                  ? AppColors.primary
-                  : (isDark
-                        ? const Color(0xFF2C2C2E)
-                        : const Color(0xFFF2F2F7)),
+              color: active ? AppColors.primary : (context.groupedFill),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: active
-                    ? AppColors.primary
-                    : (isDark
-                          ? const Color(0xFF38383A)
-                          : const Color(0xFFE5E5EA)),
+                color: active ? AppColors.primary : (context.hairline),
                 width: 0.8,
               ),
             ),
             child: Text(
               label(v),
               style: TextStyle(
-                color: active
-                    ? Colors.white
-                    : (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+                color: active ? Colors.white : (context.inverseCard),
                 fontWeight: active ? FontWeight.w700 : FontWeight.w600,
                 fontSize: 13,
               ),

@@ -180,9 +180,7 @@ class AppleFilterChip extends StatelessWidget {
           vertical: dense ? 6 : 8,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primary
-              : (isDark ? const Color(0xFF1C1C1E) : Colors.white),
+          color: selected ? AppColors.primary : (context.cardColor),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected
@@ -210,9 +208,7 @@ class AppleFilterChip extends StatelessWidget {
                 fontSize: dense ? 12 : 13,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 letterSpacing: -0.2,
-                color: selected
-                    ? Colors.white
-                    : (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+                color: selected ? Colors.white : (context.inverseCard),
               ),
             ),
           ],

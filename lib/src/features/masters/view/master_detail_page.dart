@@ -127,7 +127,7 @@ class _Body extends ConsumerWidget {
                   height: 86,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF2C2C2E)
+                        ? AppColors.darkSurfaceAlt
                         : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
@@ -248,7 +248,7 @@ class _Body extends ConsumerWidget {
             Expanded(
               child: _StatCard(
                 icon: CupertinoIcons.star_fill,
-                iconColor: const Color(0xFFFFB300),
+                iconColor: AppColors.amber,
                 title: master.avgRating > 0
                     ? master.avgRating.toStringAsFixed(1)
                     : s('master.rating_new'),
@@ -630,16 +630,10 @@ class _ActionBar extends ConsumerWidget {
         onBoosted: () => ref.invalidate(masterDetailProvider(master.id)),
       );
     }
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-            width: 0.5,
-          ),
-        ),
+        color: context.cardColor,
+        border: Border(top: BorderSide(color: context.hairline, width: 0.5)),
       ),
       padding: EdgeInsets.fromLTRB(16, 12, 16, context.bottomBarPadding),
       child: Row(
@@ -650,9 +644,7 @@ class _ActionBar extends ConsumerWidget {
               height: 50,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                color: isDark
-                    ? const Color(0xFF2C2C2E)
-                    : const Color(0xFFF2F2F7),
+                color: context.groupedFill,
                 borderRadius: BorderRadius.circular(14),
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -661,7 +653,7 @@ class _ActionBar extends ConsumerWidget {
                 child: Icon(
                   CupertinoIcons.phone_fill,
                   size: 20,
-                  color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                  color: context.inverseCard,
                 ),
               ),
             ),

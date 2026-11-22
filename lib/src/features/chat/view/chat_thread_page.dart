@@ -336,12 +336,12 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                color: context.cardColor,
                 border: Border(
                   top: BorderSide(
                     color: isDark
-                        ? const Color(0xFF2C2C2E)
-                        : const Color(0xFFE5E5EA),
+                        ? AppColors.darkSurfaceAlt
+                        : AppColors.lightBorder,
                     width: 0.5,
                   ),
                 ),
@@ -351,9 +351,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                   Expanded(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF2C2C2E)
-                            : const Color(0xFFF2F2F7),
+                        color: context.groupedFill,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: TextField(
@@ -437,7 +435,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final bubbleColor = mine
         ? AppColors.primary
-        : (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE9E9EB));
+        : (isDark ? AppColors.darkSurfaceAlt : const Color(0xFFE9E9EB));
     final textColor = mine
         ? Colors.white
         : (isDark ? Colors.white : const Color(0xFF000000));

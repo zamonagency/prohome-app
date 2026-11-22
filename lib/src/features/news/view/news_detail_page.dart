@@ -160,9 +160,7 @@ class NewsDetailPage extends ConsumerWidget {
                       width: double.infinity,
                       height: 48,
                       child: CupertinoButton(
-                        color: isDark
-                            ? const Color(0xFF2C2C2E)
-                            : const Color(0xFFF2F2F7),
+                        color: context.groupedFill,
                         borderRadius: BorderRadius.circular(14),
                         padding: EdgeInsets.zero,
                         onPressed: () {
@@ -177,9 +175,7 @@ class NewsDetailPage extends ConsumerWidget {
                             Icon(
                               CupertinoIcons.share,
                               size: 18,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFF1C1C1E),
+                              color: context.inverseCard,
                             ),
                             const SizedBox(width: 8),
                             Text(
@@ -187,9 +183,7 @@ class NewsDetailPage extends ConsumerWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14.5,
-                                color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF1C1C1E),
+                                color: context.inverseCard,
                               ),
                             ),
                           ],

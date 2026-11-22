@@ -29,6 +29,10 @@ class AppColors {
   static const Color success = Color(0xFF34C759);
   static const Color warning = Color(0xFFFFCC00);
   static const Color info = Color(0xFF007AFF);
+  static const Color indigo = Color(0xFF5856D6);
+  static const Color amber = Color(0xFFFFB300);
+  static const Color teal = Color(0xFF30B0C7);
+  static const Color telegram = Color(0xFF2AABEE);
 
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -480,4 +484,20 @@ extension ThemeX on BuildContext {
   }
 
   Color get primaryText => isDark ? AppColors.primary : AppColors.primaryDeep;
+
+  Color get cardColor =>
+      isDark ? AppColors.darkSurface : AppColors.lightSurface;
+
+  Color get elevatedFill =>
+      isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurface;
+
+  Color get groupedFill =>
+      isDark ? AppColors.darkSurfaceAlt : AppColors.lightBg;
+
+  Color get hairline => isDark ? AppColors.darkBorder : AppColors.lightBorder;
+
+  Color get inverseCard =>
+      isDark ? AppColors.lightSurface : AppColors.darkSurface;
+
+  Color get strongText => isDark ? AppColors.darkText : AppColors.lightText;
 }

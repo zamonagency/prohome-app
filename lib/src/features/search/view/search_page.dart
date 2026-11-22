@@ -156,8 +156,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           margin: const EdgeInsets.only(right: 16),
           decoration: BoxDecoration(
             color: isDark
-                ? const Color(0xFF1C1C1E)
-                : const Color(0xFFE5E5EA).withValues(alpha: 0.7),
+                ? AppColors.darkSurface
+                : AppColors.lightBorder.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(12),
           ),
           child: TextField(
@@ -228,9 +228,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               child: CupertinoSlidingSegmentedControl<int>(
                 groupValue: _selectedSegment,
                 backgroundColor: isDark
-                    ? const Color(0xFF1C1C1E)
-                    : const Color(0xFFE5E5EA).withValues(alpha: 0.6),
-                thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+                    ? AppColors.darkSurface
+                    : AppColors.lightBorder.withValues(alpha: 0.6),
+                thumbColor: context.elevatedFill,
                 children: {
                   0: Padding(
                     padding: const EdgeInsets.symmetric(

@@ -233,17 +233,11 @@ class RoomDetailPage extends ConsumerWidget {
       bottomNavigationBar: async.maybeWhen(
         data: (room) {
           if ((room.phoneNumber ?? '').isEmpty) return null;
-          final isDark = Theme.of(context).brightness == Brightness.dark;
           return Container(
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+              color: context.cardColor,
               border: Border(
-                top: BorderSide(
-                  color: isDark
-                      ? const Color(0xFF38383A)
-                      : const Color(0xFFE5E5EA),
-                  width: 0.5,
-                ),
+                top: BorderSide(color: context.hairline, width: 0.5),
               ),
             ),
             padding: EdgeInsets.fromLTRB(16, 12, 16, context.bottomBarPadding),

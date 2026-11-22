@@ -151,7 +151,7 @@ class _Content extends ConsumerWidget {
                     height: 1.55,
                     color: context.isDark
                         ? const Color(0xFFD1D1D6)
-                        : const Color(0xFF2C2C2E),
+                        : AppColors.darkSurfaceAlt,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -231,8 +231,6 @@ class _SpecGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-
     String seller() {
       if (item.postedBy == 'OWNER') return s('add_listing.posted_owner');
       if (item.postedBy == 'REALTOR') return s('add_listing.posted_realtor');
@@ -291,13 +289,13 @@ class _SpecGrid extends StatelessWidget {
 
     if (rows.isEmpty) return const SizedBox.shrink();
 
-    const labelColor = Color(0xFF8E8E93);
-    final valueColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
-    final hairline = isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
+    const labelColor = AppColors.lightMuted;
+    final valueColor = context.inverseCard;
+    final hairline = context.hairline;
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: context.cardColor,
         borderRadius: BorderRadius.circular(16),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -359,16 +357,10 @@ class _ContactBar extends ConsumerWidget {
       );
     }
     if (item.contactPhone.isEmpty) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-            width: 0.5,
-          ),
-        ),
+        color: context.cardColor,
+        border: Border(top: BorderSide(color: context.hairline, width: 0.5)),
       ),
       padding: EdgeInsets.fromLTRB(16, 12, 16, context.bottomBarPadding),
       child: SizedBox(

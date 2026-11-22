@@ -99,16 +99,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
                   const SizedBox(height: 24),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: context.isDark
-                          ? const Color(0xFF1C1C1E)
-                          : Colors.white,
+                      color: context.cardColor,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: hasFieldErrors
                             ? AppColors.danger
-                            : (context.isDark
-                                  ? const Color(0xFF38383A)
-                                  : const Color(0xFFE5E5EA)),
+                            : (context.hairline),
                         width: hasFieldErrors ? 1.2 : 0.8,
                       ),
                     ),
@@ -136,9 +132,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
                         Divider(
                           height: 0.5,
                           indent: 52,
-                          color: context.isDark
-                              ? const Color(0xFF38383A)
-                              : const Color(0xFFE5E5EA),
+                          color: context.hairline,
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -160,9 +154,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
                         Divider(
                           height: 0.5,
                           indent: 52,
-                          color: context.isDark
-                              ? const Color(0xFF38383A)
-                              : const Color(0xFFE5E5EA),
+                          color: context.hairline,
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),

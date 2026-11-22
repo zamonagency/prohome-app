@@ -254,7 +254,7 @@ class AppIconButton extends StatelessWidget {
     final bg =
         backgroundColor ??
         (isDark ? AppColors.darkSurfaceAlt : const Color(0xFFEFEFF4));
-    final fg = iconColor ?? (isDark ? Colors.white : AppColors.lightText);
+    final fg = iconColor ?? (context.strongText);
     final border = borderColor;
 
     final button = CupertinoButton(

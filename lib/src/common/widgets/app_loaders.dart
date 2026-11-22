@@ -44,7 +44,7 @@ class AppSkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final color = isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA);
+    final color = isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder;
 
     return Container(
       width: width,

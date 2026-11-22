@@ -63,7 +63,7 @@ class AppErrorWidget extends StatelessWidget {
               effectiveTitle,
               textAlign: TextAlign.center,
               style: AppTextStyles.title3(
-                color: context.isDark ? Colors.white : AppColors.lightText,
+                color: context.strongText,
               ).copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: AppSpacing.sm),

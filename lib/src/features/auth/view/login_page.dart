@@ -138,7 +138,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: sheetCtx.isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: context.cardColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -163,7 +163,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                 SizedBox(
                   height: 44,
                   child: CupertinoButton(
-                    color: const Color(0xFF2AABEE),
+                    color: AppColors.telegram,
                     borderRadius: BorderRadius.circular(12),
                     onPressed: () {
                       HapticFeedback.lightImpact();
@@ -199,9 +199,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                   letterSpacing: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: sheetCtx.isDark
-                      ? const Color(0xFF2C2C2E)
-                      : const Color(0xFFF2F2F7),
+                  color: context.groupedFill,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 onSubmitted: (v) => Navigator.of(sheetCtx).pop(v.trim()),
@@ -338,11 +336,9 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                     child: CupertinoSlidingSegmentedControl<bool>(
                       groupValue: _usePassword,
                       backgroundColor: isDark
-                          ? const Color(0xFF1C1C1E)
-                          : const Color(0xFFE5E5EA).withValues(alpha: 0.6),
-                      thumbColor: isDark
-                          ? const Color(0xFF2C2C2E)
-                          : Colors.white,
+                          ? AppColors.darkSurface
+                          : AppColors.lightBorder.withValues(alpha: 0.6),
+                      thumbColor: context.elevatedFill,
                       children: {
                         false: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -405,14 +401,12 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                     Container(
                       height: 56,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                        color: context.cardColor,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: errorOf(_password) != null
                               ? AppColors.danger
-                              : (isDark
-                                    ? const Color(0xFF38383A)
-                                    : const Color(0xFFE5E5EA)),
+                              : (context.hairline),
                           width: errorOf(_password) != null ? 1.2 : 0.8,
                         ),
                       ),
@@ -573,9 +567,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                   SizedBox(
                     height: 52,
                     child: CupertinoButton(
-                      color: isDark
-                          ? const Color(0xFF1C1C1E)
-                          : const Color(0xFFF2F2F7),
+                      color: isDark ? AppColors.darkSurface : AppColors.lightBg,
                       borderRadius: BorderRadius.circular(14),
                       onPressed: _busy ? null : _telegramLogin,
                       child: Row(
@@ -584,7 +576,7 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                           const Icon(
                             CupertinoIcons.paperplane_fill,
                             size: 17,
-                            color: Color(0xFF2AABEE),
+                            color: AppColors.telegram,
                           ),
                           const SizedBox(width: 8),
                           Text(

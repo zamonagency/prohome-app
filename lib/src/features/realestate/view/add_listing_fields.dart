@@ -216,8 +216,8 @@ extension _AddListingFields on _AddListingPageState {
           child: CupertinoSlidingSegmentedControl<String>(
             groupValue: value,
             backgroundColor: isDark
-                ? const Color(0xFF2C2C2E)
-                : const Color(0xFFE5E5EA).withValues(alpha: 0.7),
+                ? AppColors.darkSurfaceAlt
+                : AppColors.lightBorder.withValues(alpha: 0.7),
             thumbColor: isDark ? const Color(0xFF3A3A3C) : Colors.white,
             children: options.map(
               (k, v) => MapEntry(

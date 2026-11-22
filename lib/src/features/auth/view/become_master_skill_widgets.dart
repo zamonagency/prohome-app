@@ -15,14 +15,13 @@ class _SkillTypeSelector extends StatelessWidget {
 
   void _openSheet(BuildContext context) {
     HapticFeedback.lightImpact();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+      backgroundColor: context.cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -65,14 +64,12 @@ class _SkillTypeSelector extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+              color: context.cardColor,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: hasSelection
                     ? AppColors.primary.withValues(alpha: isDark ? 0.6 : 0.4)
-                    : (isDark
-                          ? const Color(0xFF38383A)
-                          : const Color(0xFFE5E5EA)),
+                    : (context.hairline),
                 width: 0.8,
               ),
             ),
@@ -122,9 +119,7 @@ class _SkillTypeSelector extends StatelessWidget {
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: hasSelection
-                              ? (isDark
-                                    ? Colors.white
-                                    : const Color(0xFF1C1C1E))
+                              ? (context.inverseCard)
                               : CupertinoColors.systemGrey,
                         ),
                       ),
@@ -211,9 +206,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF2C2C2E)
-                      : const Color(0xFFF2F2F7),
+                  color: context.groupedFill,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: TextField(
@@ -244,11 +237,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                 ),
               ),
             ),
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-          ),
+          Divider(height: 1, thickness: 0.5, color: context.hairline),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
@@ -257,9 +246,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                 height: 1,
                 thickness: 0.5,
                 indent: 52,
-                color: isDark
-                    ? const Color(0xFF2C2C2E)
-                    : const Color(0xFFF2F2F7),
+                color: context.groupedFill,
               ),
               itemBuilder: (context, i) {
                 final item = filtered[i];
@@ -283,9 +270,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? AppColors.primary
-                                : (isDark
-                                      ? const Color(0xFF2C2C2E)
-                                      : const Color(0xFFF2F2F7)),
+                                : (context.groupedFill),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -311,9 +296,7 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
                                   : FontWeight.w500,
                               color: isSelected
                                   ? AppColors.primary
-                                  : (isDark
-                                        ? Colors.white
-                                        : const Color(0xFF1C1C1E)),
+                                  : (context.inverseCard),
                             ),
                           ),
                         ),
@@ -357,12 +340,9 @@ class _SkillPicker extends ConsumerWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 24),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          color: context.cardColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-            width: 0.8,
-          ),
+          border: Border.all(color: context.hairline, width: 0.8),
         ),
         child: const Center(child: CupertinoActivityIndicator()),
       ),
@@ -376,12 +356,9 @@ class _SkillPicker extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: context.cardColor,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA),
-              width: 0.8,
-            ),
+            border: Border.all(color: context.hairline, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,16 +462,12 @@ class _SkillPicker extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppColors.primary
-                            : (isDark
-                                  ? const Color(0xFF2C2C2E)
-                                  : const Color(0xFFF2F2F7)),
+                            : (context.groupedFill),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isSelected
                               ? AppColors.primary
-                              : (isDark
-                                    ? const Color(0xFF38383A)
-                                    : const Color(0xFFE5E5EA)),
+                              : (context.hairline),
                           width: 0.8,
                         ),
                       ),
@@ -518,9 +491,7 @@ class _SkillPicker extends ConsumerWidget {
                             style: TextStyle(
                               color: isSelected
                                   ? Colors.white
-                                  : (isDark
-                                        ? Colors.white
-                                        : const Color(0xFF1C1C1E)),
+                                  : (context.inverseCard),
                               fontWeight: isSelected
                                   ? FontWeight.w700
                                   : FontWeight.w600,
@@ -554,10 +525,10 @@ class _SkillPickerPlaceholder extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF9F9FB),
+        color: isDark ? AppColors.darkSurface : const Color(0xFFF9F9FB),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+          color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBorder,
           width: 0.8,
         ),
       ),
@@ -567,7 +538,7 @@ class _SkillPickerPlaceholder extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
+              color: context.groupedFill,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(

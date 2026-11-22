@@ -177,9 +177,7 @@ class _HomeCategoryGridState extends State<HomeCategoryGrid> {
                         decoration: BoxDecoration(
                           color: _currentPage == i
                               ? AppColors.primary
-                              : (context.isDark
-                                    ? const Color(0xFF38383A)
-                                    : const Color(0xFFE5E5EA)),
+                              : (context.hairline),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -249,12 +247,7 @@ class CategoryTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF242426) : const Color(0xFFF4F4F7),
               borderRadius: BorderRadius.circular(boxSize * 0.36),
-              border: Border.all(
-                color: isDark
-                    ? const Color(0xFF38383A)
-                    : const Color(0xFFE5E5EA),
-                width: 0.8,
-              ),
+              border: Border.all(color: context.hairline, width: 0.8),
             ),
             child: Icon(
               illustration,

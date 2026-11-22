@@ -98,7 +98,7 @@ class _WalletBody extends ConsumerWidget {
         _SectionTitle(s('wallet.earn_title')),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: context.cardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: context.border, width: 0.5),
           ),
@@ -106,7 +106,7 @@ class _WalletBody extends ConsumerWidget {
             children: [
               _AppleWayTile(
                 icon: CupertinoIcons.flame_fill,
-                iconColor: const Color(0xFFFF9500),
+                iconColor: AppColors.accent,
                 title: s('wallet.earn_daily'),
                 subtitle: s('wallet.earn_daily_d'),
               ),
@@ -120,7 +120,7 @@ class _WalletBody extends ConsumerWidget {
               const Divider(height: 0.5, indent: 56),
               _AppleWayTile(
                 icon: CupertinoIcons.creditcard_fill,
-                iconColor: const Color(0xFF34C759),
+                iconColor: AppColors.success,
                 title: s('wallet.earn_topup'),
                 subtitle: s('wallet.earn_topup_d'),
                 onTap: () => showTopUpSheet(context),
@@ -188,9 +188,7 @@ class _WalletBody extends ConsumerWidget {
                 width: double.infinity,
                 height: 46,
                 child: CupertinoButton(
-                  color: isDark
-                      ? const Color(0xFF2C2C2E)
-                      : const Color(0xFFF2F2F7),
+                  color: context.groupedFill,
                   borderRadius: BorderRadius.circular(14),
                   padding: EdgeInsets.zero,
                   onPressed: () {
@@ -462,9 +460,7 @@ class _InviteCard extends ConsumerWidget {
                 child: SizedBox(
                   height: 44,
                   child: CupertinoButton(
-                    color: context.isDark
-                        ? const Color(0xFF2C2C2E)
-                        : const Color(0xFFF2F2F7),
+                    color: context.groupedFill,
                     borderRadius: BorderRadius.circular(13),
                     padding: EdgeInsets.zero,
                     onPressed: () async {
