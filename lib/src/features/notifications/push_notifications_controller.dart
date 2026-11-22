@@ -67,6 +67,7 @@ class PushNotificationsController {
       final initial = await FirebaseMessaging.instance.getInitialMessage();
       if (initial != null) _handlePayload(initial.data);
 
+      // ignore: deprecated_member_use
       FirebaseMessaging.instance.onTokenRefresh.listen((_) => registerToken());
 
       unawaited(
@@ -83,6 +84,7 @@ class PushNotificationsController {
       );
 
       if (kDebugMode) {
+        // ignore: deprecated_member_use
         debugPrint('FCM TOKEN: ${await FirebaseMessaging.instance.getToken()}');
       }
     } catch (e) {
@@ -152,6 +154,7 @@ class PushNotificationsController {
 
   Future<void> registerToken() async {
     try {
+      // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
       if (kDebugMode) debugPrint('FCM TOKEN: $token');
@@ -164,6 +167,7 @@ class PushNotificationsController {
 
   Future<void> unregisterToken() async {
     try {
+      // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
       await _repo.deleteDeviceToken(token);
