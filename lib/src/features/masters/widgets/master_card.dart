@@ -9,6 +9,7 @@ import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/favorite_button.dart';
+import '../../../common/widgets/money_text.dart';
 import '../../favorites/favorites_controller.dart';
 import '../../wallet/widgets/wallet_widgets.dart';
 import '../master_model.dart';
@@ -294,6 +295,29 @@ class MasterGridCard extends ConsumerWidget {
                         ),
                     ],
                   ),
+                  if ((master.salary ?? 0) > 0 || master.experience > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        if ((master.salary ?? 0) > 0)
+                          moneyUzsOf(
+                            master.salary!,
+                            ref.watch(settingsProvider),
+                          ),
+                        if (master.experience > 0)
+                          s(
+                            'master.years',
+                          ).replaceAll('{n}', '${master.experience}'),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppFontSize.caption,
+                        fontWeight: FontWeight.w600,
+                        color: context.primaryText,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   StatCounters(
                     viewCount: master.viewCount,

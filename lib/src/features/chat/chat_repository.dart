@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
@@ -39,6 +40,22 @@ class ChatRepository {
       '/chats/$chatId/messages',
       body: {'content': content},
     );
+    return ChatMessage.fromJson(unwrap(res));
+  }
+
+  Future<ChatMessage> sendImage(
+    int chatId,
+    String path, {
+    String? content,
+  }) async {
+    final form = FormData.fromMap({
+      'file': await MultipartFile.fromFile(
+        path,
+        filename: path.split('/').last,
+      ),
+      if (content != null && content.isNotEmpty) 'content': content,
+    });
+    final res = await _api.multipart('/chats/$chatId/messages', form: form);
     return ChatMessage.fromJson(unwrap(res));
   }
 

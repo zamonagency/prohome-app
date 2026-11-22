@@ -205,6 +205,72 @@ class AppStrings {
       AppLang.ru: 'Стоимость услуг',
       AppLang.en: 'Service price',
     },
+    'estate.my_empty': {
+      AppLang.uz:
+          'Hali e’lon joylamagansiz. Birinchi e’loningizni hoziroq joylang!',
+      AppLang.ru: 'У вас пока нет объявлений. Разместите первое прямо сейчас!',
+      AppLang.en: 'You have no listings yet. Post your first one now!',
+    },
+    'chat.empty_hint': {
+      AppLang.uz:
+          'Hali suhbat yo‘q. Ustaga yoki e’lon egasiga yozing — suhbat shu yerda paydo bo‘ladi.',
+      AppLang.ru:
+          'Пока нет чатов. Напишите мастеру или владельцу объявления — чат появится здесь.',
+      AppLang.en:
+          'No chats yet. Message a pro or a listing owner — the chat will appear here.',
+    },
+    'chat.find_masters': {
+      AppLang.uz: 'Ustalarni ko‘rish',
+      AppLang.ru: 'Смотреть мастеров',
+      AppLang.en: 'Browse pros',
+    },
+    'estate.per_month': {AppLang.uz: 'oy', AppLang.ru: 'мес', AppLang.en: 'mo'},
+    'estate.per_day': {
+      AppLang.uz: 'kun',
+      AppLang.ru: 'сутки',
+      AppLang.en: 'day',
+    },
+    'account.this_device': {
+      AppLang.uz: 'Shu qurilma',
+      AppLang.ru: 'Это устройство',
+      AppLang.en: 'This device',
+    },
+    'profile.currency_rate_note': {
+      AppLang.uz:
+          'Narxlar dollarda saqlanadi. So‘mga o‘girishda taxminiy kurs ishlatiladi: 1 \$ ≈ {rate} so‘m.',
+      AppLang.ru:
+          'Цены хранятся в долларах. Для перевода в сумы используется примерный курс: 1 \$ ≈ {rate} сум.',
+      AppLang.en:
+          'Prices are stored in USD. An approximate rate is used for UZS: 1 \$ ≈ {rate} UZS.',
+    },
+    'profile.rights': {
+      AppLang.uz: 'Barcha huquqlar himoyalangan.',
+      AppLang.ru: 'Все права защищены.',
+      AppLang.en: 'All rights reserved.',
+    },
+    'search.popular_list': {
+      AppLang.uz:
+          'Toshkent|Kvartira|Ijara|Hovli uy|Santexnik|Elektrik|Malyar|Kafelchi|Yangi bino|Ofis',
+      AppLang.ru:
+          'Ташкент|Квартира|Аренда|Дом|Сантехник|Электрик|Маляр|Плиточник|Новостройка|Офис',
+      AppLang.en:
+          'Tashkent|Apartment|Rent|House|Plumber|Electrician|Painter|Tiler|New building|Office',
+    },
+    'master.no_reviews_owner': {
+      AppLang.uz:
+          'Hali sharhlar yo‘q. Mijozlar ishingizdan keyin baho qoldiradi.',
+      AppLang.ru:
+          'Пока нет отзывов. Клиенты оставят оценку после вашей работы.',
+      AppLang.en: 'No reviews yet. Clients will rate you after your work.',
+    },
+    'support.topics': {
+      AppLang.uz:
+          'E’lon joylash|Hisobga kirish|Hamyon va coin|Usta profili|Shikoyat|Taklif',
+      AppLang.ru:
+          'Размещение объявления|Вход в аккаунт|Кошелёк и монеты|Профиль мастера|Жалоба|Предложение',
+      AppLang.en:
+          'Posting a listing|Signing in|Wallet & coins|Pro profile|Complaint|Suggestion',
+    },
     'common.retry': {
       AppLang.uz: 'Qayta urinish',
       AppLang.ru: 'Повторить',
@@ -823,9 +889,9 @@ class AppStrings {
       AppLang.en: 'Your profile has been updated successfully.',
     },
     'profile.wallet': {
-      AppLang.uz: 'Hamyon (Moliya)',
-      AppLang.ru: 'Кошелёк (Финансы)',
-      AppLang.en: 'Wallet (Finance)',
+      AppLang.uz: 'Hamyon',
+      AppLang.ru: 'Кошелёк',
+      AppLang.en: 'Wallet',
     },
 
     'nav.home': {
@@ -1872,9 +1938,9 @@ class AppStrings {
       AppLang.en: 'Edit profile',
     },
     'profile.feedback': {
-      AppLang.uz: 'Taklif va shikoyatlar',
-      AppLang.ru: 'Предложения и жалобы',
-      AppLang.en: 'Feedback & complaints',
+      AppLang.uz: 'Telegram hamjamiyat',
+      AppLang.ru: 'Сообщество в Telegram',
+      AppLang.en: 'Telegram community',
     },
     'profile.privacy': {
       AppLang.uz: 'Maxfiylik siyosati',

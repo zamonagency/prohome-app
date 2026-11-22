@@ -1,5 +1,6 @@
 import '../../common/models/paginated.dart';
 import '../../common/models/user.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/utils/media.dart';
 
 class MasterSkill {
@@ -7,7 +8,7 @@ class MasterSkill {
     final skill = j['skill'] is Map ? Map<String, dynamic>.from(j['skill']) : j;
     return MasterSkill(
       id: asInt(skill['id']) ?? 0,
-      name: asString(skill['name']),
+      name: cleanServerText(asString(skill['name'])),
     );
   }
   const MasterSkill({required this.id, required this.name});

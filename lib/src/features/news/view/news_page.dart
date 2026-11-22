@@ -5,6 +5,7 @@ import '../../../app/settings_controller.dart';
 import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/paged_list.dart';
+import '../../../common/widgets/state_views.dart';
 import '../news_repository.dart';
 import '../widgets/news_card.dart';
 
@@ -31,32 +32,36 @@ class _NewsPageState extends ConsumerState<NewsPage> {
                 ? const SizedBox(height: 8)
                 : SizedBox(
                     height: 38,
-                    child: ListView(
-                      physics: const BouncingScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: AppleFilterChip(
-                            dense: true,
-                            label: s('common.all'),
-                            selected: _categoryId == null,
-                            onTap: () => setState(() => _categoryId = null),
-                          ),
-                        ),
-                        ...list.map(
-                          (c) => Padding(
+                    child: EdgeFade(
+                      child: ListView(
+                        physics: const BouncingScrollPhysics(),
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        children: [
+                          Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: AppleFilterChip(
                               dense: true,
-                              label: c.name,
-                              selected: _categoryId == c.id,
-                              onTap: () => setState(() => _categoryId = c.id),
+                              label: s('common.all'),
+                              selected: _categoryId == null,
+                              onTap: () => setState(() => _categoryId = null),
                             ),
                           ),
-                        ),
-                      ],
+                          ...list.map(
+                            (c) => Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: AppleFilterChip(
+                                dense: true,
+                                label: c.name,
+                                selected: _categoryId == c.id,
+                                onTap: () => setState(() => _categoryId = c.id),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
             orElse: () => const SizedBox(height: 8),

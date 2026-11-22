@@ -47,9 +47,19 @@ class MasterDetailPage extends ConsumerWidget {
       );
     });
 
+    final me = ref.watch(currentUserProvider);
+    final isOwner = async.maybeWhen(
+      data: (m) =>
+          me?.masterId == m.id ||
+          ((me?.phone?.isNotEmpty ?? false) && me?.phone == m.phone),
+      orElse: () => false,
+    );
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(s('cat.masters')),
+        title: Text(
+          isOwner ? s('profile.my_master_profile') : s('cat.masters'),
+        ),
         actions: [
           async.maybeWhen(
             data: (m) => IconButton(
@@ -60,10 +70,15 @@ class MasterDetailPage extends ConsumerWidget {
             ),
             orElse: () => const SizedBox.shrink(),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FavoriteButton(kind: FavKind.master, id: id, compact: false),
-          ),
+          if (!isOwner)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FavoriteButton(
+                kind: FavKind.master,
+                id: id,
+                compact: false,
+              ),
+            ),
         ],
       ),
       body: async.when(
@@ -241,9 +256,11 @@ class _Body extends ConsumerWidget {
             Expanded(
               child: _StatCard(
                 icon: CupertinoIcons.rosette,
-                title: s(
-                  'master.years',
-                ).replaceAll('{n}', '${master.experience}'),
+                title: master.experience > 0
+                    ? s(
+                        'master.years',
+                      ).replaceAll('{n}', '${master.experience}')
+                    : '—',
                 subtitle: s('master.exp_title'),
               ),
             ),
@@ -409,98 +426,107 @@ class _Body extends ConsumerWidget {
           ),
         ],
 
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E2620) : const Color(0xFFF0FDF4),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.25),
+        if (!isOwner) const SizedBox(height: 18),
+        if (!isOwner)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E2620) : const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  CupertinoIcons.checkmark_shield_fill,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s('master.safe_advice_title'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: AppFontSize.footnote,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        s('master.safe_advice_body'),
+                        style: TextStyle(
+                          fontSize: AppFontSize.caption,
+                          color: context.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                CupertinoIcons.checkmark_shield_fill,
-                color: AppColors.primary,
-                size: 22,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      s('master.safe_advice_title'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: AppFontSize.footnote,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      s('master.safe_advice_body'),
-                      style: TextStyle(
-                        fontSize: AppFontSize.caption,
-                        color: context.muted,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
 
         const SizedBox(height: 18),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(s('master.reviews'), style: context.texts.titleMedium),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => _openRatingDialog(context, ref, master.id),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    CupertinoIcons.star_fill,
-                    size: 14,
-                    color: AppColors.accent,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    s('master.rate_btn'),
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppFontSize.footnote,
+            if (!isOwner)
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: () => _openRatingDialog(context, ref, master.id),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      CupertinoIcons.star_fill,
+                      size: 14,
+                      color: AppColors.accent,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    Text(
+                      s('master.rate_btn'),
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppFontSize.footnote,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: 8),
         if (reviews.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.border.withValues(alpha: 0.5)),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              s('master.no_reviews'),
-              style: TextStyle(
-                color: context.muted,
-                fontSize: AppFontSize.footnote,
+          AppPressable(
+            onTap: isOwner
+                ? null
+                : () => _openRatingDialog(context, ref, master.id),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: context.border.withValues(alpha: 0.5),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                isOwner ? s('master.no_reviews_owner') : s('master.no_reviews'),
+                style: TextStyle(
+                  color: context.muted,
+                  fontSize: AppFontSize.footnote,
+                ),
               ),
             ),
           )

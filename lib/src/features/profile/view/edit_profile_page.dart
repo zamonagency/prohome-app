@@ -33,6 +33,12 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     _first.text = user?.firstName ?? '';
     _last.text = user?.lastName ?? '';
     _locationId = user?.locationId;
+    _first.addListener(_refresh);
+    _last.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -162,23 +168,41 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    s('auth.first_name'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: AppFontSize.footnote,
+                      color: context.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   TextField(
                     controller: _first,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.givenName],
                     decoration: InputDecoration(
-                      labelText: s('auth.first_name'),
+                      hintText: s('auth.first_name'),
                       prefixIcon: const Icon(CupertinoIcons.person, size: 20),
                     ),
                     textCapitalization: TextCapitalization.words,
                   ),
                   const SizedBox(height: 14),
+                  Text(
+                    s('auth.last_name'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: AppFontSize.footnote,
+                      color: context.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   TextField(
                     controller: _last,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.familyName],
                     decoration: InputDecoration(
-                      labelText: s('auth.last_name'),
+                      hintText: s('auth.last_name'),
                       prefixIcon: const Icon(CupertinoIcons.person, size: 20),
                     ),
                     textCapitalization: TextCapitalization.words,
@@ -199,7 +223,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(16),
                 padding: EdgeInsets.zero,
-                onPressed: _busy ? null : _save,
+                onPressed: _busy || !_isDirty() ? null : _save,
                 child: _busy
                     ? const CupertinoActivityIndicator(color: Colors.white)
                     : Text(

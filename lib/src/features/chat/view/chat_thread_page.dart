@@ -4,11 +4,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
+import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/protected_network_image.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
@@ -85,7 +87,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
   void _startPolling() {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(
-      const Duration(seconds: 10),
+      const Duration(seconds: 4),
       (_) => _pollSilent(),
     );
   }
@@ -232,6 +234,42 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     }
   }
 
+  Future<void> _sendImage() async {
+    if (_sending) return;
+    final s = ref.read(stringsProvider);
+    final source = await pushPhotoSourcePicker(
+      context,
+      title: s('support.pick_source'),
+    );
+    if (source == null) return;
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _sending = true);
+    final caption = _input.text.trim();
+    try {
+      final msg = await ref
+          .read(chatRepositoryProvider)
+          .sendImage(widget.chatId, picked.path, content: caption);
+      if (!mounted) return;
+      _input.clear();
+      setState(() {
+        if (!_messages.any((m) => m.id == msg.id)) _messages.add(msg);
+      });
+      _jumpToEnd();
+    } on ApiException catch (e) {
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+    } catch (_) {
+      if (mounted) unawaited(showAppErrorDialog(context, s('common.error')));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Future<int?> _peerUserId() async {
     final me = ref.read(currentUserProvider);
     if (me == null) return null;
@@ -322,12 +360,50 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                           child: Center(child: CupertinoActivityIndicator()),
                         );
                       }
-                      final m = _messages[_loadingOlder ? i - 1 : i];
+                      final idx = _loadingOlder ? i - 1 : i;
+                      final m = _messages[idx];
                       final mine =
                           me != null &&
                           m.senderId == me.id &&
                           m.senderType == 'USER';
-                      return _Bubble(message: m, mine: mine, isDark: isDark);
+                      final day = formatDate(m.createdAt);
+                      final prevDay = idx > 0
+                          ? formatDate(_messages[idx - 1].createdAt)
+                          : null;
+                      final bubble = _Bubble(
+                        message: m,
+                        mine: mine,
+                        isDark: isDark,
+                      );
+                      if (day.isEmpty || day == prevDay) return bubble;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.groupedFill,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  day,
+                                  style: TextStyle(
+                                    fontSize: AppFontSize.caption,
+                                    color: context.muted,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          bubble,
+                        ],
+                      );
                     },
                   ),
           ),
@@ -348,6 +424,20 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
               ),
               child: Row(
                 children: [
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(40, 40),
+                    onPressed: _sending ? null : _sendImage,
+                    child: Tooltip(
+                      message: s('common.attach_photo'),
+                      child: const Icon(
+                        CupertinoIcons.photo,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -481,7 +571,7 @@ class _Bubble extends StatelessWidget {
               ),
             const SizedBox(height: 2),
             Text(
-              formatDateTime(message.createdAt),
+              formatTime(message.createdAt),
               style: TextStyle(
                 fontSize: AppFontSize.micro,
                 color: mine

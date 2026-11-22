@@ -2,12 +2,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/card_grid.dart';
 import '../../../common/widgets/paged_list.dart';
+import '../../../common/widgets/state_views.dart';
 import '../../auth/auth_controller.dart';
 import '../real_estate_repository.dart';
 import '../widgets/real_estate_card.dart';
@@ -253,7 +256,15 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                   ? RealEstateMiniCard(item: item)
                   : RealEstateCard(item: item),
               emptyImage: AppIllustrations.realEstate,
-              emptyMessage: s('common.empty'),
+              emptyMessage: widget.onlyMine
+                  ? s('estate.my_empty')
+                  : s('common.empty'),
+              emptyAction: widget.onlyMine
+                  ? EmptyAction(
+                      label: s('estate.add'),
+                      onTap: () => context.push(Routes.addListing),
+                    )
+                  : null,
             ),
           ),
         ],

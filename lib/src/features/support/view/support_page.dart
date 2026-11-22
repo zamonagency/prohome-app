@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/common.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
@@ -222,19 +223,50 @@ class _SupportPageState extends ConsumerState<SupportPage>
     );
   }
 
-  Widget _emptyState(bool isDark) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Text(
-        ref.read(stringsProvider)('support.empty'),
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: isDark ? AppColors.darkMuted : AppColors.lightMuted,
-          fontWeight: FontWeight.w600,
+  Widget _emptyState(bool isDark) {
+    final s = ref.read(stringsProvider);
+    final topics = s(
+      'support.topics',
+    ).split('|').where((e) => e.trim().isNotEmpty).toList();
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              s('support.empty'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isDark ? AppColors.darkMuted : AppColors.lightMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final t in topics)
+                  AppleFilterChip(
+                    label: t,
+                    selected: false,
+                    onTap: () {
+                      _input
+                        ..text = '$t: '
+                        ..selection = TextSelection.collapsed(
+                          offset: t.length + 2,
+                        );
+                    },
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _bubble(SupportMessage m, bool isDark) {
     final mine = _isMine(m);

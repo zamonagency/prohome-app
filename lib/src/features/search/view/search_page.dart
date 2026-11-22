@@ -61,25 +61,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Timer? _debounce;
   List<String> _recentSearches = [];
 
-  static const _popularTags = [
-    'Toshkent',
-    'Kvartira',
-    'Ijara',
-    'Hovli uy',
-    'Santexnik',
-    'Elektrik',
-    'Malyar',
-    'Kafelchi',
-    'Yangi bino',
-    'Ofis',
-  ];
+  List<String> get _popularTags => ref
+      .read(stringsProvider)('search.popular_list')
+      .split('|')
+      .where((e) => e.trim().isNotEmpty)
+      .toList();
 
   @override
   void initState() {
     super.initState();
     _query = widget.initialQuery?.trim() ?? '';
     _ctrl.addListener(_onCtrlChanged);
-    _loadHistory();
+    if (_query.length >= 2) {
+      unawaited(_saveHistory(_query));
+    } else {
+      unawaited(_loadHistory());
+    }
   }
 
   void _onCtrlChanged() {

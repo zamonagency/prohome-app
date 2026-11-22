@@ -1,9 +1,10 @@
+import '../../core/utils/formatters.dart';
 import 'paginated.dart';
 
 class AppLocation {
   factory AppLocation.fromJson(Map<String, dynamic> j) => AppLocation(
     id: asInt(j['id']) ?? 0,
-    name: asString(j['name']),
+    name: cleanServerText(asString(j['name'])),
     type: j['type']?.toString(),
     parentId: asInt(j['parentId']),
   );

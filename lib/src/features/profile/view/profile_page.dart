@@ -303,8 +303,8 @@ class ProfilePage extends ConsumerWidget {
           _AppleInsetGroup(
             children: [
               _AppleListTile(
-                icon: CupertinoIcons.chat_bubble_2_fill,
-                iconColor: AppColors.info,
+                icon: CupertinoIcons.paperplane_fill,
+                iconColor: AppColors.telegram,
                 title: s('profile.feedback'),
                 onTap: () => openUrlExternal(context, _feedbackGroupUrl),
               ),
@@ -340,7 +340,7 @@ class ProfilePage extends ConsumerWidget {
                           child: Text(
                             '${s('profile.about_version').replaceAll('{version}', info.version).replaceAll('{build}', info.buildNumber)}\n\n'
                             '${s('home.brand_tagline')}\n\n'
-                            '© 2026 ProHome. Barcha huquqlar himoyalangan.',
+                            '© ${DateTime.now().year} ProHome. ${s('profile.rights')}',
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -679,6 +679,9 @@ class _AppleSettingsGroup extends ConsumerWidget {
             currencies,
             settings.currency,
             ctrl.setCurrency,
+            footer: s(
+              'profile.currency_rate_note',
+            ).replaceAll('{rate}', moneyUzsLabel(settings.usdRate)),
           ),
         ),
       ],
@@ -690,14 +693,16 @@ class _AppleSettingsGroup extends ConsumerWidget {
     String title,
     Map<T, String> options,
     T current,
-    void Function(T) onSelect,
-  ) {
+    void Function(T) onSelect, {
+    String? footer,
+  }) {
     Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute<void>(
         builder: (ctx) => _OptionsPickerPage<T>(
           title: title,
           options: options,
           current: current,
+          footer: footer,
           onSelect: (val) {
             onSelect(val);
             Navigator.of(ctx).pop();
@@ -714,7 +719,10 @@ class _OptionsPickerPage<T> extends StatelessWidget {
     required this.options,
     required this.current,
     required this.onSelect,
+    this.footer,
   });
+
+  final String? footer;
 
   final String title;
   final Map<T, String> options;
@@ -733,9 +741,9 @@ class _OptionsPickerPage<T> extends StatelessWidget {
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Tooltip(
-            message: 'Orqaga',
-            child: Icon(CupertinoIcons.chevron_back, size: 24),
+          child: Tooltip(
+            message: stringsOf(context)('common.back'),
+            child: const Icon(CupertinoIcons.chevron_back, size: 24),
           ),
         ),
       ),
@@ -795,6 +803,17 @@ class _OptionsPickerPage<T> extends StatelessWidget {
                 ],
               ),
             ),
+            if (footer != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Text(
+                  footer!,
+                  style: TextStyle(
+                    color: context.muted,
+                    fontSize: AppFontSize.footnote,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

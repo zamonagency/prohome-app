@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/utils/formatters.dart';
 
 class AppNotification {
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
     id: asInt(j['id']) ?? 0,
-    title: asString(j['title'], asString(j['heading'])),
-    body: asString(j['body'], asString(j['message'], asString(j['content']))),
+    title: cleanServerText(asString(j['title'], asString(j['heading']))),
+    body: cleanServerText(
+      asString(j['body'], asString(j['message'], asString(j['content']))),
+    ),
     category: j['category']?.toString(),
     isRead: asBool(j['isRead'] ?? j['read']),
     createdAt: j['createdAt']?.toString(),

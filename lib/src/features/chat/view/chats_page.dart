@@ -150,7 +150,11 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
           : _items.isEmpty
           ? EmptyView(
               imagePath: AppIllustrations.chat,
-              message: s('chat.empty'),
+              message: s('chat.empty_hint'),
+              action: EmptyAction(
+                label: s('chat.find_masters'),
+                onTap: () => context.push(Routes.masters),
+              ),
             )
           : RefreshIndicator.adaptive(
               onRefresh: () => _load(refresh: true),

@@ -9,6 +9,7 @@ import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/card_grid.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/paged_list.dart';
+import '../../../common/widgets/state_views.dart';
 import '../newbuild_repository.dart';
 import '../widgets/room_card.dart';
 
@@ -122,36 +123,40 @@ class _NewBuildsPageState extends ConsumerState<NewBuildsPage> {
                 ? const SizedBox.shrink()
                 : SizedBox(
                     height: 38,
-                    child: ListView(
-                      physics: const BouncingScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: AppleFilterChip(
-                            dense: true,
-                            label: s('common.all'),
-                            selected: _projectId == null,
-                            onTap: () => setState(() => _projectId = null),
-                          ),
-                        ),
-                        ...list.map(
-                          (p) => Padding(
+                    child: EdgeFade(
+                      child: ListView(
+                        physics: const BouncingScrollPhysics(),
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        children: [
+                          Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: AppleFilterChip(
                               dense: true,
-                              label: p.name,
-                              selected: _projectId == p.id,
-                              onTap: () => setState(
-                                () => _projectId = _projectId == p.id
-                                    ? null
-                                    : p.id,
+                              label: s('common.all'),
+                              selected: _projectId == null,
+                              onTap: () => setState(() => _projectId = null),
+                            ),
+                          ),
+                          ...list.map(
+                            (p) => Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: AppleFilterChip(
+                                dense: true,
+                                label: p.name,
+                                selected: _projectId == p.id,
+                                onTap: () => setState(
+                                  () => _projectId = _projectId == p.id
+                                      ? null
+                                      : p.id,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
             orElse: () => const SizedBox.shrink(),
@@ -171,6 +176,7 @@ class _NewBuildsPageState extends ConsumerState<NewBuildsPage> {
                   .rooms(
                     page: page,
                     projectId: _projectId,
+                    status: 'EMPTY',
                     search: _query.isEmpty ? null : _query,
                   ),
               itemBuilder: (_, room, _) => RoomCard(room: room, s: s),

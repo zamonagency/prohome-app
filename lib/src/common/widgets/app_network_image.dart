@@ -170,8 +170,8 @@ class _Placeholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final bgColors = dark
-        ? const [Color(0xFF1E222D), Color(0xFF151821)]
-        : const [Color(0xFFF7F8FA), Color(0xFFEBEFF4)];
+        ? const [AppColors.darkSurfaceAlt, AppColors.darkSurface]
+        : const [AppColors.lightBg, Color(0xFFE9E9EE)];
     final compact =
         (height != null && height! < 65) || (width != null && width! < 65);
 
@@ -237,7 +237,7 @@ class _Placeholder extends StatelessWidget {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: (dark ? const Color(0xFF282E3D) : Colors.white)
+                          color: (dark ? const Color(0xFF3A3A3C) : Colors.white)
                               .withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(

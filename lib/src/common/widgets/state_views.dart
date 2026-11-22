@@ -34,7 +34,7 @@ class EmptyView extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final img =
         imagePath ??
-        (icon == CupertinoIcons.tray ? AppIllustrations.emptyBox : null);
+        (icon == CupertinoIcons.tray ? AppIllustrations.emptyBox : icon);
 
     return Center(
       child: Padding(
@@ -42,22 +42,19 @@ class EmptyView extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (img != null)
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(
-                    alpha: context.isDark ? 0.18 : 0.12,
-                  ),
-                  shape: BoxShape.circle,
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(
+                  alpha: context.isDark ? 0.18 : 0.12,
                 ),
-                child: Center(
-                  child: Icon(img, size: 44, color: AppColors.primary),
-                ),
-              )
-            else
-              Icon(icon, size: 56, color: context.muted),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Icon(img, size: 44, color: AppColors.primary),
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
               message ?? s('common.empty'),
@@ -277,6 +274,59 @@ class InlineErrorRetry extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class EmptyAction extends StatelessWidget {
+  const EmptyAction({super.key, required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoButton(
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(14),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      onPressed: onTap,
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+          fontSize: AppFontSize.body,
+        ),
+      ),
+    );
+  }
+}
+
+class EdgeFade extends StatelessWidget {
+  const EdgeFade({super.key, required this.child, this.width = 28});
+  final Widget child;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final stop = c.maxWidth.isFinite && c.maxWidth > 0
+            ? (width / c.maxWidth).clamp(0.0, 0.3)
+            : 0.08;
+        return ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => LinearGradient(
+            colors: const [
+              Color(0xFFFFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0x00FFFFFF),
+            ],
+            stops: [0, 1 - stop, 1],
+          ).createShader(rect),
+          child: child,
+        );
+      },
     );
   }
 }

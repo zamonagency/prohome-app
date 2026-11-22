@@ -112,8 +112,8 @@ class _Content extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              MoneyText(
-                item.price,
+              PriceText(
+                item: item,
                 style: context.texts.headlineSmall?.copyWith(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w800,

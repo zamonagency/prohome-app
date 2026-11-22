@@ -37,7 +37,7 @@ final _estate = RealEstate.fromJson({
 final _master = Master.fromJson({
   'id': 2,
   'experience': 12,
-  'salary': 350000,
+  'salary': 3500000,
   'isFree': true,
   'likeCount': 120,
   'viewCount': 4500,
@@ -182,7 +182,21 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
-        testWidgets('MasterCard full width', (tester) async {
+        testWidgets('MasterGridCard in grid tile', (tester) async {
+        final tileWidth = (width - 32 - 14) / 2;
+        await pumpAt(
+          tester,
+          scale,
+          SizedBox(
+            width: tileWidth,
+            height: tileWidth / 0.92 + 132 * (scale > 1 ? scale : 1),
+            child: MasterGridCard(master: _master),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('MasterCard full width', (tester) async {
           await pumpAt(
             tester,
             scale,

@@ -115,7 +115,7 @@ class RoomCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            room.projectAddress,
+                            capitalizeWords(room.projectAddress),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

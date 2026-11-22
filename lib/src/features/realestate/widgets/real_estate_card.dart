@@ -98,8 +98,8 @@ class RealEstateCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MoneyText(
-                    item.price,
+                  PriceText(
+                    item: item,
                     style: context.texts.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: context.primaryText,
@@ -124,7 +124,9 @@ class RealEstateCard extends ConsumerWidget {
                       if (item.areaSize > 0) _mini(formatArea(item.areaSize)),
                       if (item.floor != null)
                         _mini(
-                          '${item.floor}/${item.totalFloors ?? '—'} ${s('estate.floor')}',
+                          item.totalFloors != null
+                              ? '${item.floor}/${item.totalFloors} ${s('estate.floor')}'
+                              : '${item.floor}-${s('estate.floor')}',
                         ),
                     ],
                   ),
@@ -228,16 +230,29 @@ class RealEstateMiniCard extends ConsumerWidget {
                   aspectRatio: 16 / 10,
                   child: AppNetworkImage(raw: item.cover),
                 ),
-                if (item.isBoosted)
-                  const Positioned(
-                    left: 8,
-                    top: 8,
-                    child: TopBadge(dense: true),
-                  ),
+                Positioned(
+                  left: 8,
+                  top: 8,
+                  child: item.isBoosted
+                      ? const TopBadge(dense: true)
+                      : Pill(
+                          label: dealLabel(item.dealType, s),
+                          filled: true,
+                          color: item.isRent
+                              ? AppColors.accent
+                              : AppColors.primary,
+                          dense: true,
+                        ),
+                ),
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: FavoriteButton(kind: FavKind.estate, id: item.id),
+                ),
                 if (item.isNew)
                   Positioned(
-                    right: 8,
-                    top: 8,
+                    left: 8,
+                    bottom: 8,
                     child: Pill(
                       label: s('badge.new'),
                       filled: true,
@@ -253,8 +268,8 @@ class RealEstateMiniCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MoneyText(
-                    item.price,
+                  PriceText(
+                    item: item,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: context.primaryText,
@@ -399,6 +414,40 @@ class _ActionScaleButton extends StatelessWidget {
         ),
         child: Icon(icon, size: compact ? 15 : 18, color: color),
       ),
+    );
+  }
+}
+
+class PriceText extends StatelessWidget {
+  const PriceText({super.key, required this.item, this.style});
+  final RealEstate item;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = stringsOf(context);
+    final hasPrice = item.price > 0;
+    final suffix = !item.isRent || !hasPrice
+        ? null
+        : (item.propertyType == 'DAILY_RENTAL'
+              ? s('estate.per_day')
+              : s('estate.per_month'));
+    if (suffix == null) return MoneyText(item.price, style: style);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Flexible(child: MoneyText(item.price, style: style)),
+        Text(
+          ' / $suffix',
+          style: (style ?? const TextStyle()).copyWith(
+            fontWeight: FontWeight.w500,
+            fontSize: (style?.fontSize ?? 14) * 0.8,
+            color: context.muted,
+          ),
+        ),
+      ],
     );
   }
 }

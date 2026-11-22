@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -192,6 +194,7 @@ class DevicesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
+    final myToken = ref.watch(_currentFcmTokenProvider).value;
     return Scaffold(
       appBar: AppBar(title: Text(s('account.devices'))),
       body: _asyncList<ActiveDevice>(
@@ -225,13 +228,28 @@ class DevicesPage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        label,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              label,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          if (_isCurrentDevice(d, myToken)) ...[
+                            const SizedBox(width: 8),
+                            Pill(
+                              label: s('account.this_device'),
+                              color: AppColors.success,
+                              dense: true,
+                            ),
+                          ],
+                        ],
                       ),
                       Text(
-                        '${s('account.device_since')} ${formatDate(d.createdAt?.toIso8601String())}'
-                        '${d.tokenPreview != null ? '  ·  ${d.tokenPreview}' : ''}',
+                        '${s('account.device_since')} ${formatDate(d.createdAt?.toIso8601String())}',
                         style: TextStyle(
                           color: context.muted,
                           fontSize: AppFontSize.footnote,
@@ -263,6 +281,10 @@ class MyBoostsPage extends ConsumerWidget {
         empty: EmptyView(
           icon: CupertinoIcons.bolt,
           message: s('account.boosts_empty'),
+          action: EmptyAction(
+            label: s('wallet.my_listings'),
+            onTap: () => context.push('${Routes.estates}?mine=1'),
+          ),
         ),
         item: (b) {
           final (icon, label, route) = switch (b.entityType) {
@@ -364,6 +386,10 @@ class MyReviewsPage extends ConsumerWidget {
         empty: EmptyView(
           icon: CupertinoIcons.star,
           message: s('account.my_reviews_empty'),
+          action: EmptyAction(
+            label: s('chat.find_masters'),
+            onTap: () => context.push(Routes.masters),
+          ),
         ),
         item: (r) {
           final id = int.tryParse('${r['id']}') ?? 0;
@@ -466,4 +492,21 @@ class MyReviewsPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+final _currentFcmTokenProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
+  try {
+    // ignore: deprecated_member_use
+    return await FirebaseMessaging.instance.getToken();
+  } catch (_) {
+    return null;
+  }
+});
+
+bool _isCurrentDevice(ActiveDevice d, String? token) {
+  final preview = d.tokenPreview?.replaceAll('.', '').replaceAll('…', '');
+  if (token == null || preview == null || preview.length < 4) return false;
+  return token.endsWith(preview) || token.startsWith(preview);
 }

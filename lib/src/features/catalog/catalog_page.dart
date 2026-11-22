@@ -52,14 +52,6 @@ class CatalogPage extends ConsumerWidget {
         s('cat.desc_jobs'),
       ),
       (
-        CupertinoIcons.chart_bar_alt_fill,
-        s('cat.companies'),
-        Routes.companies,
-        AppColors.teal,
-        AppIllustrations.repair,
-        s('cat.desc_companies'),
-      ),
-      (
         CupertinoIcons.news_solid,
         s('cat.news'),
         Routes.news,

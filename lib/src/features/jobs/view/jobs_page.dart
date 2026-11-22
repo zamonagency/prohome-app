@@ -9,6 +9,7 @@ import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/card_grid.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/paged_list.dart';
+import '../../../common/widgets/state_views.dart';
 import '../../masters/master_repository.dart';
 import '../../realestate/real_estate_repository.dart' show GeoBounds;
 import '../job_repository.dart';
@@ -146,41 +147,43 @@ class _JobsPageState extends ConsumerState<JobsPage> {
                     ? const SizedBox.shrink()
                     : SizedBox(
                         height: 38,
-                        child: ListView(
-                          physics: const BouncingScrollPhysics(),
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              child: AppleFilterChip(
-                                dense: true,
-                                label: s('common.all'),
-                                selected: _skillTypeId == null,
-                                onTap: () =>
-                                    setState(() => _skillTypeId = null),
-                              ),
-                            ),
-                            ...types.map(
-                              (st) => Padding(
+                        child: EdgeFade(
+                          child: ListView(
+                            physics: const BouncingScrollPhysics(),
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            children: [
+                              Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 4,
                                 ),
                                 child: AppleFilterChip(
                                   dense: true,
-                                  label: st.name,
-                                  selected: _skillTypeId == st.id,
-                                  onTap: () => setState(
-                                    () => _skillTypeId = _skillTypeId == st.id
-                                        ? null
-                                        : st.id,
+                                  label: s('common.all'),
+                                  selected: _skillTypeId == null,
+                                  onTap: () =>
+                                      setState(() => _skillTypeId = null),
+                                ),
+                              ),
+                              ...types.map(
+                                (st) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: AppleFilterChip(
+                                    dense: true,
+                                    label: st.name,
+                                    selected: _skillTypeId == st.id,
+                                    onTap: () => setState(
+                                      () => _skillTypeId = _skillTypeId == st.id
+                                          ? null
+                                          : st.id,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                 orElse: () => const SizedBox.shrink(),

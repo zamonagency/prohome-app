@@ -137,7 +137,8 @@ class WalletTxTile extends ConsumerWidget {
       ),
       subtitle: Text(
         [
-          if ((tx.description ?? '').isNotEmpty) tx.description!,
+          if ((tx.description ?? '').isNotEmpty)
+            cleanServerText(tx.description!),
           formatDateTime(tx.createdAt),
         ].join('\n'),
         maxLines: 2,

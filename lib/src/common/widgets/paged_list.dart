@@ -20,6 +20,7 @@ class AppPagedList<T> extends ConsumerStatefulWidget {
     this.emptyMessage,
     this.emptyIcon = CupertinoIcons.tray,
     this.emptyImage,
+    this.emptyAction,
   });
 
   final PageFetcher<T> fetch;
@@ -31,6 +32,7 @@ class AppPagedList<T> extends ConsumerStatefulWidget {
   final String? emptyMessage;
   final IconData emptyIcon;
   final IconData? emptyImage;
+  final Widget? emptyAction;
 
   @override
   ConsumerState<AppPagedList<T>> createState() => AppPagedListState<T>();
@@ -142,6 +144,7 @@ class AppPagedListState<T> extends ConsumerState<AppPagedList<T>> {
               icon: widget.emptyIcon,
               imagePath: widget.emptyImage,
               message: widget.emptyMessage,
+              action: widget.emptyAction,
             ),
           ),
         ],

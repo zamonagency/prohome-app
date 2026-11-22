@@ -182,23 +182,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         title: Text(s('profile.notifications')),
         actions: [
           if (authed)
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              minimumSize: const Size(0, 32),
+            IconButton(
+              tooltip: s('notif.mark_all_read'),
+              icon: Icon(
+                CupertinoIcons.checkmark_alt_circle,
+                color: context.primaryText,
+              ),
               onPressed: () async {
                 unawaited(HapticFeedback.lightImpact());
                 await ref.read(notificationsRepositoryProvider).markAllRead();
                 ref.invalidate(unreadCountProvider);
                 await _load(refresh: true);
               },
-              child: Text(
-                s('notif.mark_all_read'),
-                style: TextStyle(
-                  color: context.primaryText,
-                  fontSize: AppFontSize.footnote,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ),
         ],
       ),

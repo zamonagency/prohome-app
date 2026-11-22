@@ -39,3 +39,8 @@ String moneyOf(dynamic value, AppSettings s) => money(
   rate: s.usdRate,
   lang: s.lang,
 );
+
+String moneyUzsOf(num sum, AppSettings s) {
+  final rate = s.usdRate <= 0 ? 12900 : s.usdRate;
+  return moneyOf(sum / rate, s);
+}

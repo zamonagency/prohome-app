@@ -35,16 +35,24 @@ class StatCounters extends StatelessWidget {
       children: [
         Icon(CupertinoIcons.eye, size: size + 2, color: context.muted),
         const SizedBox(width: 3),
-        Text(
-          '$viewCount',
-          style: TextStyle(fontSize: size, color: context.muted),
+        Flexible(
+          child: Text(
+            '$viewCount',
+            maxLines: 1,
+            overflow: TextOverflow.clip,
+            style: TextStyle(fontSize: size, color: context.muted),
+          ),
         ),
         const SizedBox(width: 10),
         Icon(CupertinoIcons.heart_fill, size: size + 1, color: context.muted),
         const SizedBox(width: 3),
-        Text(
-          '$likeCount',
-          style: TextStyle(fontSize: size, color: context.muted),
+        Flexible(
+          child: Text(
+            '$likeCount',
+            maxLines: 1,
+            overflow: TextOverflow.clip,
+            style: TextStyle(fontSize: size, color: context.muted),
+          ),
         ),
       ],
     );
@@ -138,12 +146,16 @@ class Pill extends StatelessWidget {
             Icon(icon, size: dense ? 11 : 13, color: filled ? Colors.white : c),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: dense ? 10.5 : 12,
-              fontWeight: FontWeight.w600,
-              color: filled ? Colors.white : c,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: dense ? AppFontSize.caption2 : AppFontSize.caption,
+                fontWeight: FontWeight.w600,
+                color: filled ? Colors.white : c,
+              ),
             ),
           ),
         ],

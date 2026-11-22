@@ -58,6 +58,13 @@ String formatDate(String? iso) {
   return DateFormat('dd.MM.yyyy').format(d.toLocal());
 }
 
+String formatTime(String? iso) {
+  if (iso == null || iso.isEmpty) return '';
+  final d = DateTime.tryParse(iso);
+  if (d == null) return '';
+  return DateFormat('HH:mm').format(d.toLocal());
+}
+
 String formatDateTime(String? iso) {
   if (iso == null || iso.isEmpty) return '';
   final d = DateTime.tryParse(iso);
@@ -80,3 +87,22 @@ extension StringCap on String {
   String get capitalized =>
       isEmpty ? this : '${this[0].toUpperCase()}${substring(1)}';
 }
+
+String capitalizeWords(String v) => v
+    .split(' ')
+    .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+    .join(' ');
+
+String cleanServerText(String v) => v
+    .replaceAllMapped(
+      RegExp(r'(\d+)-kunlik strike', caseSensitive: false),
+      (m) => '${m[1]} kun ketma-ket',
+    )
+    .replaceAll(RegExp(r'\bstrike\b', caseSensitive: false), 'ketma-ketlik')
+    .replaceAllMapped(
+      RegExp(r"([A-Za-z])'([A-Za-z])"),
+      (m) => '${m[1]}${'oOgG'.contains(m[1]!) ? '‘' : '’'}${m[2]}',
+    );
+
+String moneyUzsLabel(double rate) =>
+    _priceFmt.format(rate.round()).replaceAll(',', ' ');

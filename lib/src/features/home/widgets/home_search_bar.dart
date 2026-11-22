@@ -40,8 +40,15 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
 
   void _submit() {
     final q = _ctrl.text.trim();
-    if (q.isEmpty) return;
-    context.push('${Routes.search}?q=${Uri.encodeComponent(q)}');
+    FocusScope.of(context).unfocus();
+    _ctrl.clear();
+    unawaited(
+      context.push(
+        q.isEmpty
+            ? Routes.search
+            : '${Routes.search}?q=${Uri.encodeComponent(q)}',
+      ),
+    );
   }
 
   Future<void> _openFilter() async {

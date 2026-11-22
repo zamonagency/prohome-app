@@ -9,6 +9,7 @@ import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/card_grid.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/paged_list.dart';
+import '../../../common/widgets/state_views.dart';
 import '../master_model.dart';
 import '../master_repository.dart';
 import '../widgets/master_card.dart';
@@ -140,56 +141,58 @@ class _MastersPageState extends ConsumerState<MastersPage> {
           ),
           SizedBox(
             height: 38,
-            child: ListView(
-              physics: const BouncingScrollPhysics(),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: AppleFilterChip(
-                    dense: true,
-                    label: s('master.free_now'),
-                    selected: _onlyFree,
-                    icon: CupertinoIcons.sparkles,
-                    onTap: () => setState(() => _onlyFree = !_onlyFree),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: AppleFilterChip(
-                    dense: true,
-                    label: s('master.team'),
-                    selected: _workType == MasterWorkType.team,
-                    icon: CupertinoIcons.person_2_fill,
-                    onTap: () => setState(
-                      () => _workType = _workType == MasterWorkType.team
-                          ? null
-                          : MasterWorkType.team,
+            child: EdgeFade(
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: AppleFilterChip(
+                      dense: true,
+                      label: s('master.free_now'),
+                      selected: _onlyFree,
+                      icon: CupertinoIcons.sparkles,
+                      onTap: () => setState(() => _onlyFree = !_onlyFree),
                     ),
                   ),
-                ),
-                ...skillTypes.maybeWhen(
-                  data: (list) => list
-                      .map(
-                        (t) => Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: AppleFilterChip(
-                            dense: true,
-                            label: t.name,
-                            selected: _skillTypeId == t.id,
-                            onTap: () => setState(
-                              () => _skillTypeId = _skillTypeId == t.id
-                                  ? null
-                                  : t.id,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: AppleFilterChip(
+                      dense: true,
+                      label: s('master.team'),
+                      selected: _workType == MasterWorkType.team,
+                      icon: CupertinoIcons.person_2_fill,
+                      onTap: () => setState(
+                        () => _workType = _workType == MasterWorkType.team
+                            ? null
+                            : MasterWorkType.team,
+                      ),
+                    ),
+                  ),
+                  ...skillTypes.maybeWhen(
+                    data: (list) => list
+                        .map(
+                          (t) => Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: AppleFilterChip(
+                              dense: true,
+                              label: t.name,
+                              selected: _skillTypeId == t.id,
+                              onTap: () => setState(
+                                () => _skillTypeId = _skillTypeId == t.id
+                                    ? null
+                                    : t.id,
+                              ),
                             ),
                           ),
-                        ),
-                      )
-                      .toList(),
-                  orElse: () => const <Widget>[],
-                ),
-              ],
+                        )
+                        .toList(),
+                    orElse: () => const <Widget>[],
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 6),
