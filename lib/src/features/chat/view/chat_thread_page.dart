@@ -19,6 +19,7 @@ import '../../account/account_pages.dart';
 import '../../auth/auth_controller.dart';
 import '../chat_model.dart';
 import '../chat_repository.dart';
+import '../chat_socket.dart';
 
 class ChatThreadPage extends ConsumerStatefulWidget {
   const ChatThreadPage({super.key, required this.chatId, this.title});
@@ -52,6 +53,36 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     _scroll.addListener(_onScroll);
     _load();
     _startPolling();
+    _listenSocket();
+  }
+
+  StreamSubscription<ChatSocketEvent>? _socketSub;
+  ChatSocket? _socket;
+
+  void _listenSocket() {
+    final socket = ref.read(chatSocketProvider);
+    if (socket == null) return;
+    _socket = socket;
+    socket.connected.addListener(_startPolling);
+    _socketSub = socket.events.listen((e) {
+      if (!mounted) return;
+      if (e.chatId != null && e.chatId != widget.chatId) return;
+      final raw = e.message;
+      if (raw != null && e.chatId == widget.chatId) {
+        try {
+          final msg = ChatMessage.fromJson(raw);
+          if (msg.id != 0) {
+            final isNew = !_messages.any((m) => m.id == msg.id);
+            if (isNew) {
+              setState(() => _messages.add(msg));
+              _jumpToEnd();
+            }
+            return;
+          }
+        } catch (_) {}
+      }
+      unawaited(_pollSilent());
+    });
   }
 
   void _onScroll() {
@@ -69,6 +100,8 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     _scroll.removeListener(_onScroll);
     WidgetsBinding.instance.removeObserver(this);
     _pollTimer?.cancel();
+    unawaited(_socketSub?.cancel());
+    _socket?.connected.removeListener(_startPolling);
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -86,8 +119,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
 
   void _startPolling() {
     _pollTimer?.cancel();
+    final live = _socket?.connected.value ?? false;
     _pollTimer = Timer.periodic(
-      const Duration(seconds: 4),
+      Duration(seconds: live ? 20 : 4),
       (_) => _pollSilent(),
     );
   }

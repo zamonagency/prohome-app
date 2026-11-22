@@ -16,6 +16,7 @@ import '../../../core/utils/time_ago.dart';
 import '../../auth/auth_controller.dart';
 import '../chat_model.dart';
 import '../chat_repository.dart';
+import '../chat_socket.dart';
 
 final myChatsProvider = FutureProvider.autoDispose<List<Chat>>((ref) async {
   if (!ref.watch(isAuthenticatedProvider)) return <Chat>[];
@@ -31,6 +32,8 @@ class ChatsPage extends ConsumerStatefulWidget {
 }
 
 class _ChatsPageState extends ConsumerState<ChatsPage> {
+  StreamSubscription<ChatSocketEvent>? _socketSub;
+
   final _scroll = ScrollController();
   final List<Chat> _items = [];
   int _page = 1;
@@ -42,12 +45,16 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
   @override
   void initState() {
     super.initState();
+    _socketSub = ref.read(chatSocketProvider)?.events.listen((_) {
+      if (mounted) unawaited(_load(refresh: true));
+    });
     _scroll.addListener(_onScroll);
     _load(refresh: true);
   }
 
   @override
   void dispose() {
+    unawaited(_socketSub?.cancel());
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
     super.dispose();
