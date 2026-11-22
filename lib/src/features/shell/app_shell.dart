@@ -47,44 +47,53 @@ class AppShell extends ConsumerWidget {
       (CupertinoIcons.person, CupertinoIcons.person_fill, s('nav.profile')),
     ];
 
-    return Scaffold(
-      extendBody: true,
-      body: child,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
-            height: 64,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E1E22) : Colors.white,
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : const Color(0xFFEBEBF0),
+    return PopScope(
+      canPop: currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || currentIndex == 0) return;
+        context.go(_tabs[0]);
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: child,
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+              height: 64,
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1E1E22) : Colors.white,
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: isDark
+                      ? AppColors.darkBorder
+                      : const Color(0xFFEBEBF0),
+                ),
               ),
-            ),
-            child: Row(
-              children: List.generate(items.length, (i) {
-                final isSelected = i == currentIndex;
-                final it = items[i];
-                return Expanded(
-                  child: _AppleTabBarItem(
-                    icon: isSelected ? it.$2 : it.$1,
-                    label: it.$3,
-                    isSelected: isSelected,
-                    onTap: () {
-                      if (i == currentIndex) {
+              child: Row(
+                children: List.generate(items.length, (i) {
+                  final isSelected = i == currentIndex;
+                  final it = items[i];
+                  return Expanded(
+                    child: _AppleTabBarItem(
+                      icon: isSelected ? it.$2 : it.$1,
+                      label: it.$3,
+                      isSelected: isSelected,
+                      onTap: () {
+                        if (i == currentIndex) {
+                          HapticFeedback.selectionClick();
+                          ref.read(tabReselectProvider.notifier).reselect(i);
+                          return;
+                        }
                         HapticFeedback.selectionClick();
-                        ref.read(tabReselectProvider.notifier).reselect(i);
-                        return;
-                      }
-                      HapticFeedback.selectionClick();
-                      context.go(_tabs[i]);
-                    },
-                  ),
-                );
-              }),
+                        context.go(_tabs[i]);
+                      },
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
         ),

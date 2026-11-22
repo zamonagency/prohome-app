@@ -1,10 +1,12 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/utils/translit.dart';
 import 'master_model.dart';
 
 class MasterRepository {
@@ -18,13 +20,13 @@ class MasterRepository {
     int? skillTypeId,
     bool? onlyFree,
     MasterWorkType? workType,
-  }) async {
+  }) => searchInBothScripts(search, (q) async {
     final res = await _api.get(
       '/masters',
       query: {
         'page': page,
         'limit': limit,
-        if (search?.isNotEmpty ?? false) 'search': search,
+        if (q?.isNotEmpty ?? false) 'search': q,
         'skillTypeId': ?skillTypeId,
         if (onlyFree ?? false) 'isFree': true,
         if (workType != null)
@@ -32,7 +34,7 @@ class MasterRepository {
       },
     );
     return Paginated.parse(res, Master.fromJson);
-  }
+  }, (m) => m.id);
 
   Future<Master> byId(int id) async {
     final res = await _api.get('/masters/$id');

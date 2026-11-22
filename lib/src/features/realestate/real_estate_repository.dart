@@ -8,6 +8,7 @@ import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/utils/translit.dart';
 import 'real_estate_model.dart';
 
 class RealEstateFilter {
@@ -162,13 +163,18 @@ class RealEstateRepository {
     int page = 1,
     int limit = 20,
     RealEstateFilter filter = const RealEstateFilter(),
-  }) async {
+  }) => searchInBothScripts(filter.search, (q) async {
     final res = await _api.get(
       '/real-estates',
-      query: {'page': page, 'limit': limit, ...filter.toQuery()},
+      query: {
+        'page': page,
+        'limit': limit,
+        ...filter.toQuery(),
+        if (q?.isNotEmpty ?? false) 'search': q,
+      },
     );
     return Paginated.parse(res, RealEstate.fromJson);
-  }
+  }, (e) => e.id);
 
   Future<Paginated<RealEstate>> mapSearch({
     int page = 1,

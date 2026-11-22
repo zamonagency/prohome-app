@@ -164,7 +164,7 @@ Future<void> openImageViewer(
   int initialIndex,
 ) {
   if (images.isEmpty) return Future.value();
-  return Navigator.of(context).push(
+  return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute(
       builder: (_) => _FullScreenGallery(
         images: images,

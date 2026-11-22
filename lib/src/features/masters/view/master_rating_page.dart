@@ -1,7 +1,7 @@
 part of 'master_detail_page.dart';
 
 void _openRatingDialog(BuildContext context, WidgetRef ref, int masterId) {
-  Navigator.of(context).push(
+  Navigator.of(context, rootNavigator: true).push(
     CupertinoPageRoute<void>(
       builder: (ctx) => MasterRatingPage(masterId: masterId, ref: ref),
     ),

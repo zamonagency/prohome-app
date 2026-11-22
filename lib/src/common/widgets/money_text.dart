@@ -5,16 +5,23 @@ import '../../app/settings_controller.dart';
 import '../../core/utils/formatters.dart';
 
 class MoneyText extends ConsumerWidget {
-  const MoneyText(this.value, {super.key, this.style});
+  const MoneyText(this.value, {super.key, this.style}) : inUzs = false;
+
+  const MoneyText.uzs(this.value, {super.key, this.style}) : inUzs = true;
+
   final dynamic value;
   final TextStyle? style;
+
+  final bool inUzs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
+    final rate = s.usdRate <= 0 ? 12900 : s.usdRate;
+    final n = value is num ? value as num : num.tryParse('$value');
     return Text(
       money(
-        value,
+        inUzs && n != null ? n / rate : value,
         usd: s.currency == AppCurrency.usd,
         rate: s.usdRate,
         lang: s.lang,

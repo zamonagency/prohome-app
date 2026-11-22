@@ -177,10 +177,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: Routes.chats,
-            pageBuilder: (c, s) => const NoTransitionPage(child: ChatsPage()),
-          ),
-          GoRoute(
             path: Routes.profile,
             pageBuilder: (c, s) => const NoTransitionPage(
               child: ScrollToTopOnReselect(tab: 4, child: ProfilePage()),
@@ -189,6 +185,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
+      GoRoute(
+        path: Routes.chats,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const ChatsPage(),
+      ),
       GoRoute(
         path: Routes.search,
         parentNavigatorKey: _rootKey,

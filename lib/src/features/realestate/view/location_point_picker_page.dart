@@ -22,7 +22,7 @@ class LocationPointPickerPage extends ConsumerStatefulWidget {
     LatLng? initial,
     LatLng? approximate,
   }) {
-    return Navigator.of(context).push<LatLng>(
+    return Navigator.of(context, rootNavigator: true).push<LatLng>(
       CupertinoPageRoute(
         builder: (_) =>
             LocationPointPickerPage(initial: initial, approximate: approximate),

@@ -91,6 +91,9 @@ class _Body extends ConsumerWidget {
     final reviews = ref
         .watch(masterRatingsListProvider(master.id))
         .maybeWhen(data: (page) => page.items, orElse: () => master.ratings);
+    final avgRating = reviews.isEmpty
+        ? master.avgRating
+        : reviews.fold<int>(0, (a, r) => a + r.rating) / reviews.length;
     final s = ref.watch(stringsProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final me = ref.watch(currentUserProvider);
@@ -249,8 +252,8 @@ class _Body extends ConsumerWidget {
               child: _StatCard(
                 icon: CupertinoIcons.star_fill,
                 iconColor: AppColors.amber,
-                title: master.avgRating > 0
-                    ? master.avgRating.toStringAsFixed(1)
+                title: avgRating > 0
+                    ? avgRating.toStringAsFixed(1)
                     : s('master.rating_new'),
                 subtitle: s('master.rating'),
               ),
@@ -283,10 +286,10 @@ class _Body extends ConsumerWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  '${s('job.budget')}: ',
+                  '${s('master.price')}: ',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                MoneyText(
+                MoneyText.uzs(
                   master.salary,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),

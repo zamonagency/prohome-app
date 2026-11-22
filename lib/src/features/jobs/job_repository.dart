@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/utils/translit.dart';
 import '../realestate/real_estate_repository.dart' show GeoBounds, GeoPoint;
 import 'job_model.dart';
 
@@ -18,20 +20,20 @@ class JobRepository {
     int? skillTypeId,
     GeoBounds? bbox,
     GeoPoint? near,
-  }) async {
+  }) => searchInBothScripts(search, (q) async {
     final res = await _api.get(
       '/jobs',
       query: {
         'page': page,
         'limit': limit,
-        if (search?.isNotEmpty ?? false) 'search': search,
+        if (q?.isNotEmpty ?? false) 'search': q,
         'skillTypeId': ?skillTypeId,
         if (bbox != null) ...bbox.toQuery(),
         if (near != null) ...near.toQuery(),
       },
     );
     return Paginated.parse(res, Job.fromJson);
-  }
+  }, (j) => j.id);
 
   Future<Job> byId(int id) async {
     final res = await _api.get('/jobs/$id');

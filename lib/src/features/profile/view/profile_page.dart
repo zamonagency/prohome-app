@@ -692,7 +692,7 @@ class _AppleSettingsGroup extends ConsumerWidget {
     T current,
     void Function(T) onSelect,
   ) {
-    Navigator.of(context).push(
+    Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute<void>(
         builder: (ctx) => _OptionsPickerPage<T>(
           title: title,

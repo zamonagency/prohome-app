@@ -200,6 +200,11 @@ class AppStrings {
       AppLang.ru: 'соток',
       AppLang.en: 'sotix',
     },
+    'master.price': {
+      AppLang.uz: 'Xizmat narxi',
+      AppLang.ru: 'Стоимость услуг',
+      AppLang.en: 'Service price',
+    },
     'common.retry': {
       AppLang.uz: 'Qayta urinish',
       AppLang.ru: 'Повторить',
