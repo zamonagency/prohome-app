@@ -396,10 +396,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                       }
                       final idx = _loadingOlder ? i - 1 : i;
                       final m = _messages[idx];
-                      final mine =
-                          me != null &&
-                          m.senderId == me.id &&
-                          m.senderType == 'USER';
+                      final mine = me != null && m.senderId == me.id;
                       final day = formatDate(m.createdAt);
                       final prevDay = idx > 0
                           ? formatDate(_messages[idx - 1].createdAt)
