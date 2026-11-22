@@ -133,7 +133,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                   horizontal: 24,
                   vertical: 12,
                 ),
-                onPressed: () => context.push(Routes.registerFlow),
+                onPressed: () => context.push(Routes.login),
                 child: Text(
                   s('auth.login'),
                   style: const TextStyle(

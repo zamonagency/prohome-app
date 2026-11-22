@@ -145,7 +145,7 @@ class ProfilePage extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
               onPressed: () {
                 HapticFeedback.lightImpact();
-                context.push(Routes.registerFlow);
+                context.push(Routes.login);
               },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -489,7 +489,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                 CupertinoButton(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(14),
-                  onPressed: () => context.push(Routes.registerFlow),
+                  onPressed: () => context.push(Routes.login),
                   child: Text(
                     s('auth.login'),
                     style: const TextStyle(
