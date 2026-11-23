@@ -15,6 +15,7 @@ import '../../masters/master_model.dart';
 import '../../masters/master_repository.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
+import 'auth_widgets.dart';
 
 part 'become_master_skill_widgets.dart';
 
@@ -27,7 +28,7 @@ class BecomeMasterPage extends ConsumerStatefulWidget {
 
 class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
     with FieldErrors {
-  final _phone = TextEditingController(text: '+998 ');
+  final _phone = TextEditingController();
   final _otp = TextEditingController();
   final _first = TextEditingController();
   final _last = TextEditingController();
@@ -60,7 +61,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
 
   Future<void> _sendOtp() async {
     final s = ref.read(stringsProvider);
-    final phone = normalizePhone(_phone.text);
+    final phone = normalizePhone('+998${_phone.text}');
     if (!isValidPhone(phone)) {
       showFieldError(_phone, s('become_master.enter_phone_valid'));
       return;
@@ -123,7 +124,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
         await ref
             .read(authControllerProvider.notifier)
             .registerAsMaster(
-              phone: normalizePhone(_phone.text),
+              phone: normalizePhone('+998${_phone.text}'),
               otp: _otp.text.trim(),
               firstName: _first.text.trim(),
               lastName: _last.text.trim(),
@@ -161,7 +162,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
   bool _isDirty() =>
       _skillType != null ||
       _selectedSkillIds.isNotEmpty ||
-      _phone.text.replaceAll(RegExp(r'\D'), '').length > 3 ||
+      _phone.text.trim().isNotEmpty ||
       [
         _otp,
         _first,
@@ -230,23 +231,13 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
             const SizedBox(height: 18),
 
             if (!authed) ...[
-              TextField(
+              ApplePhoneField(
                 controller: _phone,
                 enabled: !_otpSent,
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.telephoneNumber],
+                autofocus: false,
+                errorText: errorOf(_phone),
                 onChanged: (_) => clearFieldError(_phone),
                 onSubmitted: (_) => _sendOtp(),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
-                ],
-                decoration: InputDecoration(
-                  errorText: errorOf(_phone),
-                  labelText: s('auth.phone'),
-                  hintText: s('auth.phone_hint'),
-                  prefixIcon: const Icon(CupertinoIcons.phone),
-                ),
               ),
               const SizedBox(height: 10),
 

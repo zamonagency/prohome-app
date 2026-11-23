@@ -75,6 +75,15 @@ class _NewsPageState extends ConsumerState<NewsPage> {
                   .list(page: page, categoryId: _categoryId),
               itemBuilder: (_, post, _) => NewsCard(post: post),
               emptyImage: AppIllustrations.megaphone,
+              emptyMessage: _categoryId != null
+                  ? s('news.empty_category')
+                  : s('news.empty'),
+              emptyAction: _categoryId != null
+                  ? EmptyAction(
+                      label: s('common.all'),
+                      onTap: () => setState(() => _categoryId = null),
+                    )
+                  : null,
             ),
           ),
         ],

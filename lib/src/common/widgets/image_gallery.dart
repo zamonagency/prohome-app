@@ -224,7 +224,11 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
           minScale: 1,
           maxScale: 4,
           child: Center(
-            child: AppNetworkImage(raw: widget.images[i], fit: BoxFit.contain),
+            child: AppNetworkImage(
+              raw: widget.images[i],
+              fit: BoxFit.contain,
+              retryOnTap: true,
+            ),
           ),
         ),
       ),
@@ -238,6 +242,10 @@ class RoundedImage extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) =>
-      AppNetworkImage(raw: raw, height: height, radius: AppTheme.radius);
+  Widget build(BuildContext context) => AppNetworkImage(
+    raw: raw,
+    height: height,
+    radius: AppTheme.radius,
+    retryOnTap: true,
+  );
 }

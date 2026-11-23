@@ -60,7 +60,7 @@ class RealEstateCard extends ConsumerWidget {
             Stack(
               children: [
                 AspectRatio(
-                  aspectRatio: 16 / 10,
+                  aspectRatio: 16 / 9,
                   child: AppNetworkImage(raw: item.cover),
                 ),
                 Positioned(
@@ -159,15 +159,19 @@ class RealEstateCard extends ConsumerWidget {
                       ],
                     ),
                   ],
-                  const SizedBox(height: 6),
-                  StatCounters(
-                    viewCount: item.viewCount,
-                    likeCount: item.likeCount,
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCounters(
+                          viewCount: item.viewCount,
+                          likeCount: item.likeCount,
+                        ),
+                      ),
+                      if (item.contactPhone.isNotEmpty)
+                        _ActionIcons(item: item, compact: true),
+                    ],
                   ),
-                  if (item.contactPhone.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    _ActionIcons(item: item),
-                  ],
                 ],
               ),
             ),
@@ -262,69 +266,67 @@ class RealEstateMiniCard extends ConsumerWidget {
                   ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PriceText(
-                    item: item,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: context.primaryText,
-                      fontSize: AppFontSize.subhead,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PriceText(
+                      item: item,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: context.primaryText,
+                        fontSize: AppFontSize.subhead,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: AppFontSize.caption,
+                    const SizedBox(height: 2),
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: AppFontSize.caption,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Builder(
-                    builder: (context) {
-                      final area = formatArea(item.areaSize);
-                      final parts = [
-                        if (item.roomCount > 0)
-                          '${item.roomCount} ${s('estate.rooms')}',
-                        if (area.isNotEmpty) area,
-                        if (item.locationName.isNotEmpty) item.locationName,
-                      ];
-                      if (parts.isEmpty) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
-                        child: Text(
-                          parts.join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: AppFontSize.caption,
-                            color: context.muted,
+                    const SizedBox(height: 3),
+                    Builder(
+                      builder: (context) {
+                        final area = formatArea(item.areaSize);
+                        final parts = [
+                          if (item.roomCount > 0)
+                            '${item.roomCount} ${s('estate.rooms')}',
+                          if (area.isNotEmpty) area,
+                          if (item.locationName.isNotEmpty) item.locationName,
+                        ];
+                        if (parts.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(
+                            parts.join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: AppFontSize.caption,
+                              color: context.muted,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 4),
-                  StatCounters(
-                    viewCount: item.viewCount,
-                    likeCount: item.likeCount,
-                    size: 11,
-                  ),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    height: 28,
-                    child: item.contactPhone.isNotEmpty
-                        ? _ActionIcons(item: item, compact: true)
-                        : null,
-                  ),
-                ],
+                        );
+                      },
+                    ),
+                    const Spacer(),
+                    StatCounters(
+                      viewCount: item.viewCount,
+                      likeCount: item.likeCount,
+                      size: 11,
+                    ),
+                    if (item.contactPhone.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      _ActionIcons(item: item, compact: true),
+                    ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -342,7 +344,11 @@ class _ActionIcons extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: compact
+          ? MainAxisAlignment.end
+          : MainAxisAlignment.spaceBetween,
+      mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+      spacing: compact ? 8 : 0,
       children: [
         _btn(
           context,

@@ -271,6 +271,97 @@ class AppStrings {
       AppLang.en:
           'Posting a listing|Signing in|Wallet & coins|Pro profile|Complaint|Suggestion',
     },
+    'room.total_price': {
+      AppLang.uz: 'Umumiy narx',
+      AppLang.ru: 'Общая стоимость',
+      AppLang.en: 'Total price',
+    },
+    'room.builder_info': {
+      AppLang.uz: 'Quruvchi ma’lumoti',
+      AppLang.ru: 'Информация о застройщике',
+      AppLang.en: 'Developer info',
+    },
+    'room.completion': {
+      AppLang.uz: 'Topshirilish',
+      AppLang.ru: 'Сдача',
+      AppLang.en: 'Completion',
+    },
+    'room.builder_note': {
+      AppLang.uz:
+          'Bo‘lib to‘lash, ipoteka va chegirmalar shartlarini sotuv bo‘limidan aniqlashtiring.',
+      AppLang.ru:
+          'Условия рассрочки, ипотеки и скидок уточняйте в отделе продаж.',
+      AppLang.en:
+          'Check installment, mortgage and discount terms with the sales office.',
+    },
+    'room.floor_suffix': {
+      AppLang.uz: 'qavat',
+      AppLang.ru: 'этаж',
+      AppLang.en: 'floor',
+    },
+    'common.sum': {AppLang.uz: 'so‘m', AppLang.ru: 'сум', AppLang.en: 'UZS'},
+    'filter.sort': {
+      AppLang.uz: 'Saralash',
+      AppLang.ru: 'Сортировка',
+      AppLang.en: 'Sort',
+    },
+    'filter.sort_newest': {
+      AppLang.uz: 'Yangilari',
+      AppLang.ru: 'Новые',
+      AppLang.en: 'Newest',
+    },
+    'filter.sort_cheapest': {
+      AppLang.uz: 'Arzonlari',
+      AppLang.ru: 'Дешевле',
+      AppLang.en: 'Cheapest',
+    },
+    'filter.sort_expensive': {
+      AppLang.uz: 'Qimmatlari',
+      AppLang.ru: 'Дороже',
+      AppLang.en: 'Most expensive',
+    },
+    'filter.sort_popular': {
+      AppLang.uz: 'Ommabop',
+      AppLang.ru: 'Популярные',
+      AppLang.en: 'Popular',
+    },
+    'filter.any_region': {
+      AppLang.uz: 'Barcha hududlar',
+      AppLang.ru: 'Все регионы',
+      AppLang.en: 'All regions',
+    },
+    'common.sms': {
+      AppLang.uz: 'SMS yozish',
+      AppLang.ru: 'Написать SMS',
+      AppLang.en: 'Send SMS',
+    },
+    'jobs.empty': {
+      AppLang.uz:
+          'Hozircha ish e’lonlari yo‘q. Tez orada yangilari qo‘shiladi.',
+      AppLang.ru: 'Пока нет вакансий. Скоро появятся новые.',
+      AppLang.en: 'No job posts yet. New ones are coming soon.',
+    },
+    'jobs.empty_filtered': {
+      AppLang.uz: 'Bu so‘rov bo‘yicha ish topilmadi',
+      AppLang.ru: 'По этому запросу ничего не найдено',
+      AppLang.en: 'No jobs match this search',
+    },
+    'jobs.browse_masters': {
+      AppLang.uz: 'Ustalarni ko‘rish',
+      AppLang.ru: 'Смотреть мастеров',
+      AppLang.en: 'Browse masters',
+    },
+    'news.empty': {
+      AppLang.uz:
+          'Hozircha maqolalar yo‘q. Tez orada foydali maslahatlar chiqadi.',
+      AppLang.ru: 'Пока нет статей. Скоро появятся полезные советы.',
+      AppLang.en: 'No articles yet. Helpful tips are coming soon.',
+    },
+    'news.empty_category': {
+      AppLang.uz: 'Bu bo‘limda hozircha maqola yo‘q',
+      AppLang.ru: 'В этом разделе пока нет статей',
+      AppLang.en: 'No articles in this category yet',
+    },
     'common.retry': {
       AppLang.uz: 'Qayta urinish',
       AppLang.ru: 'Повторить',
@@ -1621,9 +1712,9 @@ class AppStrings {
       AppLang.en: 'Sign in',
     },
     'auth.login_subtitle': {
-      AppLang.uz: 'Hisobingizga kiring yoki yangi profil yarating',
-      AppLang.ru: 'Войдите в аккаунт или создайте новый',
-      AppLang.en: 'Sign in to your account or create a new profile',
+      AppLang.uz: 'Telefon raqamingiz orqali tez va xavfsiz kiring',
+      AppLang.ru: 'Быстрый и безопасный вход по номеру телефона',
+      AppLang.en: 'Sign in quickly and securely with your phone number',
     },
     'auth.logout': {
       AppLang.uz: 'Chiqish',

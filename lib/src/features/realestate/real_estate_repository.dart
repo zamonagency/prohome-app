@@ -71,7 +71,7 @@ class RealEstateFilter {
     Object? maxPrice = _sentinel,
     Object? rooms = _sentinel,
     Object? locationId = _sentinel,
-    String? sort,
+    Object? sort = _sentinel,
     Object? userId = _sentinel,
     Object? bbox = _sentinel,
     Object? near = _sentinel,
@@ -90,7 +90,7 @@ class RealEstateFilter {
       locationId: locationId == _sentinel
           ? this.locationId
           : locationId as int?,
-      sort: sort ?? this.sort,
+      sort: sort == _sentinel ? this.sort : sort as String?,
       userId: userId == _sentinel ? this.userId : userId as int?,
       bbox: bbox == _sentinel ? this.bbox : bbox as GeoBounds?,
       near: near == _sentinel ? this.near : near as GeoPoint?,

@@ -12,6 +12,7 @@ import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
 import '../newbuild_repository.dart';
+import '../widgets/room_card.dart';
 
 class RoomDetailPage extends ConsumerWidget {
   const RoomDetailPage({super.key, required this.id});
@@ -69,13 +70,39 @@ class RoomDetailPage extends ConsumerWidget {
                           : context.muted,
                     ),
                     const SizedBox(height: 12),
-                    MoneyText(
-                      room.price,
+                    RoomPriceText(
+                      room: room,
                       style: context.texts.headlineSmall?.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                    if (room.totalPrice > 0) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Text(
+                            '${s('room.total_price')}: ',
+                            style: TextStyle(color: context.muted),
+                          ),
+                          Flexible(
+                            child: room.priceInUzs
+                                ? MoneyText.uzs(
+                                    room.totalPrice,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  )
+                                : MoneyText(
+                                    room.totalPrice,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 4),
                     Text(room.projectName, style: context.texts.titleMedium),
                     if (room.projectAddress.isNotEmpty) ...[
@@ -116,7 +143,7 @@ class RoomDetailPage extends ConsumerWidget {
                           context,
                           CupertinoIcons.layers_alt,
                           room.floorNumber > 0
-                              ? '${room.floorNumber}-qavat'
+                              ? '${room.floorNumber}-${s('room.floor_suffix')}'
                               : '—',
                           s('estate.floor'),
                         ),
@@ -146,6 +173,27 @@ class RoomDetailPage extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    if ((room.completionDate ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.calendar,
+                            size: 16,
+                            color: context.muted,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${s('room.completion')}: ',
+                            style: TextStyle(color: context.muted),
+                          ),
+                          Text(
+                            formatDate(room.completionDate),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ],
                     if ((room.description ?? '').trim().isNotEmpty) ...[
                       const SizedBox(height: 18),
                       Text(
@@ -201,16 +249,18 @@ class RoomDetailPage extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Quruvchi ma’lumoti',
-                                  style: TextStyle(
+                                Text(
+                                  room.companyName?.isNotEmpty ?? false
+                                      ? room.companyName!
+                                      : s('room.builder_info'),
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: AppFontSize.footnote,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  'Bo‘lib to‘lash (muddatli to‘lov), ipoteka va chegirmalar shartlarini bevosita sotuv bo‘limidan aniqlashtiring.',
+                                  s('room.builder_note'),
                                   style: TextStyle(
                                     fontSize: AppFontSize.caption,
                                     color: context.muted,

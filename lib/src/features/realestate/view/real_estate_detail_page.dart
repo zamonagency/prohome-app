@@ -204,6 +204,7 @@ class _Content extends ConsumerWidget {
                 const SizedBox(height: 8),
                 HScroller(
                   height: 264,
+                  equalHeight: true,
                   itemWidth: 172,
                   itemCount: item.similar.length,
                   padding: EdgeInsets.zero,
@@ -450,40 +451,73 @@ class _ContactBar extends ConsumerWidget {
         border: Border(top: BorderSide(color: context.hairline, width: 0.5)),
       ),
       padding: EdgeInsets.fromLTRB(16, 12, 16, context.bottomBarPadding),
-      child: SizedBox(
-        height: 50,
-        child: CupertinoButton(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(14),
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            dialPhone(context, item.contactPhone);
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                CupertinoIcons.phone_fill,
-                color: Colors.white,
-                size: 18,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 50,
+            height: 50,
+            child: Tooltip(
+              message: s('common.sms'),
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                color: context.groupedFill,
+                borderRadius: BorderRadius.circular(14),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  openUrlExternal(
+                    context,
+                    'sms:${item.contactPhone.replaceAll(' ', '')}',
+                  );
+                },
+                child: const Icon(
+                  CupertinoIcons.chat_bubble_text_fill,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '${s('common.call')} · ${item.contactPhone}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppFontSize.body,
-                    ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: _callButton(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _callButton(BuildContext context) {
+    return SizedBox(
+      height: 50,
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(14),
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          dialPhone(context, item.contactPhone);
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              CupertinoIcons.phone_fill,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${s('common.call')} · ${item.contactPhone}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: AppFontSize.body,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import '../../common/models/paginated.dart';
+import '../../core/config/env.dart';
 import '../../core/utils/media.dart';
 
 class B2CProject {
@@ -22,25 +23,51 @@ class B2CProject {
   String get cover => images.isEmpty ? '' : mediaUrl(images.first);
 }
 
+String b2bImageUrl(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return '';
+  final v = raw.trim();
+  if (v.startsWith('http://') || v.startsWith('https://')) return v;
+  final path = v.replaceFirst(RegExp(r'^/+'), '');
+  return path.startsWith('image/')
+      ? '${Env.b2cApiBaseUrl}/$path'
+      : '${Env.b2cApiBaseUrl}/image/$path';
+}
+
+Map<String, dynamic> _map(Object? v) =>
+    v is Map ? Map<String, dynamic>.from(v) : const <String, dynamic>{};
+
 class B2CRoom {
   factory B2CRoom.fromJson(Map<String, dynamic> j) {
     final imgs = j['images'] is List
         ? asStringList(j['images'])
         : asStringList(j['img']);
+    final details = _map(j['roomDetails']);
+    final floor = _map(j['floor']);
+    final dom = _map(floor['dom']);
+    final project = _map(_map(dom['bloc'])['project']);
+    final company = j['company'] is Map
+        ? _map(j['company'])
+        : _map(project['Company']);
     return B2CRoom(
       id: asInt(j['id']) ?? 0,
-      roomNumber: asInt(j['roomNumber']) ?? 0,
-      floorNumber: asInt(j['floorNumber']) ?? 0,
+      roomNumber: asInt(j['roomNumber']) ?? asInt(details['roomNumber']) ?? 0,
+      floorNumber: asInt(j['floorNumber']) ?? asInt(floor['floorNumber']) ?? 0,
       price: asDouble(j['price']) ?? 0,
-      size: asDouble(j['size']) ?? 0,
+      currency: asString(j['currency'], 'UZS').toUpperCase(),
+      size: asDouble(j['size']) ?? asDouble(details['size']) ?? 0,
       status: asString(j['status'], 'EMPTY'),
-      type: asString(j['type'], 'READY'),
-      projectName: asString(j['projectName']),
-      projectAddress: asString(j['projectAddress']),
-      block: (j['block'] ?? j['dom'])?.toString(),
+      type: asString(j['type'], asString(details['type'], 'READY')),
+      projectName: asString(j['projectName'], asString(project['name'])),
+      projectAddress: asString(
+        j['projectAddress'],
+        asString(project['address']),
+      ),
+      block: (j['block'] ?? j['dom'] ?? dom['name'])?.toString(),
       images: imgs,
       description: (j['description'] ?? j['desc'])?.toString(),
-      phoneNumber: j['phoneNumber']?.toString(),
+      phoneNumber: (j['phoneNumber'] ?? company['phoneNumber'])?.toString(),
+      companyName: company['name']?.toString(),
+      completionDate: project['constructionEndDate']?.toString(),
     );
   }
   const B2CRoom({
@@ -48,6 +75,7 @@ class B2CRoom {
     this.roomNumber = 0,
     this.floorNumber = 0,
     this.price = 0,
+    this.currency = 'UZS',
     this.size = 0,
     this.status = 'EMPTY',
     this.type = 'READY',
@@ -57,12 +85,16 @@ class B2CRoom {
     this.images = const [],
     this.description,
     this.phoneNumber,
+    this.companyName,
+    this.completionDate,
   });
 
   final int id;
   final int roomNumber;
   final int floorNumber;
+
   final num price;
+  final String currency;
   final num size;
   final String status;
   final String type;
@@ -72,8 +104,13 @@ class B2CRoom {
   final List<String> images;
   final String? description;
   final String? phoneNumber;
+  final String? companyName;
+  final String? completionDate;
 
-  String get cover => images.isEmpty ? '' : mediaUrl(images.first);
-  List<String> get gallery => images.map(mediaUrl).toList();
+  bool get priceInUzs => currency == 'UZS';
+  num get totalPrice => size > 0 ? price * size : 0;
+
+  String get cover => images.isEmpty ? '' : b2bImageUrl(images.first);
+  List<String> get gallery => images.map(b2bImageUrl).toList();
   bool get isAvailable => status == 'EMPTY';
 }

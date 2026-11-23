@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
@@ -210,6 +212,24 @@ class _JobsPageState extends ConsumerState<JobsPage> {
               itemBuilder: (_, j, _) =>
                   _grid ? JobGridCard(job: j) : JobCard(job: j),
               emptyImage: AppIllustrations.jobs,
+              emptyMessage: (_query.isNotEmpty || _skillTypeId != null)
+                  ? s('jobs.empty_filtered')
+                  : s('jobs.empty'),
+              emptyAction: (_query.isNotEmpty || _skillTypeId != null)
+                  ? EmptyAction(
+                      label: s('common.reset'),
+                      onTap: () {
+                        _search.clear();
+                        setState(() {
+                          _query = '';
+                          _skillTypeId = null;
+                        });
+                      },
+                    )
+                  : EmptyAction(
+                      label: s('jobs.browse_masters'),
+                      onTap: () => context.push(Routes.masters),
+                    ),
             ),
           ),
         ],

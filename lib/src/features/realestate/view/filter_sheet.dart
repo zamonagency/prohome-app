@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_pressable.dart';
+import '../../../common/widgets/location_picker.dart';
 import '../real_estate_repository.dart';
 
 class FilterSheet extends ConsumerStatefulWidget {
@@ -40,12 +41,26 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   late String? _postedBy = widget.initial.postedBy;
   late String? _type = widget.initial.propertyType;
   late int? _rooms = widget.initial.rooms;
+  late int? _locationId = widget.initial.locationId;
+  late String? _sort = widget.initial.sort;
+  late final AppSettings _settings = ref.read(settingsProvider);
+  late final bool _inUsd = _settings.currency == AppCurrency.usd;
+  late final double _rate = _settings.usdRate <= 0 ? 12900 : _settings.usdRate;
   late final _minCtrl = TextEditingController(
-    text: widget.initial.minPrice?.toStringAsFixed(0),
+    text: _toInput(widget.initial.minPrice),
   );
   late final _maxCtrl = TextEditingController(
-    text: widget.initial.maxPrice?.toStringAsFixed(0),
+    text: _toInput(widget.initial.maxPrice),
   );
+
+  String? _toInput(num? usd) =>
+      usd == null ? null : (_inUsd ? usd : usd * _rate).toStringAsFixed(0);
+
+  num? _fromInput(String text) {
+    final v = num.tryParse(text);
+    if (v == null) return null;
+    return _inUsd ? v : (v / _rate).roundToDouble();
+  }
 
   @override
   void dispose() {
@@ -89,7 +104,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         context,
                         RealEstateFilter(
                           search: widget.initial.search,
-                          sort: widget.initial.sort,
                           userId: widget.initial.userId,
                           bbox: widget.initial.bbox,
                           near: widget.initial.near,
@@ -236,6 +250,37 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 18),
 
+                    _label(s('filter.sort')),
+                    _chips(
+                      ['newest', 'cheapest', 'expensive', 'popular'],
+                      _sort ?? 'newest',
+                      (v) => setState(() => _sort = v ?? 'newest'),
+                      (v) => s('filter.sort_$v'),
+                      isDark,
+                    ),
+                    const SizedBox(height: 18),
+
+                    LocationField(
+                      locationId: _locationId,
+                      onChanged: (l) => setState(() => _locationId = l.id),
+                    ),
+                    if (_locationId != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: CupertinoButton(
+                          padding: const EdgeInsets.only(top: 4),
+                          minimumSize: const Size(0, 30),
+                          onPressed: () => setState(() => _locationId = null),
+                          child: Text(
+                            s('filter.any_region'),
+                            style: const TextStyle(
+                              fontSize: AppFontSize.footnote,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 18),
+
                     _label(s('filter.type')),
                     _chips(
                       [
@@ -278,7 +323,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 18),
 
-                    _label(s('filter.price')),
+                    _label(
+                      '${s('filter.price')} (${_inUsd ? r'$' : s('common.sum')})',
+                    ),
                     Row(
                       children: [
                         Expanded(
@@ -381,8 +428,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   borderRadius: BorderRadius.circular(14),
                   padding: EdgeInsets.zero,
                   onPressed: () {
-                    final min = num.tryParse(_minCtrl.text);
-                    final max = num.tryParse(_maxCtrl.text);
+                    final min = _fromInput(_minCtrl.text);
+                    final max = _fromInput(_maxCtrl.text);
                     if (min != null && max != null && min > max) {
                       HapticFeedback.heavyImpact();
                       ScaffoldMessenger.of(context)
@@ -405,6 +452,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         maxPrice: max,
                         buildingCondition: _onlyNew ? 'NEW' : null,
                         postedBy: _postedBy,
+                        locationId: _locationId,
+                        sort: _sort == 'newest' ? null : _sort,
                       ),
                     );
                   },

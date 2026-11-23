@@ -67,7 +67,7 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
       body: Column(
         children: [
           SizedBox(
-            height: 280,
+            height: 240,
             child: Stack(
               children: [
                 FlutterMap(
@@ -104,32 +104,30 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
                     ),
                   ],
                 ),
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 12,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: _MapActionButton(
-                          icon: CupertinoIcons.building_2_fill,
-                          label: s('map.search_here'),
-                          onTap: _searchEstatesHere,
-                          filled: true,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        flex: 2,
-                        child: _MapActionButton(
-                          icon: CupertinoIcons.briefcase_fill,
-                          label: s('cat.jobs'),
-                          onTap: _searchJobsHere,
-                          filled: false,
-                        ),
-                      ),
-                    ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _MapActionButton(
+                    icon: CupertinoIcons.building_2_fill,
+                    label: s('map.search_here'),
+                    onTap: _searchEstatesHere,
+                    filled: true,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: _MapActionButton(
+                    icon: CupertinoIcons.briefcase_fill,
+                    label: s('cat.jobs'),
+                    onTap: _searchJobsHere,
+                    filled: false,
                   ),
                 ),
               ],
@@ -246,7 +244,7 @@ class _MapActionButton extends StatelessWidget {
       height: 48,
       child: CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        color: filled ? AppColors.primary : (context.cardColor),
+        color: filled ? AppColors.primary : context.groupedFill,
         borderRadius: BorderRadius.circular(14),
         onPressed: () {
           HapticFeedback.lightImpact();

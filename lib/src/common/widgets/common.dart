@@ -414,8 +414,10 @@ class HScroller extends StatelessWidget {
     this.height = 250,
     this.itemWidth = 260,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.equalHeight = false,
   });
 
+  final bool equalHeight;
   final int itemCount;
   final double height;
   final double itemWidth;
@@ -433,7 +435,9 @@ class HScroller extends StatelessWidget {
         padding: padding,
         child: IntrinsicHeight(
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: equalHeight
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.start,
             children: [
               for (var i = 0; i < itemCount; i++) ...[
                 if (i > 0) const SizedBox(width: 12),

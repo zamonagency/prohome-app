@@ -168,6 +168,7 @@ class HomePage extends ConsumerWidget {
         SliverToBoxAdapter(
           child: HScroller(
             height: 264,
+            equalHeight: true,
             itemWidth: 172,
             itemCount: forYou.realEstates.length,
             itemBuilder: (_, i) =>
@@ -194,6 +195,7 @@ class HomePage extends ConsumerWidget {
         SliverToBoxAdapter(
           child: HScroller(
             height: 264,
+            equalHeight: true,
             itemWidth: 172,
             itemCount: nearby.length,
             itemBuilder: (_, i) => RealEstateMiniCard(item: nearby[i]),

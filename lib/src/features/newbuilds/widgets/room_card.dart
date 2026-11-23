@@ -59,8 +59,8 @@ class RoomCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MoneyText(
-                    room.price,
+                  RoomPriceText(
+                    room: room,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: context.primaryText,
@@ -133,6 +133,36 @@ class RoomCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class RoomPriceText extends StatelessWidget {
+  const RoomPriceText({super.key, required this.room, this.style});
+  final B2CRoom room;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final price = room.priceInUzs
+        ? MoneyText.uzs(room.price, style: style)
+        : MoneyText(room.price, style: style);
+    if (room.price <= 0) return price;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Flexible(child: price),
+        Text(
+          ' / m²',
+          style: (style ?? const TextStyle()).copyWith(
+            fontWeight: FontWeight.w500,
+            fontSize: (style?.fontSize ?? 14) * 0.8,
+            color: context.muted,
+          ),
+        ),
+      ],
     );
   }
 }

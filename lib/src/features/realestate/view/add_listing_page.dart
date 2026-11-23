@@ -16,6 +16,7 @@ import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
+import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
@@ -485,34 +486,13 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     if (!authed) {
       return Scaffold(
         appBar: AppBar(title: Text(s('estate.add'))),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  CupertinoIcons.lock_shield_fill,
-                  size: 48,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 12),
-                Text(s('auth.need_login'), textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                CupertinoButton(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(14),
-                  onPressed: () => context.push(Routes.login),
-                  child: Text(
-                    s('auth.login'),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        body: EmptyView(
+          icon: CupertinoIcons.lock_shield_fill,
+          imagePath: CupertinoIcons.lock_shield_fill,
+          message: s('auth.need_login'),
+          action: EmptyAction(
+            label: s('auth.login'),
+            onTap: () => context.push(Routes.login),
           ),
         ),
       );

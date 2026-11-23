@@ -84,20 +84,18 @@ class CatalogPage extends ConsumerWidget {
         title: s('nav.catalog'),
         subtitle: s('cat.subtitle'),
       ),
-      body: GridView(
-        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 240,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          mainAxisExtent:
+      body: LayoutBuilder(
+        builder: (context, box) {
+          const spacing = 12.0;
+          final width = box.maxWidth - 32;
+          final cols = (width / (240 + spacing)).ceil().clamp(1, 6);
+          final extent =
               90 +
-              MediaQuery.textScalerOf(context).scale(AppFontSize.body) * 3.6,
-        ),
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-        children: items
-            .map(
-              (it) => _AppleCatalogTile(
+              MediaQuery.textScalerOf(context).scale(AppFontSize.body) * 3.6;
+          final rest = items.length % cols;
+          final gridCount = items.length - rest;
+          Widget tile((IconData, String, String, Color, IconData, String) it) =>
+              _AppleCatalogTile(
                 icon: it.$1,
                 title: it.$2,
                 route: it.$3,
@@ -105,9 +103,45 @@ class CatalogPage extends ConsumerWidget {
                 illustration: it.$5,
                 description: it.$6,
                 isDark: isDark,
+              );
+          return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisSpacing: spacing,
+                    crossAxisSpacing: spacing,
+                    mainAxisExtent: extent,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (_, i) => tile(items[i]),
+                    childCount: gridCount,
+                  ),
+                ),
               ),
-            )
-            .toList(),
+              if (rest > 0)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, spacing, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: extent,
+                      child: Row(
+                        spacing: spacing,
+                        children: [
+                          for (final it in items.skip(gridCount))
+                            Expanded(child: tile(it)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              const SliverToBoxAdapter(child: SizedBox(height: 96)),
+            ],
+          );
+        },
       ),
     );
   }
@@ -171,22 +205,6 @@ class _AppleCatalogTile extends StatelessWidget {
                     ),
                   ),
                   child: Icon(illustration, size: 26, color: color),
-                ),
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(
-                      alpha: 0.05,
-                    ),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    CupertinoIcons.arrow_up_right,
-                    size: 13,
-                    color: context.muted.withValues(alpha: 0.8),
-                  ),
                 ),
               ],
             ),

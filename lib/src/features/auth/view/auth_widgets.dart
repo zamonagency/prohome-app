@@ -34,8 +34,10 @@ class ApplePhoneField extends StatelessWidget {
     this.onSubmitted,
     this.autofocus = true,
     this.errorText,
+    this.enabled = true,
   });
 
+  final bool enabled;
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -77,6 +79,7 @@ class ApplePhoneField extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              enabled: enabled,
               autofocus: autofocus,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
@@ -113,7 +116,9 @@ class ApplePhoneField extends StatelessWidget {
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, val, _) {
-              if (val.text.isEmpty) return const SizedBox(width: 8);
+              if (val.text.isEmpty || !enabled) {
+                return const SizedBox(width: 8);
+              }
               return CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 minimumSize: const Size(44, 44),

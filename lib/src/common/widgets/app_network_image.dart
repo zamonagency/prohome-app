@@ -17,9 +17,11 @@ class AppNetworkImage extends ConsumerWidget {
     this.width,
     this.height,
     this.radius = 0,
+    this.retryOnTap = false,
   });
 
   final String? raw;
+  final bool retryOnTap;
   final BoxFit fit;
   final double? width;
   final double? height;
@@ -41,6 +43,7 @@ class AppNetworkImage extends ConsumerWidget {
             fit: fit,
             width: width,
             height: height,
+            retryOnTap: retryOnTap,
             retryLabel: s('common.retry'),
             noImageLabel: s('image.no_photo'),
           );
@@ -55,9 +58,11 @@ class _RetryableImage extends StatefulWidget {
     required this.fit,
     required this.retryLabel,
     required this.noImageLabel,
+    required this.retryOnTap,
     this.width,
     this.height,
   });
+  final bool retryOnTap;
   final String url;
   final BoxFit fit;
   final String retryLabel;
@@ -103,19 +108,26 @@ class _RetryableImageState extends State<_RetryableImage> {
       fadeInDuration: const Duration(milliseconds: 180),
       placeholder: (_, _) =>
           _Shimmer(width: widget.width, height: widget.height),
-      errorWidget: (_, _, _) => AppPressable(
-        onTap: () async {
-          await CachedNetworkImage.evictFromCache(widget.url);
-          if (mounted) setState(() => _attempt++);
-        },
-        child: _Placeholder(
-          width: widget.width,
-          height: widget.height,
-          broken: true,
-          retryLabel: widget.retryLabel,
-          noImageLabel: widget.noImageLabel,
-        ),
-      ),
+      errorWidget: (_, _, _) => !widget.retryOnTap
+          ? _Placeholder(
+              width: widget.width,
+              height: widget.height,
+              retryLabel: widget.retryLabel,
+              noImageLabel: widget.noImageLabel,
+            )
+          : AppPressable(
+              onTap: () async {
+                await CachedNetworkImage.evictFromCache(widget.url);
+                if (mounted) setState(() => _attempt++);
+              },
+              child: _Placeholder(
+                width: widget.width,
+                height: widget.height,
+                broken: true,
+                retryLabel: widget.retryLabel,
+                noImageLabel: widget.noImageLabel,
+              ),
+            ),
     );
   }
 }

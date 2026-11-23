@@ -279,27 +279,6 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
             child: const Icon(CupertinoIcons.xmark, size: 20),
           ),
         ),
-        actions: [
-          CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go(Routes.home);
-              }
-            },
-            child: Text(
-              s('auth.guest'),
-              style: TextStyle(
-                color: context.muted,
-                fontSize: AppFontSize.subhead,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
       body: SafeArea(
         child: Center(

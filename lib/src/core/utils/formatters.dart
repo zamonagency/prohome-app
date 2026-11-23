@@ -33,7 +33,7 @@ String money(
       AppLang.en => 'Negotiable',
     };
   }
-  if (usd) {
+  if (usd && n.abs() >= 1) {
     return '\$${_priceFmt.format(n.round()).replaceAll(',', ' ')}';
   }
   final sum = n * (rate <= 0 ? 12900 : rate);

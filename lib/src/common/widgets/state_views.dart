@@ -202,16 +202,16 @@ class SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF232A3A)
-        : const Color(0xFFEDEFF3);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = dark ? const Color(0xFF262628) : const Color(0xFFEEEEF0);
+    final highlight = dark ? const Color(0xFF323234) : const Color(0xFFF7F7F8);
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: count,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, _) => Shimmer.fromColors(
         baseColor: base,
-        highlightColor: base.withValues(alpha: 0.45),
+        highlightColor: highlight,
         child: Container(
           height: height,
           decoration: BoxDecoration(
