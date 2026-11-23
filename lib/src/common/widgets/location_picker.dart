@@ -187,7 +187,9 @@ class LocationField extends ConsumerWidget {
     required this.locationId,
     required this.onChanged,
     this.required = false,
+    this.showLabel = true,
   });
+  final bool showLabel;
   final int? locationId;
   final ValueChanged<AppLocation> onChanged;
   final bool required;
@@ -214,15 +216,17 @@ class LocationField extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            required ? '${s('filter.region')} *' : s('filter.region'),
-            style: TextStyle(
-              fontSize: AppFontSize.footnote,
-              fontWeight: FontWeight.w600,
-              color: context.muted,
+          if (showLabel) ...[
+            Text(
+              required ? '${s('filter.region')} *' : s('filter.region'),
+              style: TextStyle(
+                fontSize: AppFontSize.footnote,
+                fontWeight: FontWeight.w600,
+                color: context.muted,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
+            const SizedBox(height: 6),
+          ],
           InputDecorator(
             decoration: const InputDecoration(
               suffixIcon: Icon(CupertinoIcons.chevron_down, size: 16),

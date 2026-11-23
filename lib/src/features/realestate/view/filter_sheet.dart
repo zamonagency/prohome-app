@@ -260,7 +260,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     ),
                     const SizedBox(height: 18),
 
+                    _label(s('filter.region')),
                     LocationField(
+                      showLabel: false,
                       locationId: _locationId,
                       onChanged: (l) => setState(() => _locationId = l.id),
                     ),
