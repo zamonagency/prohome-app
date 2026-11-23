@@ -9,6 +9,7 @@ import '../../../common/widgets/image_gallery.dart';
 import '../../../common/widgets/refreshable_list_view.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/actions.dart';
+import '../../../core/utils/formatters.dart';
 import '../company_repository.dart';
 
 class CompanyDetailPage extends ConsumerWidget {
@@ -255,7 +256,7 @@ class CompanyDetailPage extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
-                                '${s('common.call')} · ${c.phone}',
+                                '${s('common.call')} · ${formatPhoneDisplay(c.phone ?? '')}',
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,

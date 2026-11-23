@@ -84,7 +84,7 @@ class RoomCard extends StatelessWidget {
                         if (room.size > 0) formatArea(room.size),
                         if (room.floorNumber > 0) '${room.floorNumber}-qavat',
                         if (room.block != null && room.block!.isNotEmpty)
-                          room.block!.contains('blok')
+                          room.block!.toLowerCase().contains(RegExp('blo[kc]'))
                               ? room.block!
                               : '${room.block}-blok',
                       ];

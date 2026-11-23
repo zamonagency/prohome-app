@@ -508,7 +508,7 @@ class _ContactBar extends ConsumerWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '${s('common.call')} · ${item.contactPhone}',
+                  '${s('common.call')} · ${formatPhoneDisplay(item.contactPhone)}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,

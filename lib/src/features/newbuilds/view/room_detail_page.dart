@@ -32,7 +32,7 @@ class RoomDetailPage extends ConsumerWidget {
             icon: const Icon(CupertinoIcons.share),
             onPressed: () => async.maybeWhen(
               data: (room) => shareText(
-                '${room.projectName} · ${room.roomNumber}-xonadon (${formatArea(room.size)})\n${room.projectAddress}',
+                '${room.projectName} · ${room.roomNumber}-xonadon (${formatArea(room.size)})\n${capitalizeWords(room.projectAddress)}',
               ),
               orElse: () {},
             ),
@@ -117,7 +117,7 @@ class RoomDetailPage extends ConsumerWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              room.projectAddress,
+                              capitalizeWords(room.projectAddress),
                               style: TextStyle(color: context.muted),
                             ),
                           ),
@@ -151,7 +151,9 @@ class RoomDetailPage extends ConsumerWidget {
                           _spec(
                             context,
                             CupertinoIcons.building_2_fill,
-                            room.block!.contains('blok')
+                            room.block!.toLowerCase().contains(
+                                  RegExp('blo[kc]'),
+                                )
                                 ? room.block!
                                 : '${room.block}-blok',
                             s('room.block_label'),
@@ -314,7 +316,7 @@ class RoomDetailPage extends ConsumerWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          '${s('common.call')} · ${room.phoneNumber}',
+                          '${s('common.call')} · ${formatPhoneDisplay(room.phoneNumber!)}',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,

@@ -106,3 +106,12 @@ String cleanServerText(String v) => v
 
 String moneyUzsLabel(double rate) =>
     _priceFmt.format(rate.round()).replaceAll(',', ' ');
+
+String formatPhoneDisplay(String raw) {
+  final d = raw.replaceAll(RegExp(r'\D'), '');
+  if (d.length == 12 && d.startsWith('998')) {
+    return '+998 ${d.substring(3, 5)} ${d.substring(5, 8)} '
+        '${d.substring(8, 10)} ${d.substring(10)}';
+  }
+  return raw;
+}
