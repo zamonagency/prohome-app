@@ -58,16 +58,19 @@ class B2CRoom {
       status: asString(j['status'], 'EMPTY'),
       type: asString(j['type'], asString(details['type'], 'READY')),
       projectName: asString(j['projectName'], asString(project['name'])),
+      // Server tayyor ko'rinishni ham beradi ("Farg‘ona"); bo'lmasa slug.
       projectAddress: asString(
-        j['projectAddress'],
-        asString(project['address']),
+        j['projectAddressDisplay'],
+        asString(j['projectAddress'], asString(project['address'])),
       ),
       block: (j['block'] ?? j['dom'] ?? dom['name'])?.toString(),
       images: imgs,
       description: (j['description'] ?? j['desc'])?.toString(),
       phoneNumber: (j['phoneNumber'] ?? company['phoneNumber'])?.toString(),
       companyName: company['name']?.toString(),
-      completionDate: project['constructionEndDate']?.toString(),
+      completionDate:
+          (j['constructionEndDate'] ?? project['constructionEndDate'])
+              ?.toString(),
     );
   }
   const B2CRoom({
