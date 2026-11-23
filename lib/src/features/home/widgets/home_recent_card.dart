@@ -24,7 +24,7 @@ class HomeRecentCard extends StatelessWidget {
       ),
       child: Container(
         width: 148,
-        padding: const EdgeInsets.all(9),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -36,39 +36,44 @@ class HomeRecentCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(11),
-              child: AppNetworkImage(
-                raw: entry.image,
-                height: 82,
-                width: double.infinity,
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: AppNetworkImage(raw: entry.image),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: AppFontSize.caption,
+                      letterSpacing: -0.2,
+                      color: isDark
+                          ? CupertinoColors.white
+                          : CupertinoColors.black,
+                    ),
+                  ),
+                  if (entry.subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      entry.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppFontSize.caption2,
+                        letterSpacing: -0.1,
+                        color: context.muted,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 7),
-            Text(
-              entry.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: AppFontSize.caption,
-                letterSpacing: -0.2,
-                color: isDark ? CupertinoColors.white : CupertinoColors.black,
-              ),
-            ),
-            if (entry.subtitle.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text(
-                entry.subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: AppFontSize.caption2,
-                  letterSpacing: -0.1,
-                  color: context.muted,
-                ),
-              ),
-            ],
           ],
         ),
       ),

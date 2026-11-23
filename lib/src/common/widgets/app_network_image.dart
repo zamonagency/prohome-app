@@ -103,8 +103,9 @@ class _RetryableImageState extends State<_RetryableImage> {
       fit: widget.fit,
       width: widget.width,
       height: widget.height,
+      // Faqat bitta o'lcham beriladi — ikkalasi berilsa rasm proporsiyasi buziladi.
       memCacheWidth: effectiveMemW,
-      memCacheHeight: memH,
+      memCacheHeight: effectiveMemW == null ? memH : null,
       fadeInDuration: const Duration(milliseconds: 180),
       placeholder: (_, _) =>
           _Shimmer(width: widget.width, height: widget.height),
