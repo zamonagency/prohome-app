@@ -65,6 +65,7 @@ class Master {
     experience: asInt(j['experience']) ?? 0,
     bio: j['bio']?.toString(),
     salary: asDouble(j['salary']),
+    currency: asString(j['currency'], 'UZS').toUpperCase(),
     latitude: asDouble(j['latitude']),
     longitude: asDouble(j['longitude']),
     workImgs: asStringList(j['workImgs']),
@@ -96,6 +97,7 @@ class Master {
     this.experience = 0,
     this.bio,
     this.salary,
+    this.currency = 'UZS',
     this.latitude,
     this.longitude,
     this.workImgs = const [],
@@ -116,6 +118,7 @@ class Master {
   final int experience;
   final String? bio;
   final num? salary;
+  final String currency;
   final double? latitude;
   final double? longitude;
   final List<String> workImgs;

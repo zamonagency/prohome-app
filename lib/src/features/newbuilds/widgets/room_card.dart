@@ -38,7 +38,13 @@ class RoomCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 10,
-                  child: AppNetworkImage(raw: room.cover),
+                  child: ColoredBox(
+                    color: const Color(0xFFFFFFFF),
+                    child: AppNetworkImage(
+                      raw: room.cover,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
                 Positioned(
                   left: 10,

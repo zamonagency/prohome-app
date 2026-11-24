@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/user.dart';
@@ -188,6 +189,15 @@ class AuthRepository {
   Future<AppUser> updateMe(Map<String, dynamic> patch) async {
     final res = await _api.patch('/users/me', body: patch);
     return AppUser.fromJson(expectMap(res));
+  }
+
+  Future<void> uploadAvatar(List<int> bytes, String filename) async {
+    await _api.multipart(
+      '/users/me/avatar',
+      form: FormData.fromMap({
+        'file': MultipartFile.fromBytes(bytes, filename: filename),
+      }),
+    );
   }
 
   Future<void> deleteAccount() async {

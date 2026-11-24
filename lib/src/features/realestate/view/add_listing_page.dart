@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,6 +77,8 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
 
   final List<XFile> _images = [];
   bool _busy = false;
+  int _uploaded = 0;
+  static const _maxImages = 15;
 
   bool get _isHouseLike =>
       _category.propertyType == 'HOUSE' || _category.propertyType == 'DACHA';
@@ -160,6 +163,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         }
       }
     } catch (_) {}
+    final myPhone = ref.read(currentUserProvider)?.phone ?? '';
+    if (mounted && _phone.text.trim().isEmpty && myPhone.isNotEmpty) {
+      setState(() => _phone.text = myPhone);
+    }
   }
 
   void _saveDraft() {
@@ -278,7 +285,17 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       );
       if (picked.isEmpty) return;
       clearFieldError(#images);
-      setState(() => _images.addAll(picked));
+      final room = _maxImages - _images.length;
+      if (picked.length > room && mounted) {
+        showAppToast(
+          context,
+          ref
+              .read(stringsProvider)('add_listing.max_photos')
+              .replaceAll('{n}', '$_maxImages'),
+        );
+      }
+      if (room <= 0) return;
+      setState(() => _images.addAll(picked.take(room)));
     } catch (_) {
       if (mounted) {
         unawaited(
@@ -292,6 +309,14 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   }
 
   Future<void> _takePhoto() async {
+    final s = ref.read(stringsProvider);
+    if (_images.length >= _maxImages) {
+      showAppToast(
+        context,
+        s('add_listing.max_photos').replaceAll('{n}', '$_maxImages'),
+      );
+      return;
+    }
     try {
       final shot = await ImagePicker().pickImage(
         source: ImageSource.camera,
@@ -299,8 +324,15 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         maxWidth: 1920,
         maxHeight: 1920,
       );
-      if (shot != null) setState(() => _images.add(shot));
-    } catch (_) {}
+      if (shot != null) {
+        clearFieldError(#images);
+        setState(() => _images.add(shot));
+      }
+    } catch (_) {
+      if (mounted) {
+        unawaited(showAppErrorDialog(context, s('add_listing.camera_failed')));
+      }
+    }
   }
 
   Future<void> _pickPoint() async {
@@ -373,11 +405,22 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         int.tryParse(_totalFloors.text) == null) {
       return (_totalFloors, s('add_listing.enter_total_floors_valid'));
     }
+    final floor = int.tryParse(_floor.text);
+    final total = int.tryParse(_totalFloors.text);
+    if (floor != null && total != null && floor > total) {
+      return (_floor, s('add_listing.floor_gt_total'));
+    }
     if (_images.isEmpty) {
       return (#images, s('add_listing.add_at_least_one_photo'));
     }
     if (_title.text.trim().isEmpty) {
       return (_title, s('add_listing.enter_title'));
+    }
+    if (!RegExp(
+      r'^[\p{L}\p{N}"«(]',
+      unicode: true,
+    ).hasMatch(_title.text.trim())) {
+      return (_title, s('add_listing.title_starts_with_letter'));
     }
     if (num.tryParse(_price.text) == null || num.parse(_price.text) <= 0) {
       return (_price, s('add_listing.enter_price'));
@@ -409,7 +452,11 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       });
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _uploaded = 0;
+    });
+    var failed = 0;
     try {
       final firstImage = _images.first;
       final firstBytes = await firstImage.readAsBytes();
@@ -443,13 +490,17 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
             filename: firstImage.name,
           );
 
+      if (mounted) setState(() => _uploaded = 1);
       for (var i = 1; i < _images.length; i++) {
         try {
           final bytes = await _images[i].readAsBytes();
           await ref
               .read(realEstateRepositoryProvider)
               .uploadImage(created.id, bytes, _images[i].name);
-        } catch (_) {}
+        } catch (_) {
+          failed++;
+        }
+        if (mounted) setState(() => _uploaded = i + 1);
       }
 
       _submitted = true;
@@ -460,7 +511,12 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
           title: Text(s('become_master.congrats_title')),
-          content: Text(s('add_listing.posted_success')),
+          content: Text(
+            failed == 0
+                ? s('add_listing.posted_success')
+                : '${s('add_listing.posted_success')}\n\n'
+                      '${s('add_listing.photos_failed').replaceAll('{n}', '$failed')}',
+          ),
           actions: [
             CupertinoDialogAction(
               isDefaultAction: true,
@@ -473,6 +529,15 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       if (mounted) context.pop(created.id);
     } on ApiException catch (e) {
       if (mounted) unawaited(showAppErrorDialog(context, e.message));
+    } catch (_) {
+      if (mounted) {
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('common.error'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -504,6 +569,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
+            scrollCacheExtent: const ScrollCacheExtent.pixels(20000),
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
             children: [
               _Hero(s: s),
@@ -825,7 +891,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                     _title,
                     s('add_listing.title_field'),
                     required: true,
-                    icon: CupertinoIcons.textformat,
+                    icon: CupertinoIcons.pencil,
                   ),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -879,7 +945,24 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
             padding: EdgeInsets.zero,
             onPressed: _busy ? null : _submit,
             child: _busy
-                ? const CupertinoActivityIndicator(color: Colors.white)
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CupertinoActivityIndicator(color: Colors.white),
+                      if (_uploaded > 0 && _images.length > 1) ...[
+                        const SizedBox(width: 10),
+                        Text(
+                          s('add_listing.uploading_photos')
+                              .replaceAll('{done}', '$_uploaded')
+                              .replaceAll('{total}', '${_images.length}'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  )
                 : Text(
                     s('add_listing.publish'),
                     style: const TextStyle(

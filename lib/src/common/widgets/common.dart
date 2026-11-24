@@ -278,7 +278,7 @@ class HGridScroller extends StatelessWidget {
     this.visibleColumns,
     this.minItemWidth,
     this.maxItemWidth,
-    this.peek = 0,
+    this.peek = 44,
     this.imageAspectRatio,
     this.footerHeight,
   });
@@ -427,6 +427,12 @@ class HScroller extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final viewport = MediaQuery.sizeOf(context).width - padding.left;
+    const gap = 12.0;
+    final fits = ((viewport + gap) / (itemWidth + gap)).floor();
+    final width = fits >= 1 && itemCount > fits
+        ? (viewport - gap * fits) / (fits + 0.3)
+        : itemWidth;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height * math.max(1.0, scale)),
       child: SingleChildScrollView(
@@ -440,8 +446,8 @@ class HScroller extends StatelessWidget {
                 : CrossAxisAlignment.start,
             children: [
               for (var i = 0; i < itemCount; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                SizedBox(width: itemWidth, child: itemBuilder(context, i)),
+                if (i > 0) const SizedBox(width: gap),
+                SizedBox(width: width, child: itemBuilder(context, i)),
               ],
             ],
           ),
@@ -478,4 +484,15 @@ Future<void> showAppErrorDialog(
       ],
     ),
   );
+}
+
+void showAppToast(BuildContext context, String message) {
+  ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(milliseconds: 1800),
+      ),
+    );
 }

@@ -367,7 +367,7 @@ class _ActionIcons extends ConsumerWidget {
           CupertinoIcons.share,
           context.muted,
           () => shareText(
-            '${item.title}\n${moneyOf(item.price, ref.read(settingsProvider))}\n'
+            '${item.title}\n${priceOf(item.price, item.currency, ref.read(settingsProvider))}\n'
             '${Env.webBaseUrl}/real-estates/${item.id}',
           ),
         ),
@@ -438,13 +438,16 @@ class PriceText extends StatelessWidget {
         : (item.propertyType == 'DAILY_RENTAL'
               ? s('estate.per_day')
               : s('estate.per_month'));
-    if (suffix == null) return MoneyText(item.price, style: style);
+    final money = item.priceInUzs
+        ? MoneyText.uzs(item.price, style: style)
+        : MoneyText(item.price, style: style);
+    if (suffix == null) return money;
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Flexible(child: MoneyText(item.price, style: style)),
+        Flexible(child: money),
         Text(
           ' / $suffix',
           style: (style ?? const TextStyle()).copyWith(

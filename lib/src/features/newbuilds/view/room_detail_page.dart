@@ -54,6 +54,7 @@ class RoomDetailPage extends ConsumerWidget {
               ImageGallery(
                 images: room.gallery.isEmpty ? [room.cover] : room.gallery,
                 aspectRatio: 4 / 3,
+                background: Colors.white,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
@@ -135,7 +136,7 @@ class RoomDetailPage extends ConsumerWidget {
                       children: [
                         _spec(
                           context,
-                          CupertinoIcons.square_stack_3d_up,
+                          CupertinoIcons.arrow_up_left_arrow_down_right,
                           room.size > 0 ? formatArea(room.size) : '—',
                           s('estate.area'),
                         ),

@@ -38,9 +38,12 @@ Map<String, dynamic> _map(Object? v) =>
 
 class B2CRoom {
   factory B2CRoom.fromJson(Map<String, dynamic> j) {
-    final imgs = j['images'] is List
-        ? asStringList(j['images'])
-        : asStringList(j['img']);
+    final full = asStringList(j['imageUrls']);
+    final imgs = full.isNotEmpty
+        ? full
+        : (j['images'] is List
+              ? asStringList(j['images'])
+              : asStringList(j['img']));
     final details = _map(j['roomDetails']);
     final floor = _map(j['floor']);
     final dom = _map(floor['dom']);

@@ -31,6 +31,7 @@ class RealEstate {
     title: asString(j['title']),
     description: j['description']?.toString(),
     price: asDouble(j['price']) ?? 0,
+    currency: asString(j['currency'], 'USD').toUpperCase(),
     propertyType: asString(j['propertyType'], 'APARTMENT'),
     dealType: asString(j['dealType'], 'SALE'),
     sellerType: asString(j['sellerType'], 'INDIVIDUAL'),
@@ -68,6 +69,7 @@ class RealEstate {
     required this.title,
     this.description,
     this.price = 0,
+    this.currency = 'USD',
     this.propertyType = 'APARTMENT',
     this.dealType = 'SALE',
     this.sellerType = 'INDIVIDUAL',
@@ -98,6 +100,8 @@ class RealEstate {
   final String title;
   final String? description;
   final num price;
+  final String currency;
+  bool get priceInUzs => currency == 'UZS';
   final String propertyType;
   final String dealType;
   final String sellerType;

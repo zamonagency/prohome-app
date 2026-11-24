@@ -19,6 +19,7 @@ import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../chat/chat_repository.dart';
@@ -70,6 +71,15 @@ class MasterDetailPage extends ConsumerWidget {
             ),
             orElse: () => const SizedBox.shrink(),
           ),
+          if (isOwner)
+            async.maybeWhen(
+              data: (m) => IconButton(
+                tooltip: s('master.edit_profile'),
+                icon: const Icon(CupertinoIcons.pencil),
+                onPressed: () => context.push(Routes.masterEdit, extra: m),
+              ),
+              orElse: () => const SizedBox.shrink(),
+            ),
           if (!isOwner)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -306,9 +316,17 @@ class _Body extends ConsumerWidget {
                   '${s('master.price')}: ',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                MoneyText.uzs(
-                  master.salary,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                Flexible(
+                  child: Text(
+                    servicePriceOf(
+                      master.salary!,
+                      master.currency,
+                      ref.watch(settingsProvider),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
@@ -319,21 +337,9 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 18),
           Text(s('estate.description'), style: context.texts.titleMedium),
           const SizedBox(height: 6),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: context.border.withValues(alpha: 0.6)),
-            ),
-            child: Text(
-              master.bio!.trim(),
-              style: context.texts.bodyMedium?.copyWith(
-                height: 1.5,
-                color: context.muted,
-              ),
-            ),
+          Text(
+            master.bio!.trim(),
+            style: context.texts.bodyMedium?.copyWith(height: 1.5),
           ),
         ],
 
@@ -547,12 +553,28 @@ class _Body extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            r.authorName.isEmpty
-                                ? s('common.user')
-                                : r.authorName,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          Flexible(
+                            child: Text(
+                              r.authorName.isEmpty
+                                  ? s('common.user')
+                                  : r.authorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
+                          if (formatDate(r.createdAt).isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              formatDate(r.createdAt),
+                              style: TextStyle(
+                                color: context.muted,
+                                fontSize: AppFontSize.caption,
+                              ),
+                            ),
+                          ],
                           const Spacer(),
                           StarRating(value: r.rating.toDouble()),
                         ],
@@ -572,7 +594,7 @@ class _Body extends ConsumerWidget {
                 ),
               ),
 
-        if (master.similar.isNotEmpty) ...[
+        if (master.similar.isNotEmpty && !isOwner) ...[
           const SizedBox(height: 18),
           Text(s('home.sec_similar_masters'), style: context.texts.titleMedium),
           const SizedBox(height: 8),

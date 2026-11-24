@@ -235,6 +235,11 @@ class AuthController extends StateNotifier<AuthState> {
     state = state.copyWith(user: updated);
   }
 
+  Future<void> uploadAvatar(List<int> bytes, String filename) async {
+    await _repo.uploadAvatar(bytes, filename);
+    await refreshMe();
+  }
+
   Future<void> deleteAccount() async {
     await _repo.deleteAccount();
     await logout();

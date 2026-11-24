@@ -86,9 +86,10 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
       final res = await ref.read(chatRepositoryProvider).myChats();
       if (!mounted) return;
       setState(() {
+        final me = ref.read(currentUserProvider);
         _items
           ..clear()
-          ..addAll(res.items);
+          ..addAll(res.items.where((c) => !c.isSelf(me)));
         _hasMore = res.hasMore;
         _loading = false;
         _error = null;
@@ -113,7 +114,8 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
       if (!mounted) return;
       setState(() {
         _page = nextPage;
-        _items.addAll(res.items);
+        final me = ref.read(currentUserProvider);
+        _items.addAll(res.items.where((c) => !c.isSelf(me)));
         _hasMore = res.hasMore;
       });
     } catch (_) {
@@ -183,11 +185,14 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                     );
                   }
                   final c = _items[i];
+                  final me = ref.watch(currentUserProvider);
+                  final title = c.titleFor(me);
+                  final avatar = c.avatarFor(me);
                   return AppPressable(
                     onTap: () async {
                       unawaited(HapticFeedback.selectionClick());
                       await context.push(
-                        '${Routes.chat(c.id)}?title=${Uri.encodeComponent(c.title)}',
+                        '${Routes.chat(c.id)}?title=${Uri.encodeComponent(title)}',
                       );
                       unawaited(_load(refresh: true));
                     },
@@ -211,7 +216,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                               ),
                             ),
                             child: ClipOval(
-                              child: c.avatar.isEmpty
+                              child: avatar.isEmpty
                                   ? Container(
                                       width: 52,
                                       height: 52,
@@ -220,7 +225,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                       ),
                                       alignment: Alignment.center,
                                       child: Text(
-                                        _initials(c.title),
+                                        _initials(title),
                                         style: const TextStyle(
                                           color: AppColors.primary,
                                           fontWeight: FontWeight.w700,
@@ -229,7 +234,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                       ),
                                     )
                                   : AppNetworkImage(
-                                      raw: c.avatar,
+                                      raw: avatar,
                                       width: 52,
                                       height: 52,
                                     ),
@@ -244,7 +249,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        c.title,
+                                        title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(

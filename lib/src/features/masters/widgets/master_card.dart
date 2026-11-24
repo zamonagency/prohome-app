@@ -300,8 +300,9 @@ class MasterGridCard extends ConsumerWidget {
                     Text(
                       [
                         if ((master.salary ?? 0) > 0)
-                          moneyUzsOf(
+                          servicePriceOf(
                             master.salary!,
+                            master.currency,
                             ref.watch(settingsProvider),
                           ),
                         if (master.experience > 0)

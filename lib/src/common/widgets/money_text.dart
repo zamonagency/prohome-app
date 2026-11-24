@@ -44,3 +44,16 @@ String moneyUzsOf(num sum, AppSettings s) {
   final rate = s.usdRate <= 0 ? 12900 : s.usdRate;
   return moneyOf(sum / rate, s);
 }
+
+String sumOf(num sum, AppSettings s) => money(
+  sum / (s.usdRate <= 0 ? 12900 : s.usdRate),
+  usd: false,
+  rate: s.usdRate,
+  lang: s.lang,
+);
+
+String priceOf(num value, String currency, AppSettings s) =>
+    currency.toUpperCase() == 'UZS' ? moneyUzsOf(value, s) : moneyOf(value, s);
+
+String servicePriceOf(num value, String currency, AppSettings s) =>
+    currency.toUpperCase() == 'USD' ? moneyOf(value, s) : sumOf(value, s);

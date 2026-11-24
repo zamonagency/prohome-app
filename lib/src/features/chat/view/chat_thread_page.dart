@@ -49,6 +49,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
   @override
   void initState() {
     super.initState();
+    _input.addListener(_onInputChanged);
     WidgetsBinding.instance.addObserver(this);
     _scroll.addListener(_onScroll);
     _load();
@@ -242,6 +243,13 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     });
   }
 
+  bool _hasText = false;
+
+  void _onInputChanged() {
+    final has = _input.text.trim().isNotEmpty;
+    if (has != _hasText && mounted) setState(() => _hasText = has);
+  }
+
   Future<void> _send() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending) return;
@@ -262,7 +270,10 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
         _restoreInput(text);
       }
     } catch (_) {
-      if (mounted) _restoreInput(text);
+      if (mounted) {
+        _restoreInput(text);
+        showAppToast(context, ref.read(stringsProvider)('chat.send_failed'));
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -477,11 +488,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                       ),
                       child: TextField(
                         controller: _input,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) {
-                          HapticFeedback.lightImpact();
-                          _send();
-                        },
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
+                        textCapitalization: TextCapitalization.sentences,
                         minLines: 1,
                         maxLines: 4,
                         style: const TextStyle(fontSize: AppFontSize.body),
@@ -508,16 +517,20 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
                   CupertinoButton(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(38, 38),
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      _send();
-                    },
+                    onPressed: _hasText && !_sending
+                        ? () {
+                            HapticFeedback.lightImpact();
+                            _send();
+                          }
+                        : null,
                     child: Container(
                       width: 36,
                       height: 36,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                      decoration: BoxDecoration(
+                        color: _hasText || _sending
+                            ? AppColors.primary
+                            : context.muted.withValues(alpha: 0.35),
                         shape: BoxShape.circle,
                       ),
                       child: _sending

@@ -100,6 +100,73 @@ class AppStrings {
       AppLang.ru: 'Показать',
       AppLang.en: 'Show',
     },
+    'wallet.to_pay': {
+      AppLang.uz: 'To‘lanadigan summa: {sum} so‘m',
+      AppLang.ru: 'К оплате: {sum} сум',
+      AppLang.en: 'Amount to pay: {sum} UZS',
+    },
+    'profile.change_photo': {
+      AppLang.uz: 'Rasmni o‘zgartirish',
+      AppLang.ru: 'Изменить фото',
+      AppLang.en: 'Change photo',
+    },
+    'profile.avatar_updated': {
+      AppLang.uz: 'Profil rasmi yangilandi',
+      AppLang.ru: 'Фото профиля обновлено',
+      AppLang.en: 'Profile photo updated',
+    },
+    'account.remove_device_q': {
+      AppLang.uz: 'Qurilmani o‘chirasizmi?',
+      AppLang.ru: 'Удалить устройство?',
+      AppLang.en: 'Remove this device?',
+    },
+    'account.remove_device_body': {
+      AppLang.uz: 'Bu qurilmaga endi bildirishnomalar kelmaydi.',
+      AppLang.ru: 'На это устройство больше не будут приходить уведомления.',
+      AppLang.en: 'This device will no longer receive notifications.',
+    },
+    'chat.send_failed': {
+      AppLang.uz:
+          'Xabar yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.',
+      AppLang.ru: 'Сообщение не отправлено. Проверьте интернет и повторите.',
+      AppLang.en: 'Message not sent. Check your connection and try again.',
+    },
+    'add_listing.title_starts_with_letter': {
+      AppLang.uz:
+          'Sarlavha harf yoki raqam bilan boshlanishi kerak (emoji va belgilarsiz)',
+      AppLang.ru:
+          'Заголовок должен начинаться с буквы или цифры (без эмодзи и символов)',
+      AppLang.en:
+          'Title must start with a letter or digit (no emoji or symbols)',
+    },
+    'add_listing.max_photos': {
+      AppLang.uz: 'Ko‘pi bilan {n} ta rasm qo‘shish mumkin',
+      AppLang.ru: 'Можно добавить не более {n} фото',
+      AppLang.en: 'You can add up to {n} photos',
+    },
+    'add_listing.camera_failed': {
+      AppLang.uz: 'Kamerani ochib bo‘lmadi. Ilovaga kamera ruxsatini bering.',
+      AppLang.ru: 'Не удалось открыть камеру. Разрешите доступ к камере.',
+      AppLang.en: 'Could not open the camera. Please allow camera access.',
+    },
+    'add_listing.floor_gt_total': {
+      AppLang.uz: 'Qavat jami qavatlar sonidan katta bo‘lishi mumkin emas',
+      AppLang.ru: 'Этаж не может быть больше этажности дома',
+      AppLang.en: 'Floor cannot exceed the total number of floors',
+    },
+    'add_listing.uploading_photos': {
+      AppLang.uz: 'Rasmlar yuklanmoqda {done}/{total}',
+      AppLang.ru: 'Загрузка фото {done}/{total}',
+      AppLang.en: 'Uploading photos {done}/{total}',
+    },
+    'add_listing.photos_failed': {
+      AppLang.uz:
+          '{n} ta rasm yuklanmadi. Ularni keyinroq e’longa qo‘shishingiz mumkin.',
+      AppLang.ru:
+          '{n} фото не загрузились. Их можно добавить к объявлению позже.',
+      AppLang.en:
+          '{n} photos failed to upload. You can add them to the listing later.',
+    },
     'add_listing.publish': {
       AppLang.uz: 'E’lonni joylash',
       AppLang.ru: 'Опубликовать',
@@ -447,6 +514,21 @@ class AppStrings {
       AppLang.ru: 'Данные кошелька не найдены',
       AppLang.en: 'Wallet data not found',
     },
+    'master.edit_profile': {
+      AppLang.uz: 'Usta profilini tahrirlash',
+      AppLang.ru: 'Редактировать профиль мастера',
+      AppLang.en: 'Edit pro profile',
+    },
+    'master.work_type': {
+      AppLang.uz: 'Ish turi',
+      AppLang.ru: 'Формат работы',
+      AppLang.en: 'Work type',
+    },
+    'master.bio_hint': {
+      AppLang.uz: 'Qanday ishlarni bajarasiz, tajribangiz, ish hududingiz…',
+      AppLang.ru: 'Какие работы выполняете, опыт, район работы…',
+      AppLang.en: 'What you do, your experience, service area…',
+    },
     'master.single': {
       AppLang.uz: 'Yakka usta',
       AppLang.ru: 'Индивидуальный мастер',
@@ -563,7 +645,7 @@ class AppStrings {
     },
     'cat.land': {
       AppLang.uz: 'Yer maydoni',
-      AppLang.ru: 'Земельный участок',
+      AppLang.ru: 'Участок',
       AppLang.en: 'Land',
     },
     'cat.office': {
@@ -587,6 +669,14 @@ class AppStrings {
       AppLang.en: 'Recommended for you',
     },
     'common.ok': {AppLang.uz: 'OK', AppLang.ru: 'OK', AppLang.en: 'OK'},
+    'support.intro': {
+      AppLang.uz:
+          'ProHome qo‘llab-quvvatlash xizmati. Savol yoki muammoingizni yozing — administratorlar javobi shu yerda chiqadi.',
+      AppLang.ru:
+          'Служба поддержки ProHome. Опишите вопрос или проблему — ответ администратора появится здесь.',
+      AppLang.en:
+          'ProHome support. Describe your question or issue — the reply from administrators will appear here.',
+    },
     'support.title': {
       AppLang.uz: 'Yordam',
       AppLang.ru: 'Поддержка',
@@ -1149,6 +1239,21 @@ class AppStrings {
       AppLang.ru: 'Открыть на карте',
       AppLang.en: 'Open on map',
     },
+    'notif.read_all': {
+      AppLang.uz: 'Hammasini o‘qish',
+      AppLang.ru: 'Прочитать все',
+      AppLang.en: 'Read all',
+    },
+    'filter.area_range': {
+      AppLang.uz: 'Maydon (m²)',
+      AppLang.ru: 'Площадь (м²)',
+      AppLang.en: 'Area (m²)',
+    },
+    'filter.map_area': {
+      AppLang.uz: 'Xaritadagi hudud',
+      AppLang.ru: 'Область на карте',
+      AppLang.en: 'Map area',
+    },
     'map.search_here': {
       AppLang.uz: 'Shu hududda qidirish',
       AppLang.ru: 'Искать в этом районе',
@@ -1346,9 +1451,9 @@ class AppStrings {
       AppLang.en: 'min',
     },
     'filter.invalid_price_range': {
-      AppLang.uz: 'Minimal narx maksimaldan katta bo‘lmasligi kerak',
-      AppLang.ru: 'Минимальная цена не может быть больше максимальной',
-      AppLang.en: 'Minimum price cannot be greater than maximum price',
+      AppLang.uz: '«dan» qiymati «gacha» qiymatidan katta bo‘lmasligi kerak',
+      AppLang.ru: 'Значение «от» не может быть больше значения «до»',
+      AppLang.en: 'The “from” value cannot be greater than the “to” value',
     },
     'filter.price_max': {
       AppLang.uz: 'gacha',
@@ -1967,6 +2072,16 @@ class AppStrings {
       AppLang.uz: 'Usta bo‘lish',
       AppLang.ru: 'Стать мастером',
       AppLang.en: 'Become a pro',
+    },
+    'become_master.already_master': {
+      AppLang.uz: 'Siz allaqachon usta sifatida ro‘yxatdan o‘tgansiz.',
+      AppLang.ru: 'Вы уже зарегистрированы как мастер.',
+      AppLang.en: 'You are already registered as a pro.',
+    },
+    'home.my_master_profile_short': {
+      AppLang.uz: 'Usta profilim',
+      AppLang.ru: 'Мой профиль',
+      AppLang.en: 'My pro profile',
     },
     'profile.my_master_profile': {
       AppLang.uz: 'Mening usta profilim',

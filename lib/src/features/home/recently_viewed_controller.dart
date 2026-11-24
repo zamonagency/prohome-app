@@ -95,7 +95,7 @@ class RecentlyViewedController extends StateNotifier<List<RecentEntry>> {
       id: item.id,
       title: item.name,
       subtitle: item.primarySkill,
-      image: item.avatar,
+      image: item.hasAvatar ? item.avatar : item.defaultAvatarAsset,
     ),
   );
 }

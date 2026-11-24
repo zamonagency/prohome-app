@@ -68,7 +68,9 @@ class PushNotificationsController {
       if (initial != null) _handlePayload(initial.data);
 
       // ignore: deprecated_member_use
-      FirebaseMessaging.instance.onTokenRefresh.listen((_) => registerToken());
+      FirebaseMessaging.instance.onTokenRefresh.listen((_) {
+        if (_ref.read(isAuthenticatedProvider)) unawaited(registerToken());
+      });
 
       unawaited(
         FirebaseMessaging.instance

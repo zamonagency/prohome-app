@@ -52,6 +52,46 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   late final _maxCtrl = TextEditingController(
     text: _toInput(widget.initial.maxPrice),
   );
+  late final _minAreaCtrl = TextEditingController(
+    text: widget.initial.minArea?.toStringAsFixed(0),
+  );
+  late final _maxAreaCtrl = TextEditingController(
+    text: widget.initial.maxArea?.toStringAsFixed(0),
+  );
+
+  Widget _rangeField(
+    TextEditingController c,
+    String hint,
+    TextInputAction action,
+  ) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: context.groupedFill,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: TextField(
+      controller: c,
+      keyboardType: TextInputType.number,
+      textInputAction: action,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      style: const TextStyle(fontSize: AppFontSize.subhead),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        hintText: hint,
+        hintStyle: const TextStyle(
+          color: CupertinoColors.systemGrey,
+          fontSize: AppFontSize.footnote,
+        ),
+      ),
+    ),
+  );
 
   String? _toInput(num? usd) =>
       usd == null ? null : (_inUsd ? usd : usd * _rate).toStringAsFixed(0);
@@ -66,6 +106,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   void dispose() {
     _minCtrl.dispose();
     _maxCtrl.dispose();
+    _minAreaCtrl.dispose();
+    _maxAreaCtrl.dispose();
     super.dispose();
   }
 
@@ -113,9 +155,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                     child: Text(
                       s('common.reset'),
                       style: const TextStyle(
-                        color: CupertinoColors.systemGrey,
+                        color: AppColors.danger,
                         fontSize: AppFontSize.subhead,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -403,6 +445,27 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 18),
+                    _label(s('filter.area_range')),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _rangeField(
+                            _minAreaCtrl,
+                            s('filter.price_min'),
+                            TextInputAction.next,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _rangeField(
+                            _maxAreaCtrl,
+                            s('filter.price_max'),
+                            TextInputAction.done,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                   ],
                 ),
@@ -432,7 +495,10 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   onPressed: () {
                     final min = _fromInput(_minCtrl.text);
                     final max = _fromInput(_maxCtrl.text);
-                    if (min != null && max != null && min > max) {
+                    final minA = num.tryParse(_minAreaCtrl.text);
+                    final maxA = num.tryParse(_maxAreaCtrl.text);
+                    if ((min != null && max != null && min > max) ||
+                        (minA != null && maxA != null && minA > maxA)) {
                       HapticFeedback.heavyImpact();
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
@@ -452,6 +518,8 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                         rooms: _rooms,
                         minPrice: min,
                         maxPrice: max,
+                        minArea: minA,
+                        maxArea: maxA,
                         buildingCondition: _onlyNew ? 'NEW' : null,
                         postedBy: _postedBy,
                         locationId: _locationId,

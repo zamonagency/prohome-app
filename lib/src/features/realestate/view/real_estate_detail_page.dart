@@ -48,7 +48,7 @@ class RealEstateDetailPage extends ConsumerWidget {
               tooltip: stringsOf(context)('common.share'),
               icon: const Icon(CupertinoIcons.share),
               onPressed: () => shareText(
-                '${item.title}\n${moneyOf(item.price, ref.read(settingsProvider))}\n'
+                '${item.title}\n${priceOf(item.price, item.currency, ref.read(settingsProvider))}\n'
                 '${Env.webBaseUrl}/real-estates/${item.id}',
               ),
             ),
@@ -351,28 +351,10 @@ class _SpecGrid extends StatelessWidget {
             : s('re.property_type'),
         value: propType(),
       ),
-      if (item.roomCount > 0)
-        _SpecRowItem(label: s('re.rooms'), value: '${item.roomCount}'),
-      if (item.floor != null)
-        _SpecRowItem(label: s('re.floor'), value: '${item.floor}'),
-      if (item.totalFloors != null && item.totalFloors! > 0)
+      if (item.floor == null &&
+          item.totalFloors != null &&
+          item.totalFloors! > 0)
         _SpecRowItem(label: s('re.floors'), value: '${item.totalFloors}'),
-      if (item.areaSize > 0)
-        _SpecRowItem(
-          label: s('re.area_m2'),
-          value:
-              '${item.areaSize % 1 == 0 ? item.areaSize.toInt() : item.areaSize}',
-        ),
-      if (item.plotSize != null && item.plotSize! > 0)
-        _SpecRowItem(
-          label: s('re.land_area'),
-          value:
-              '${item.plotSize! % 1 == 0 ? item.plotSize!.toInt() : item.plotSize}',
-        ),
-      _SpecRowItem(
-        label: s('re.deal_type'),
-        value: dealLabel(item.dealType, s),
-      ),
     ];
 
     if (rows.isEmpty) return const SizedBox.shrink();

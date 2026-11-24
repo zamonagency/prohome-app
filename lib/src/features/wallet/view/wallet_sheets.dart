@@ -186,6 +186,31 @@ class _TopUpSheetState extends ConsumerState<_TopUpSheet> with FieldErrors {
             ),
           ),
         ),
+        if ((ref.watch(walletProvider).value?.coinPriceUzs ?? 0) > 0 &&
+            (current ?? 0) > 0) ...[
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              s('wallet.to_pay').replaceAll(
+                '{sum}',
+                formatPrice(
+                  (current! * ref.watch(walletProvider).value!.coinPriceUzs!)
+                      .round(),
+                ),
+              ),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         TextField(
           controller: _note,

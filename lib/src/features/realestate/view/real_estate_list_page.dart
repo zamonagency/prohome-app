@@ -43,7 +43,7 @@ class RealEstateListPage extends ConsumerStatefulWidget {
 
 class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
   late final _searchCtrl = TextEditingController(
-    text: widget.initialSearch ?? '',
+    text: widget.initialSearch ?? widget.initialFilter?.search ?? '',
   );
   RealEstateFilter _filter = const RealEstateFilter();
   bool _grid = true;
@@ -104,10 +104,12 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
     _filter.rooms,
     _filter.minPrice,
     _filter.maxPrice,
+    _filter.minArea ?? _filter.maxArea,
     _filter.postedBy,
     _filter.buildingCondition,
     _filter.locationId,
     _filter.sort,
+    _filter.bbox,
   ].where((e) => e != null).length;
 
   @override
@@ -241,6 +243,25 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
               ],
             ),
           ),
+          if (_filter.bbox != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  avatar: const Icon(
+                    CupertinoIcons.map,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                  label: Text(s('filter.map_area')),
+                  onDeleted: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _filter = _filter.copyWith(bbox: null));
+                  },
+                ),
+              ),
+            ),
           Expanded(
             child: AppPagedList(
               key: ValueKey(_filter.toQuery().toString()),

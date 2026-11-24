@@ -9,10 +9,12 @@ import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/common.dart';
+import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/strings.dart';
 import '../../masters/master_model.dart';
 import '../../masters/master_repository.dart';
+import '../../profile/view/profile_page.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
 import 'auth_widgets.dart';
@@ -179,6 +181,20 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
     final skills = ref.watch(skillTypesProvider);
     final authed = ref.watch(isAuthenticatedProvider);
     final showForm = authed || _otpSent;
+    if (ref.watch(currentUserProvider)?.isMaster ?? false) {
+      return Scaffold(
+        appBar: AppBar(title: Text(s('intent.become_master'))),
+        body: EmptyView(
+          icon: CupertinoIcons.checkmark_seal_fill,
+          imagePath: CupertinoIcons.checkmark_seal_fill,
+          message: s('become_master.already_master'),
+          action: EmptyAction(
+            label: s('home.my_master_profile_short'),
+            onTap: () => openMyMasterProfile(context, ref),
+          ),
+        ),
+      );
+    }
 
     return UnsavedChangesScope(
       isDirty: _isDirty,

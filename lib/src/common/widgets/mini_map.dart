@@ -34,8 +34,9 @@ class MiniMap extends StatelessWidget {
                 initialCenter: point,
                 initialZoom: 15,
                 interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
+                  flags: InteractiveFlag.none,
                 ),
+                onTap: (_, _) => _openExternal(point),
               ),
               children: [
                 TileLayer(

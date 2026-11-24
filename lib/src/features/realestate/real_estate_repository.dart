@@ -18,6 +18,8 @@ class RealEstateFilter {
     this.propertyType,
     this.minPrice,
     this.maxPrice,
+    this.minArea,
+    this.maxArea,
     this.rooms,
     this.locationId,
     this.sort,
@@ -37,6 +39,8 @@ class RealEstateFilter {
   final String? propertyType;
   final num? minPrice;
   final num? maxPrice;
+  final num? minArea;
+  final num? maxArea;
   final int? rooms;
   final int? locationId;
   final String? sort;
@@ -53,6 +57,8 @@ class RealEstateFilter {
     if (propertyType != null) 'propertyType': propertyType,
     if (minPrice != null) 'minPrice': minPrice,
     if (maxPrice != null) 'maxPrice': maxPrice,
+    if (minArea != null) 'minArea': minArea,
+    if (maxArea != null) 'maxArea': maxArea,
     if (rooms != null) 'roomCount': rooms,
     if (locationId != null) 'locationId': locationId,
     if (sort != null) 'sort': sort,
@@ -69,6 +75,8 @@ class RealEstateFilter {
     Object? propertyType = _sentinel,
     Object? minPrice = _sentinel,
     Object? maxPrice = _sentinel,
+    Object? minArea = _sentinel,
+    Object? maxArea = _sentinel,
     Object? rooms = _sentinel,
     Object? locationId = _sentinel,
     Object? sort = _sentinel,
@@ -86,6 +94,8 @@ class RealEstateFilter {
           : propertyType as String?,
       minPrice: minPrice == _sentinel ? this.minPrice : minPrice as num?,
       maxPrice: maxPrice == _sentinel ? this.maxPrice : maxPrice as num?,
+      minArea: minArea == _sentinel ? this.minArea : minArea as num?,
+      maxArea: maxArea == _sentinel ? this.maxArea : maxArea as num?,
       rooms: rooms == _sentinel ? this.rooms : rooms as int?,
       locationId: locationId == _sentinel
           ? this.locationId
@@ -107,6 +117,8 @@ class RealEstateFilter {
       propertyType == null &&
       minPrice == null &&
       maxPrice == null &&
+      minArea == null &&
+      maxArea == null &&
       rooms == null &&
       locationId == null &&
       buildingCondition == null &&

@@ -7,6 +7,7 @@ class Wallet {
     currentStreak: asInt(j['currentStreak']) ?? 0,
     longestStreak: asInt(j['longestStreak']) ?? 0,
     referralCode: asString(j['referralCode']),
+    coinPriceUzs: asDouble(j['coinPriceUzs']),
     recent:
         (j['recentTransactions'] is List
                 ? j['recentTransactions'] as List
@@ -21,6 +22,7 @@ class Wallet {
     this.currentStreak = 0,
     this.longestStreak = 0,
     this.referralCode = '',
+    this.coinPriceUzs,
     this.recent = const [],
   });
 
@@ -30,6 +32,7 @@ class Wallet {
   final int currentStreak;
   final int longestStreak;
   final String referralCode;
+  final double? coinPriceUzs;
   final List<WalletTx> recent;
 }
 

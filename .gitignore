@@ -61,7 +61,7 @@ ios/Flutter/app.framework
 play-service-account.json
 
 # Firebase config — mahalliyda saqlanadi, CI'da secret sifatida inject
-# qilinadi (API kalit git tarixiga tushgan edi — AUDIT.md P1 #1).
+# qilinadi (API kalit git tarixiga tushgan edi — docs/AUDIT.md P1 #1).
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 lib/firebase_options.dart

@@ -24,6 +24,8 @@ import '../features/jobs/view/job_detail_page.dart';
 import '../features/jobs/view/jobs_page.dart';
 import '../features/map/map_page.dart';
 import '../features/map/region_detail_page.dart';
+import '../features/masters/master_model.dart';
+import '../features/masters/view/edit_master_page.dart';
 import '../features/masters/view/master_detail_page.dart';
 import '../features/masters/view/masters_page.dart';
 import '../features/newbuilds/view/newbuilds_page.dart';
@@ -60,6 +62,7 @@ class Routes {
   static const roomDetail = '/newbuilds/:id';
   static const masters = '/masters';
   static const masterDetail = '/masters/:id';
+  static const masterEdit = '/master-edit';
   static const jobs = '/jobs';
   static const jobDetail = '/jobs/:id';
   static const companies = '/companies';
@@ -260,6 +263,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           if (id == null) return const NotFoundPage();
           return MasterDetailPage(id: id);
         },
+      ),
+      GoRoute(
+        path: Routes.masterEdit,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => s.extra is Master
+            ? EditMasterPage(master: s.extra! as Master)
+            : const NotFoundPage(),
       ),
       GoRoute(
         path: Routes.jobs,

@@ -65,7 +65,7 @@ lib/
 
 ## Ishga tushirish
 
-Qisqa qo'llanma → **[ULANISH.md](ULANISH.md)** (o'rnatish + telefonga ulash).
+Qisqa qo'llanma → **[ULANISH.md](docs/ULANISH.md)** (o'rnatish + telefonga ulash).
 
 ```bash
 flutter pub get

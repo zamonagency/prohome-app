@@ -93,4 +93,16 @@ class Chat {
 
   String get title => master?.name ?? user?.fullName ?? 'Suhbat';
   String get avatar => mediaUrl(master?.profileImg ?? master?.user?.profileImg);
+
+  bool _iAmMaster(AppUser? me) =>
+      me?.masterId != null && me!.masterId == masterId;
+
+  bool isSelf(AppUser? me) => me != null && _iAmMaster(me) && userId == me.id;
+
+  String titleFor(AppUser? me) => _iAmMaster(me)
+      ? ((user?.fullName ?? '').trim().isNotEmpty ? user!.fullName : title)
+      : title;
+
+  String avatarFor(AppUser? me) =>
+      _iAmMaster(me) ? mediaUrl(user?.profileImg) : avatar;
 }

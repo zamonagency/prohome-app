@@ -38,7 +38,14 @@ class HomeRecentCard extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 16 / 10,
-              child: AppNetworkImage(raw: entry.image),
+              child: entry.image.startsWith('assets/')
+                  ? Image.asset(entry.image, fit: BoxFit.cover)
+                  : entry.kind == RecentKind.master && entry.image.isEmpty
+                  ? Image.asset(
+                      'assets/images/master_alone.png',
+                      fit: BoxFit.cover,
+                    )
+                  : AppNetworkImage(raw: entry.image),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),

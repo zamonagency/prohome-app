@@ -103,6 +103,9 @@ class AccountRepository {
     '/notifications/devices',
   )).map(ActiveDevice.fromJson).toList();
 
+  Future<void> removeDevice(int id) =>
+      _api.delete('/notifications/devices/$id');
+
   Future<List<ActiveBoost>> myBoosts() async => (await _getList(
     _api,
     '/wallet/my-boosts',

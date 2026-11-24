@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
@@ -93,6 +94,43 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     }
   }
 
+  bool _avatarBusy = false;
+
+  Future<void> _pickAvatar() async {
+    final s = ref.read(stringsProvider);
+    XFile? file;
+    try {
+      file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+    } catch (_) {
+      if (mounted) {
+        unawaited(
+          showAppErrorDialog(context, s('add_listing.pick_image_failed')),
+        );
+      }
+      return;
+    }
+    if (file == null) return;
+    setState(() => _avatarBusy = true);
+    try {
+      final bytes = await file.readAsBytes();
+      await ref
+          .read(authControllerProvider.notifier)
+          .uploadAvatar(bytes, file.name);
+      if (mounted) showAppToast(context, s('profile.avatar_updated'));
+    } on ApiException catch (e) {
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+    } catch (_) {
+      if (mounted) unawaited(showAppErrorDialog(context, s('common.error')));
+    } finally {
+      if (mounted) setState(() => _avatarBusy = false);
+    }
+  }
+
   bool _isDirty() {
     final user = ref.read(currentUserProvider);
     return _first.text.trim() != (user?.firstName ?? '') ||
@@ -115,41 +153,91 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             Center(
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  border: Border.all(
-                    color: context.border.withValues(alpha: 0.8),
-                    width: 2,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: ClipOval(
-                  child: (user?.profileImg ?? '').isNotEmpty
-                      ? CachedNetworkImage(
-                          imageUrl: mediaUrl(user!.profileImg),
-                          width: 96,
-                          height: 96,
-                          fit: BoxFit.cover,
-                          placeholder: (_, _) =>
-                              const CupertinoActivityIndicator(),
-                          errorWidget: (_, _, _) => const Icon(
-                            CupertinoIcons.person_fill,
-                            size: 48,
-                            color: AppColors.primary,
-                          ),
-                        )
-                      : Text(
-                          user?.initials ?? 'U',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: AppFontSize.display,
-                            color: context.primaryText,
+              child: GestureDetector(
+                onTap: _avatarBusy ? null : _pickAvatar,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        border: Border.all(
+                          color: context.border.withValues(alpha: 0.8),
+                          width: 2,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: ClipOval(
+                        child: (user?.profileImg ?? '').isNotEmpty
+                            ? CachedNetworkImage(
+                                imageUrl: mediaUrl(user!.profileImg),
+                                width: 96,
+                                height: 96,
+                                fit: BoxFit.cover,
+                                placeholder: (_, _) =>
+                                    const CupertinoActivityIndicator(),
+                                errorWidget: (_, _, _) => const Icon(
+                                  CupertinoIcons.person_fill,
+                                  size: 48,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : Text(
+                                user?.initials ?? 'U',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: AppFontSize.display,
+                                  color: context.primaryText,
+                                ),
+                              ),
+                      ),
+                    ),
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            width: 2,
                           ),
                         ),
+                        child: _avatarBusy
+                            ? const CupertinoActivityIndicator(
+                                color: Colors.white,
+                                radius: 7,
+                              )
+                            : const Icon(
+                                CupertinoIcons.camera_fill,
+                                color: Colors.white,
+                                size: 15,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Center(
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(44, 32),
+                onPressed: _avatarBusy ? null : _pickAvatar,
+                child: Text(
+                  s('profile.change_photo'),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: AppFontSize.subhead,
+                  ),
                 ),
               ),
             ),

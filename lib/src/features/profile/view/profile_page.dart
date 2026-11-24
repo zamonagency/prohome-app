@@ -112,7 +112,9 @@ class ProfilePage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        user?.phone ?? s('auth.need_login'),
+                        user?.phone != null
+                            ? formatPhoneDisplay(user!.phone!)
+                            : s('auth.need_login'),
                         style: TextStyle(
                           color: context.muted,
                           fontSize: AppFontSize.footnote,
@@ -215,25 +217,7 @@ class ProfilePage extends ConsumerWidget {
                     icon: CupertinoIcons.wrench_fill,
                     iconColor: AppColors.indigo,
                     title: s('profile.my_master_profile'),
-                    trailingWidget: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.indigo.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        s('master.free_now'),
-                        style: const TextStyle(
-                          color: AppColors.indigo,
-                          fontSize: AppFontSize.caption,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    onTap: () => _openMyMasterProfile(context, ref),
+                    onTap: () => openMyMasterProfile(context, ref),
                   )
                 else
                   _AppleListTile(
@@ -821,7 +805,7 @@ class _OptionsPickerPage<T> extends StatelessWidget {
   }
 }
 
-Future<void> _openMyMasterProfile(BuildContext context, WidgetRef ref) async {
+Future<void> openMyMasterProfile(BuildContext context, WidgetRef ref) async {
   var id = ref.read(currentUserProvider)?.masterId;
   if (id == null) {
     try {

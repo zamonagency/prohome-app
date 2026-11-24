@@ -249,7 +249,7 @@ class DevicesPage extends ConsumerWidget {
                         ],
                       ),
                       Text(
-                        '${s('account.device_since')} ${formatDate(d.createdAt?.toIso8601String())}',
+                        '${s('account.device_since')} ${formatDateTime(d.createdAt?.toIso8601String())}',
                         style: TextStyle(
                           color: context.muted,
                           fontSize: AppFontSize.footnote,
@@ -258,6 +258,47 @@ class DevicesPage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (!_isCurrentDevice(d, myToken))
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(44, 44),
+                    onPressed: () async {
+                      final ok = await showCupertinoDialog<bool>(
+                        context: context,
+                        builder: (c) => CupertinoAlertDialog(
+                          title: Text(s('account.remove_device_q')),
+                          content: Text(s('account.remove_device_body')),
+                          actions: [
+                            CupertinoDialogAction(
+                              onPressed: () => Navigator.pop(c, false),
+                              child: Text(s('common.cancel')),
+                            ),
+                            CupertinoDialogAction(
+                              isDestructiveAction: true,
+                              onPressed: () => Navigator.pop(c, true),
+                              child: Text(s('common.delete')),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok != true) return;
+                      try {
+                        await ref
+                            .read(accountRepositoryProvider)
+                            .removeDevice(d.id);
+                        ref.invalidate(activeDevicesProvider);
+                      } on ApiException catch (e) {
+                        if (context.mounted) {
+                          unawaited(showAppErrorDialog(context, e.message));
+                        }
+                      }
+                    },
+                    child: const Icon(
+                      CupertinoIcons.trash,
+                      color: AppColors.danger,
+                      size: 20,
+                    ),
+                  ),
               ],
             ),
           );

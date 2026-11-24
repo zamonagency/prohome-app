@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
@@ -9,11 +11,13 @@ class ImageGallery extends StatefulWidget {
     required this.images,
     this.aspectRatio,
     this.fit = BoxFit.contain,
+    this.background,
   });
 
   final List<String> images;
   final double? aspectRatio;
   final BoxFit fit;
+  final Color? background;
 
   @override
   State<ImageGallery> createState() => _ImageGalleryState();
@@ -45,14 +49,40 @@ class _ImageGalleryState extends State<ImageGallery> {
           itemBuilder: (_, i) => GestureDetector(
             onTap: () => _openFull(context, imgs, i),
             child: Container(
-              color: isDark ? const Color(0xFF141416) : const Color(0xFF1E1E22),
+              color:
+                  widget.background ??
+                  (isDark ? const Color(0xFF141416) : const Color(0xFF1E1E22)),
               alignment: Alignment.center,
-              child: AppNetworkImage(
-                raw: imgs[i],
-                fit: widget.fit,
-                width: double.infinity,
-                height: double.infinity,
-              ),
+              child:
+                  widget.background == null &&
+                      widget.fit == BoxFit.contain &&
+                      imgs[i].isNotEmpty
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                          child: AppNetworkImage(
+                            raw: imgs[i],
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
+                        ),
+                        ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
+                        AppNetworkImage(
+                          raw: imgs[i],
+                          fit: BoxFit.contain,
+                          width: double.infinity,
+                          height: double.infinity,
+                        ),
+                      ],
+                    )
+                  : AppNetworkImage(
+                      raw: imgs[i],
+                      fit: widget.fit,
+                      width: double.infinity,
+                      height: double.infinity,
+                    ),
             ),
           ),
         ),

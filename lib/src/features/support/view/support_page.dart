@@ -213,8 +213,10 @@ class _SupportPageState extends ConsumerState<SupportPage>
                 : ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                    itemCount: _messages.length,
-                    itemBuilder: (_, i) => _bubble(_messages[i], isDark),
+                    itemCount: _messages.length + 1,
+                    itemBuilder: (_, i) => i == 0
+                        ? _intro(isDark)
+                        : _bubble(_messages[i - 1], isDark),
                   ),
           ),
           _composer(isDark),
@@ -326,6 +328,42 @@ class _SupportPageState extends ConsumerState<SupportPage>
           mainAxisSize: MainAxisSize.min,
           children: children,
         ),
+      ),
+    );
+  }
+
+  Widget _intro(bool isDark) {
+    final s = ref.read(stringsProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              CupertinoIcons.headphones,
+              color: AppColors.primary,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              s('support.intro'),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.footnote,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
