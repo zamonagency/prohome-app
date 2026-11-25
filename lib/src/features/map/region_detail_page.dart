@@ -63,7 +63,7 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
     if (r == null) return const NotFoundPage();
 
     return Scaffold(
-      appBar: AppBar(title: Text(r.name)),
+      appBar: AppBar(title: Text(r.label(s.call))),
       body: Column(
         children: [
           SizedBox(

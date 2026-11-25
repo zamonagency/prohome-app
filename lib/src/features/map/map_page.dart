@@ -95,7 +95,7 @@ class _RegionCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    region.name,
+                    region.label(s.call),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -126,9 +126,7 @@ class _RegionCard extends ConsumerWidget {
 String _subtitle(AppStrings s, WidgetRef ref, UzRegion region) {
   final n = ref.watch(regionListingCountsProvider).value?[region.slug];
   if (n != null && n > 0) {
-    return s('map.listings_count').replaceAll('{n}', '$n');
+    return s.count('map.listings_count', n);
   }
-  return s(
-    'map.districts_count',
-  ).replaceAll('{n}', '${region.districts.length}');
+  return s.count('map.districts_count', region.districts.length);
 }

@@ -18,6 +18,12 @@ class UzRegion {
   final List<String> districts;
 
   String get image => 'assets/images/regions/$slug.jpg';
+
+  /// Localized display name; [name] stays the Uzbek key used for matching.
+  String label(String Function(String) s) {
+    final v = s('region.$slug');
+    return v == 'region.$slug' ? name : v;
+  }
 }
 
 const uzRegions = <UzRegion>[

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
@@ -86,13 +87,19 @@ class RoomCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Builder(
                     builder: (context) {
+                      final s = stringsOf(context);
                       final details = [
                         if (room.size > 0) formatArea(room.size),
-                        if (room.floorNumber > 0) '${room.floorNumber}-qavat',
+                        if (room.floorNumber > 0)
+                          s(
+                            'room.floor_n',
+                          ).replaceAll('{n}', '${room.floorNumber}'),
                         if (room.block != null && room.block!.isNotEmpty)
                           room.block!.toLowerCase().contains(RegExp('blo[kc]'))
                               ? room.block!
-                              : '${room.block}-blok',
+                              : s(
+                                  'room.block_n',
+                                ).replaceAll('{n}', room.block!),
                       ];
                       if (details.isEmpty) return const SizedBox.shrink();
                       return Padding(

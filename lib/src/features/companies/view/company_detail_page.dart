@@ -108,7 +108,7 @@ class CompanyDetailPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${c.projectCount} ta turar-joy majmuasi',
+                          s.count('company.projects_count', c.projectCount),
                           style: TextStyle(
                             color: context.muted,
                             fontSize: AppFontSize.footnote,

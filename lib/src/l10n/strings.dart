@@ -24,6 +24,23 @@ class AppStrings {
     return table[lang] ?? table[AppLang.uz] ?? key;
   }
 
+  /// Like [call] with `{n}` filled in and the plural form picked for [n].
+  /// Plural forms are separated by `|`: Russian has three
+  /// (1 · 2–4 · 5+), English two (1 · other).
+  String count(String key, int n) {
+    final forms = call(key).split('|');
+    var i = 0;
+    if (forms.length == 3) {
+      final m10 = n % 10, m100 = n % 100;
+      i = m10 == 1 && m100 != 11
+          ? 0
+          : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2);
+    } else if (forms.length == 2) {
+      i = n == 1 ? 0 : 1;
+    }
+    return forms[i].replaceAll('{n}', '$n');
+  }
+
   static const Map<String, Map<AppLang, String>> _data = {
     'app.name': {
       AppLang.uz: 'ProHome',
@@ -82,12 +99,87 @@ class AppStrings {
     },
     'map.listings_count': {
       AppLang.uz: '{n} ta e’lon',
-      AppLang.ru: '{n} объявлений',
-      AppLang.en: '{n} listings',
+      AppLang.ru: '{n} объявление|{n} объявления|{n} объявлений',
+      AppLang.en: '{n} listing|{n} listings',
+    },
+    'region.tashkent_city': {
+      AppLang.uz: 'Toshkent shahri',
+      AppLang.ru: 'Ташкент',
+      AppLang.en: 'Tashkent City',
+    },
+    'region.tashkent_region': {
+      AppLang.uz: 'Toshkent viloyati',
+      AppLang.ru: 'Ташкентская область',
+      AppLang.en: 'Tashkent Region',
+    },
+    'region.andijan': {
+      AppLang.uz: 'Andijon',
+      AppLang.ru: 'Андижан',
+      AppLang.en: 'Andijan',
+    },
+    'region.fergana': {
+      AppLang.uz: 'Farg‘ona',
+      AppLang.ru: 'Фергана',
+      AppLang.en: 'Fergana',
+    },
+    'region.namangan': {
+      AppLang.uz: 'Namangan',
+      AppLang.ru: 'Наманган',
+      AppLang.en: 'Namangan',
+    },
+    'region.samarkand': {
+      AppLang.uz: 'Samarqand',
+      AppLang.ru: 'Самарканд',
+      AppLang.en: 'Samarkand',
+    },
+    'region.bukhara': {
+      AppLang.uz: 'Buxoro',
+      AppLang.ru: 'Бухара',
+      AppLang.en: 'Bukhara',
+    },
+    'region.khorezm': {
+      AppLang.uz: 'Xorazm (Xiva)',
+      AppLang.ru: 'Хорезм (Хива)',
+      AppLang.en: 'Khorezm (Khiva)',
+    },
+    'region.navoi': {
+      AppLang.uz: 'Navoiy',
+      AppLang.ru: 'Навои',
+      AppLang.en: 'Navoi',
+    },
+    'region.kashkadarya': {
+      AppLang.uz: 'Qashqadaryo',
+      AppLang.ru: 'Кашкадарья',
+      AppLang.en: 'Kashkadarya',
+    },
+    'region.surkhandarya': {
+      AppLang.uz: 'Surxondaryo',
+      AppLang.ru: 'Сурхандарья',
+      AppLang.en: 'Surkhandarya',
+    },
+    'region.jizzakh': {
+      AppLang.uz: 'Jizzax',
+      AppLang.ru: 'Джизак',
+      AppLang.en: 'Jizzakh',
+    },
+    'region.syrdarya': {
+      AppLang.uz: 'Sirdaryo',
+      AppLang.ru: 'Сырдарья',
+      AppLang.en: 'Syrdarya',
+    },
+    'region.karakalpakstan': {
+      AppLang.uz: 'Qoraqalpog‘iston',
+      AppLang.ru: 'Каракалпакстан',
+      AppLang.en: 'Karakalpakstan',
+    },
+    'company.projects_count': {
+      AppLang.uz: '{n} ta turar-joy majmuasi',
+      AppLang.ru: '{n} жилой комплекс|{n} жилых комплекса|{n} жилых комплексов',
+      AppLang.en: '{n} residential complex|{n} residential complexes',
     },
     'map.districts_count': {
       AppLang.uz: '{n} ta tuman va shahar',
-      AppLang.ru: '{n} районов и городов',
+      AppLang.ru: '{n} район и город|{n} района и города|{n} районов и городов',
       AppLang.en: '{n} districts and cities',
     },
     'home.nearby_prompt_title': {
@@ -366,10 +458,15 @@ class AppStrings {
       AppLang.en:
           'Check installment, mortgage and discount terms with the sales office.',
     },
-    'room.floor_suffix': {
-      AppLang.uz: 'qavat',
-      AppLang.ru: 'этаж',
-      AppLang.en: 'floor',
+    'room.floor_n': {
+      AppLang.uz: '{n}-qavat',
+      AppLang.ru: '{n} этаж',
+      AppLang.en: 'Floor {n}',
+    },
+    'room.block_n': {
+      AppLang.uz: '{n}-blok',
+      AppLang.ru: 'Блок {n}',
+      AppLang.en: 'Block {n}',
     },
     'common.sum': {AppLang.uz: 'so‘m', AppLang.ru: 'сум', AppLang.en: 'UZS'},
     'filter.sort': {
@@ -1898,8 +1995,8 @@ class AppStrings {
     },
     'master.years': {
       AppLang.uz: '{n} yil',
-      AppLang.ru: '{n} лет',
-      AppLang.en: '{n} yrs',
+      AppLang.ru: '{n} год|{n} года|{n} лет',
+      AppLang.en: '{n} yr|{n} yrs',
     },
     'master.rating_new': {
       AppLang.uz: 'Yangi',
@@ -3006,7 +3103,7 @@ class AppStrings {
     },
     'room.unit_label': {
       AppLang.uz: 'Xonadon',
-      AppLang.ru: 'Комната',
+      AppLang.ru: 'Квартира',
       AppLang.en: 'Unit',
     },
 

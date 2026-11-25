@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/app_pressable.dart';
@@ -68,7 +69,9 @@ class CompanyCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${company.projectCount} ta turar-joy majmuasi',
+                    stringsOf(
+                      context,
+                    ).count('company.projects_count', company.projectCount),
                     style: TextStyle(
                       fontSize: AppFontSize.caption,
                       color: context.muted,

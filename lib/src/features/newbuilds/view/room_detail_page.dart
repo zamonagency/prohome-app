@@ -146,7 +146,9 @@ class RoomDetailPage extends ConsumerWidget {
                           context,
                           CupertinoIcons.layers_alt,
                           room.floorNumber > 0
-                              ? '${room.floorNumber}-${s('room.floor_suffix')}'
+                              ? s(
+                                  'room.floor_n',
+                                ).replaceAll('{n}', '${room.floorNumber}')
                               : '—',
                           s('estate.floor'),
                         ),
@@ -158,7 +160,9 @@ class RoomDetailPage extends ConsumerWidget {
                                   RegExp('blo[kc]'),
                                 )
                                 ? room.block!
-                                : '${room.block}-blok',
+                                : s(
+                                    'room.block_n',
+                                  ).replaceAll('{n}', room.block!),
                             s('room.block_label'),
                           )
                         else

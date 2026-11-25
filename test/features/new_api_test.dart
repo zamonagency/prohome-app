@@ -7,6 +7,7 @@ import 'package:prohome_b2c/src/features/companies/company_model.dart';
 import 'package:prohome_b2c/src/features/jobs/job_model.dart';
 import 'package:prohome_b2c/src/features/jobs/job_repository.dart';
 import 'package:prohome_b2c/src/features/map/regions_data.dart';
+import 'package:prohome_b2c/src/l10n/strings.dart';
 
 class _FakeApi extends Fake implements ApiClient {
   final calls = <String>[];
@@ -163,6 +164,31 @@ void main() {
     test('campaign wins over Friday', () {
       expect(at('2026-11-27T10:00:00Z', campaign: 'green'), 'green');
       expect(at('2026-11-27T10:00:00Z', campaign: 'bogus'), 'juma');
+    });
+  });
+
+  group('AppStrings.count', () {
+    const ru = AppStrings(AppLang.ru);
+    const en = AppStrings(AppLang.en);
+    const uz = AppStrings(AppLang.uz);
+    test('russian plural forms', () {
+      expect(ru.count('map.listings_count', 1), '1 объявление');
+      expect(ru.count('map.listings_count', 4), '4 объявления');
+      expect(ru.count('map.listings_count', 12), '12 объявлений');
+      expect(ru.count('map.listings_count', 22), '22 объявления');
+      expect(ru.count('map.listings_count', 88), '88 объявлений');
+      expect(ru.count('map.listings_count', 121), '121 объявление');
+      expect(ru.count('master.years', 3), '3 года');
+    });
+    test('english and uzbek', () {
+      expect(en.count('map.listings_count', 1), '1 listing');
+      expect(en.count('map.listings_count', 5), '5 listings');
+      expect(uz.count('map.listings_count', 5), '5 ta e’lon');
+    });
+    test('region labels are localized', () {
+      final r = uzRegions.first;
+      expect(r.label(ru.call), 'Ташкент');
+      expect(r.label(uz.call), 'Toshkent shahri');
     });
   });
 }

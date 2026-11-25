@@ -269,9 +269,7 @@ class _Body extends ConsumerWidget {
               child: _StatCard(
                 icon: CupertinoIcons.rosette,
                 title: master.experience > 0
-                    ? s(
-                        'master.years',
-                      ).replaceAll('{n}', '${master.experience}')
+                    ? s.count('master.years', master.experience)
                     : '—',
                 subtitle: s('master.exp_title'),
               ),

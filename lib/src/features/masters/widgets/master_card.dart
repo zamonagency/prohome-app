@@ -306,9 +306,7 @@ class MasterGridCard extends ConsumerWidget {
                             ref.watch(settingsProvider),
                           ),
                         if (master.experience > 0)
-                          s(
-                            'master.years',
-                          ).replaceAll('{n}', '${master.experience}'),
+                          s.count('master.years', master.experience),
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
