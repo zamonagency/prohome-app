@@ -8,12 +8,6 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>ProHome</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Atrofdagi e&apos;lonlar va ustalarni xaritada ko&apos;rsatish uchun geolokatsiya kerak.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>E&apos;longa rasm qo&apos;shish uchun kameradan foydalanishga ruxsat bering.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>E&apos;longa rasm biriktirish uchun galereyadan foydalanishga ruxsat bering.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>E'longa rasm qo'shish uchun kameradan foydalanishga ruxsat bering.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Atrofdagi e'lonlar va ustalarni xaritada ko'rsatish uchun geolokatsiya kerak.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>E'longa rasm biriktirish uchun galereyadan foydalanishga ruxsat bering.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -55,6 +55,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

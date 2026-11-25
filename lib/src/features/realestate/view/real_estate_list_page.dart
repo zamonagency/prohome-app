@@ -264,7 +264,9 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
             ),
           Expanded(
             child: AppPagedList(
-              key: ValueKey(_filter.toQuery().toString()),
+              key: ValueKey(
+                '${_filter.toQuery()}#${ref.watch(estatesVersionProvider)}',
+              ),
               fetch: (page) => ref
                   .read(realEstateRepositoryProvider)
                   .list(page: page, filter: _filter),

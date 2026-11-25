@@ -1714,6 +1714,41 @@ class AppStrings {
       AppLang.ru: 'Отменён',
       AppLang.en: 'Cancelled',
     },
+    'estate.status_ACTIVE': {
+      AppLang.uz: 'Faol',
+      AppLang.ru: 'Активно',
+      AppLang.en: 'Active',
+    },
+    'estate.status_SOLD': {
+      AppLang.uz: 'Sotildi / ijaraga berildi',
+      AppLang.ru: 'Продано / сдано',
+      AppLang.en: 'Sold / rented',
+    },
+    'estate.status_ARCHIVED': {
+      AppLang.uz: 'Arxivga olish',
+      AppLang.ru: 'В архив',
+      AppLang.en: 'Archive',
+    },
+    'estate.delete_q': {
+      AppLang.uz: 'E’lon o‘chirilsinmi? Buni qaytarib bo‘lmaydi.',
+      AppLang.ru: 'Удалить объявление? Это действие необратимо.',
+      AppLang.en: 'Delete this listing? This cannot be undone.',
+    },
+    'estate.deleted': {
+      AppLang.uz: 'E’lon o‘chirildi',
+      AppLang.ru: 'Объявление удалено',
+      AppLang.en: 'Listing deleted',
+    },
+    'estate.status_changed': {
+      AppLang.uz: 'E’lon holati yangilandi',
+      AppLang.ru: 'Статус объявления обновлён',
+      AppLang.en: 'Listing status updated',
+    },
+    'estate.manage': {
+      AppLang.uz: 'E’lonni boshqarish',
+      AppLang.ru: 'Управление объявлением',
+      AppLang.en: 'Manage listing',
+    },
     'job.change_status': {
       AppLang.uz: 'Holatni o‘zgartirish',
       AppLang.ru: 'Изменить статус',

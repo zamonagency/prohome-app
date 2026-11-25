@@ -339,6 +339,11 @@ class RealEstateRepository {
     return Paginated.parse(res, RealEstate.fromJson);
   }
 
+  /// `DELETE /real-estates/{id}` — egasi o'z e'lonini o'chiradi.
+  Future<void> delete(int id) async {
+    await _api.delete('/real-estates/$id');
+  }
+
   Future<void> deleteMedia(int id, int mediaId) async {
     await _api.delete('/real-estates/$id/media/$mediaId');
   }
@@ -354,6 +359,19 @@ class RealEstateRepository {
     await _api.patch('/real-estates/$id/status', body: {'status': status});
   }
 }
+
+/// E'lonlar o'zgarganda (o'chirildi, holati yangilandi) oshiriladi —
+/// ro'yxatlar shu bo'yicha qayta yuklanadi.
+class EstatesVersion extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final estatesVersionProvider = NotifierProvider<EstatesVersion, int>(
+  EstatesVersion.new,
+);
 
 final realEstateRepositoryProvider = Provider<RealEstateRepository>(
   (ref) => RealEstateRepository(ref.watch(apiClientProvider)),

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_back_button.dart';
@@ -13,6 +17,7 @@ import '../../../common/widgets/mini_map.dart';
 import '../../../common/widgets/money_text.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/strings.dart';
@@ -56,10 +61,22 @@ class RealEstateDetailPage extends ConsumerWidget {
             ),
             orElse: () => const SizedBox.shrink(),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FavoriteButton(kind: FavKind.estate, id: id, compact: false),
-          ),
+          if (async.value case final item?
+              when (ref.watch(currentUserProvider)?.id ?? -1) == item.user?.id)
+            IconButton(
+              tooltip: s('estate.manage'),
+              icon: const Icon(CupertinoIcons.ellipsis_circle),
+              onPressed: () => _ownerMenu(context, ref, item),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FavoriteButton(
+                kind: FavKind.estate,
+                id: id,
+                compact: false,
+              ),
+            ),
         ],
       ),
       body: async.when(
@@ -505,5 +522,82 @@ class _ContactBar extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Egasi uchun: holatni o'zgartirish (`PATCH /real-estates/{id}/status`)
+/// yoki o'chirish (`DELETE /real-estates/{id}`).
+Future<void> _ownerMenu(
+  BuildContext context,
+  WidgetRef ref,
+  RealEstate item,
+) async {
+  final s = ref.read(stringsProvider);
+  final repo = ref.read(realEstateRepositoryProvider);
+  final action = await showCupertinoModalPopup<String>(
+    context: context,
+    builder: (ctx) => CupertinoActionSheet(
+      title: Text(s('estate.manage')),
+      actions: [
+        for (final st in const ['ACTIVE', 'SOLD', 'ARCHIVED'])
+          if (st != item.status)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.of(ctx).pop(st),
+              child: Text(s('estate.status_$st')),
+            ),
+        CupertinoActionSheetAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(ctx).pop('DELETE'),
+          child: Text(s('common.delete')),
+        ),
+      ],
+      cancelButton: CupertinoActionSheetAction(
+        onPressed: () => Navigator.of(ctx).pop(),
+        child: Text(s('common.close')),
+      ),
+    ),
+  );
+  if (action == null || !context.mounted) return;
+  try {
+    if (action == 'DELETE') {
+      final ok = await showCupertinoDialog<bool>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: Text(s('estate.delete_q')),
+          actions: [
+            CupertinoDialogAction(
+              child: Text(s('common.cancel')),
+              onPressed: () => Navigator.of(ctx).pop(false),
+            ),
+            CupertinoDialogAction(
+              isDestructiveAction: true,
+              child: Text(s('common.delete')),
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      await repo.delete(item.id);
+      ref.read(estatesVersionProvider.notifier).bump();
+      if (!context.mounted) return;
+      showAppToast(context, s('estate.deleted'));
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(true);
+      } else {
+        context.go(Routes.home);
+      }
+      return;
+    }
+    await repo.setStatus(item.id, action);
+    ref.invalidate(realEstateDetailProvider(item.id));
+    ref.read(estatesVersionProvider.notifier).bump();
+    if (context.mounted) showAppToast(context, s('estate.status_changed'));
+  } on ApiException catch (e) {
+    if (context.mounted) unawaited(showAppErrorDialog(context, e.message));
+  } catch (_) {
+    if (context.mounted) {
+      unawaited(showAppErrorDialog(context, s('common.error')));
+    }
   }
 }
