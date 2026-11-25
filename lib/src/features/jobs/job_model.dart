@@ -1,6 +1,7 @@
 import '../../common/models/location.dart';
 import '../../common/models/paginated.dart';
 import '../../common/models/user.dart';
+import '../../core/utils/media.dart';
 
 class Job {
   factory Job.fromJson(Map<String, dynamic> j) {
@@ -31,6 +32,7 @@ class Job {
           })
           .where((e) => e.isNotEmpty)
           .toList(),
+      images: _parseImages(j),
       createdAt: j['createdAt']?.toString(),
       boostedUntil: j['boostedUntil']?.toString(),
     );
@@ -48,6 +50,7 @@ class Job {
     this.user,
     this.skillTypeName,
     this.skills = const [],
+    this.images = const [],
     this.createdAt,
     this.boostedUntil,
   });
@@ -64,6 +67,11 @@ class Job {
   final AppUser? user;
   final String? skillTypeName;
   final List<String> skills;
+
+  /// Server-side image references (full URLs or relative paths).
+  final List<String> images;
+  List<String> get imageUrls => images.map(mediaUrl).toList();
+  String get cover => images.isEmpty ? '' : mediaUrl(images.first);
   final String? createdAt;
 
   final String? boostedUntil;
@@ -71,4 +79,38 @@ class Job {
   bool get isNew => isRecentlyCreated(createdAt);
 
   String get locationName => location?.name ?? '';
+
+  static const statuses = ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+  static String statusKey(String status) => switch (status) {
+    'IN_PROGRESS' => 'job.status_in_progress',
+    'COMPLETED' => 'job.status_completed',
+    'CANCELLED' => 'job.status_cancelled',
+    _ => 'job.status_open',
+  };
+
+  /// Image filename used by `DELETE /jobs/{id}/images/{filename}`.
+  static String fileNameOf(String ref) => ref.split('?').first.split('/').last;
+
+  static List<String> _parseImages(Map<String, dynamic> j) {
+    for (final key in const ['imageUrls', 'images']) {
+      final raw = j[key];
+      if (raw is! List) continue;
+      final out = raw
+          .map((e) {
+            if (e is Map) {
+              return (e['url'] ?? e['fileUrl'] ?? e['path'] ?? e['filename'])
+                  ?.toString();
+            }
+            return e?.toString();
+          })
+          .whereType<String>()
+          .where((e) => e.trim().isNotEmpty)
+          // The server returns bare names ("uuid.webp") served at /image/.
+          .map((e) => e.contains('/') ? e : 'image/$e')
+          .toList();
+      if (out.isNotEmpty) return out;
+    }
+    final single = j['image'] ?? j['coverImage'];
+    return single is String && single.isNotEmpty ? [single] : const [];
+  }
 }

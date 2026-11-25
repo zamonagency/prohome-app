@@ -14,6 +14,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
+import '../google_auth.dart';
 import 'auth_widgets.dart';
 import 'pending_deletion_sheet.dart';
 
@@ -123,6 +124,98 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _googleLogin() async {
+    final s = ref.read(stringsProvider);
+    unawaited(HapticFeedback.lightImpact());
+    final String credential;
+    try {
+      credential = await ref.read(googleAuthServiceProvider).idToken();
+    } on GoogleSignInCancelled {
+      return;
+    } catch (_) {
+      if (mounted) {
+        unawaited(showAppErrorDialog(context, s('auth.google_failed')));
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = true);
+    String? linkPassword;
+    try {
+      while (true) {
+        try {
+          final isNew = await ref
+              .read(authControllerProvider.notifier)
+              .loginWithGoogle(credential, accountPassword: linkPassword);
+          if (!mounted) return;
+          final router = GoRouter.of(context);
+          context.pop(true);
+          if (isNew) unawaited(router.push(Routes.editProfile));
+          return;
+        } on ApiException catch (e) {
+          if (e.code != 'GOOGLE_LINK_PASSWORD_REQUIRED' || !mounted) rethrow;
+          if (linkPassword != null) {
+            unawaited(showAppErrorDialog(context, e.message));
+          }
+          linkPassword = await _askLinkPassword();
+          if (linkPassword == null || !mounted) return;
+        }
+      }
+    } on PendingDeletionException {
+      if (mounted) {
+        final ok = await handlePendingDeletion(context, ref);
+        if (ok && mounted) context.pop(true);
+      }
+    } on ApiException catch (e) {
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+    } catch (_) {
+      if (mounted) {
+        unawaited(showAppErrorDialog(context, s('auth.google_failed')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<String?> _askLinkPassword() async {
+    final s = ref.read(stringsProvider);
+    final ctrl = TextEditingController();
+    final res = await showCupertinoDialog<String>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(s('auth.google_link_title')),
+        content: Column(
+          children: [
+            const SizedBox(height: 6),
+            Text(s('auth.google_link_body')),
+            const SizedBox(height: 12),
+            CupertinoTextField(
+              controller: ctrl,
+              autofocus: true,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              placeholder: s('auth.current_password'),
+              onSubmitted: (v) => Navigator.of(ctx).pop(v),
+            ),
+          ],
+        ),
+        actions: [
+          CupertinoDialogAction(
+            child: Text(s('common.cancel')),
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            child: Text(s('auth.google_link_action')),
+            onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    return (res == null || res.isEmpty) ? null : res;
   }
 
   Future<void> _telegramLogin() async {
@@ -573,6 +666,41 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                       ),
                     ),
                   ),
+                  if (ref.watch(googleLoginEnabledProvider).value ?? false) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 52,
+                      child: CupertinoButton(
+                        color: isDark
+                            ? AppColors.darkSurface
+                            : AppColors.lightBg,
+                        borderRadius: BorderRadius.circular(14),
+                        onPressed: _busy ? null : _googleLogin,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'G',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF4285F4),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              s('auth.google'),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: AppFontSize.subhead,
+                                color: context.primaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

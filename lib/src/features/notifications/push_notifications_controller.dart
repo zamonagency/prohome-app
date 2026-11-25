@@ -30,6 +30,18 @@ class PushNotificationsController {
   final Ref _ref;
   final _local = FlutterLocalNotificationsPlugin();
   bool _ready = false;
+  String? _fid;
+
+  String get _platform =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 'IOS' : 'ANDROID';
+
+  Future<void> _sendFid() async {
+    final fid = _fid;
+    if (fid == null || !_ref.read(isAuthenticatedProvider)) return;
+    try {
+      await _repo.registerInstallation(fid, _platform);
+    } catch (_) {}
+  }
 
   NotificationsRepository get _repo =>
       _ref.read(notificationsRepositoryProvider);
@@ -66,6 +78,11 @@ class PushNotificationsController {
 
       final initial = await FirebaseMessaging.instance.getInitialMessage();
       if (initial != null) _handlePayload(initial.data);
+
+      FirebaseMessaging.instance.onRegistered.listen((fid) {
+        _fid = fid;
+        unawaited(_sendFid());
+      });
 
       // ignore: deprecated_member_use
       FirebaseMessaging.instance.onTokenRefresh.listen((_) {
@@ -158,10 +175,12 @@ class PushNotificationsController {
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
       if (kDebugMode) debugPrint('FCM TOKEN: $token');
-      final platform = defaultTargetPlatform == TargetPlatform.iOS
-          ? 'IOS'
-          : 'ANDROID';
-      await _repo.registerDeviceToken(token, platform);
+      await _repo.registerDeviceToken(token, _platform);
+    } catch (_) {}
+    // New FID flow: onRegistered delivers the FID → /notifications/installations.
+    try {
+      if (_fid != null) unawaited(_sendFid());
+      await FirebaseMessaging.instance.register();
     } catch (_) {}
   }
 

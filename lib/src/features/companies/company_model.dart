@@ -42,6 +42,7 @@ class Company {
         .whereType<Map>()
         .map((e) => Complex.fromJson(Map<String, dynamic>.from(e)))
         .toList(),
+    projectCount: asInt(j['projectCount']),
   );
   const Company({
     required this.id,
@@ -53,7 +54,8 @@ class Company {
     this.isVerified = false,
     this.viewCount = 0,
     this.complexes = const [],
-  });
+    int? projectCount,
+  }) : _projectCount = projectCount;
 
   final int id;
   final String name;
@@ -64,6 +66,8 @@ class Company {
   final bool isVerified;
   final int viewCount;
   final List<Complex> complexes;
+  final int? _projectCount;
+  int get projectCount => _projectCount ?? complexes.length;
 
   String get logoUrl => mediaUrl(logo);
 }

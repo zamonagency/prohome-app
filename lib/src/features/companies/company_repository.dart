@@ -10,27 +10,41 @@ class CompanyRepository {
   CompanyRepository(this._api);
   final ApiClient _api;
 
+  /// `GET /companies/public` — active builders, unpaginated and public.
+  /// (`GET /companies` is the admin table and returns 401 for users.)
+  Future<List<Company>> all() async {
+    final res = await _api.get('/companies/public', auth: false);
+    final list = res is Map ? res['data'] : res;
+    return (list is List ? list : const [])
+        .whereType<Map>()
+        .map((e) => Company.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
   Future<Paginated<Company>> list({
     int page = 1,
     int limit = 20,
     String? search,
   }) async {
-    final res = await _api.get(
-      '/companies',
-      query: {
-        'page': page,
-        'limit': limit,
-        if (search?.isNotEmpty ?? false) 'search': search,
-      },
+    final q = search?.trim().toLowerCase() ?? '';
+    final items = (await all())
+        .where((c) => q.isEmpty || c.name.toLowerCase().contains(q))
+        .toList();
+    final start = ((page - 1) * limit).clamp(0, items.length);
+    final end = (start + limit).clamp(0, items.length);
+    return Paginated(
+      items: items.sublist(start, end),
+      page: page,
+      limit: limit,
+      total: items.length,
+      totalPages: items.isEmpty ? 1 : (items.length / limit).ceil(),
     );
-    return Paginated.parse(res, Company.fromJson);
   }
 
   Future<Company> byId(int id) async {
-    final listRes = await list(limit: 100);
-    final found = listRes.items.where((c) => c.id == id).firstOrNull;
+    final found = (await all()).where((c) => c.id == id).firstOrNull;
     if (found != null) return found;
-    throw ApiException('Kompaniya topilmadi');
+    throw ApiException('Kompaniya topilmadi', statusCode: 404);
   }
 }
 

@@ -37,6 +37,7 @@ class ApiException implements Exception {
     final status = res?.statusCode ?? 0;
     final data = res?.data;
     final parsed = <String>[];
+    final code = data is Map ? data['code']?.toString() : null;
     if (data is Map) {
       final m = data['message'] ?? data['error'];
       if (m is String) parsed.add(m);
@@ -57,13 +58,22 @@ class ApiException implements Exception {
       parsed.isNotEmpty ? parsed.first : fallback,
       statusCode: status,
       messages: parsed,
+      code: code,
     );
   }
-  ApiException(this.message, {this.statusCode, this.messages = const []});
+  ApiException(
+    this.message, {
+    this.statusCode,
+    this.messages = const [],
+    this.code,
+  });
 
   final String message;
   final int? statusCode;
   final List<String> messages;
+
+  /// Machine-readable error code from the body (e.g. `GOOGLE_LINK_PASSWORD_REQUIRED`).
+  final String? code;
 
   bool get isNetwork =>
       statusCode == null || statusCode == 0 || statusCode == 503;

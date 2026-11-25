@@ -1,9 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/app_back_button.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/image_gallery.dart';
 import '../../../common/widgets/refreshable_list_view.dart';
@@ -25,6 +29,7 @@ class CompanyDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(s('cat.companies')),
         actions: [
           async.maybeWhen(
@@ -103,7 +108,7 @@ class CompanyDetailPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${c.complexes.length} ta turar-joy majmuasi',
+                          '${c.projectCount} ta turar-joy majmuasi',
                           style: TextStyle(
                             color: context.muted,
                             fontSize: AppFontSize.footnote,
@@ -149,6 +154,25 @@ class CompanyDetailPage extends ConsumerWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ],
+            if (c.complexes.isEmpty && c.projectCount > 0) ...[
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 50,
+                child: CupertinoButton(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                  padding: EdgeInsets.zero,
+                  onPressed: () => context.push(Routes.newbuilds),
+                  child: Text(
+                    s('cat.newbuilds'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],

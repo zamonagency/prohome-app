@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 import '../../common/widgets/apple_tab_app_bar.dart';
+import '../../l10n/strings.dart';
 import 'regions_data.dart';
 
 class MapPage extends ConsumerWidget {
@@ -46,12 +47,12 @@ class MapPage extends ConsumerWidget {
   }
 }
 
-class _RegionCard extends StatelessWidget {
+class _RegionCard extends ConsumerWidget {
   const _RegionCard({required this.region});
   final UzRegion region;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = stringsOf(context);
     return CupertinoButton(
       padding: EdgeInsets.zero,
@@ -106,9 +107,7 @@ class _RegionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    s(
-                      'map.districts_count',
-                    ).replaceAll('{n}', '${region.districts.length}'),
+                    _subtitle(s, ref, region),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: AppFontSize.caption2,
@@ -122,4 +121,14 @@ class _RegionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _subtitle(AppStrings s, WidgetRef ref, UzRegion region) {
+  final n = ref.watch(regionListingCountsProvider).value?[region.slug];
+  if (n != null && n > 0) {
+    return s('map.listings_count').replaceAll('{n}', '$n');
+  }
+  return s(
+    'map.districts_count',
+  ).replaceAll('{n}', '${region.districts.length}');
 }

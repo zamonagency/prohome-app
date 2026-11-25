@@ -11,15 +11,13 @@ import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../l10n/strings.dart';
 import '../../masters/master_model.dart';
 import '../../masters/master_repository.dart';
+import '../../masters/widgets/skill_pickers.dart';
 import '../../profile/view/profile_page.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
 import 'auth_widgets.dart';
-
-part 'become_master_skill_widgets.dart';
 
 class BecomeMasterPage extends ConsumerStatefulWidget {
   const BecomeMasterPage({super.key});
@@ -323,7 +321,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                   child: Center(child: CupertinoActivityIndicator()),
                 ),
                 error: (_, _) => const SizedBox.shrink(),
-                data: (list) => _SkillTypeSelector(
+                data: (list) => SkillTypeSelector(
                   s: s,
                   selected: _skillType,
                   types: list,
@@ -339,7 +337,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
               FieldErrorText(errorOf(#skillType)),
               const SizedBox(height: 12),
               if (_skillType != null)
-                _SkillPicker(
+                SkillPicker(
                   typeId: _skillType!.id,
                   selected: _selectedSkillIds,
                   onChanged: (ids) {
@@ -352,7 +350,7 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                   },
                 )
               else
-                _SkillPickerPlaceholder(s: s),
+                SkillPickerPlaceholder(s: s),
               FieldErrorText(errorOf(#skills)),
               const SizedBox(height: 10),
               Row(

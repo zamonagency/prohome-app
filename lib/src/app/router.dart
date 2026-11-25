@@ -8,8 +8,10 @@ import '../app/theme.dart';
 import '../features/account/account_pages.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/view/become_master_page.dart';
+import '../features/auth/view/google_phone_page.dart';
 import '../features/auth/view/login_page.dart';
 import '../features/auth/view/otp_page.dart';
+import '../features/auth/view/password_setup_page.dart';
 import '../features/auth/view/register_flow_page.dart';
 import '../features/auth/view/register_page.dart';
 import '../features/auth/view/reset_password_page.dart';
@@ -20,6 +22,7 @@ import '../features/companies/view/companies_page.dart';
 import '../features/companies/view/company_detail_page.dart';
 import '../features/favorites/view/favorites_page.dart';
 import '../features/home/view/home_page.dart';
+import '../features/jobs/view/add_job_page.dart';
 import '../features/jobs/view/job_detail_page.dart';
 import '../features/jobs/view/jobs_page.dart';
 import '../features/map/map_page.dart';
@@ -64,6 +67,7 @@ class Routes {
   static const masterDetail = '/masters/:id';
   static const masterEdit = '/master-edit';
   static const jobs = '/jobs';
+  static const addJob = '/jobs/new';
   static const jobDetail = '/jobs/:id';
   static const companies = '/companies';
   static const companyDetail = '/companies/:id';
@@ -71,6 +75,8 @@ class Routes {
   static const newsDetail = '/news/:id';
   static const notifications = '/notifications';
   static const editProfile = '/profile/edit';
+  static const passwordSetup = '/profile/password/setup';
+  static const verifyPhone = '/profile/phone/verify';
   static const wallet = '/wallet';
   static const walletHistory = '/wallet/history';
   static const blockedUsers = '/profile/blocked';
@@ -276,8 +282,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         builder: (c, s) {
           final extra = s.extra;
-          return JobsPage(initialBbox: extra is GeoBounds ? extra : null);
+          return JobsPage(
+            initialBbox: extra is GeoBounds ? extra : null,
+            onlyMine: s.uri.queryParameters['mine'] == '1',
+          );
         },
+      ),
+      GoRoute(
+        path: Routes.addJob,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const AddJobPage(),
       ),
       GoRoute(
         path: Routes.jobDetail,
@@ -356,6 +370,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.walletHistory,
         parentNavigatorKey: _rootKey,
         builder: (c, s) => const WalletHistoryPage(),
+      ),
+      GoRoute(
+        path: Routes.verifyPhone,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const GooglePhonePage(),
+      ),
+      GoRoute(
+        path: Routes.passwordSetup,
+        parentNavigatorKey: _rootKey,
+        builder: (c, s) => const PasswordSetupPage(),
       ),
       GoRoute(
         path: Routes.editProfile,

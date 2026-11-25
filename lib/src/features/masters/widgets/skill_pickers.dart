@@ -1,7 +1,18 @@
-part of 'become_master_page.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class _SkillTypeSelector extends StatelessWidget {
-  const _SkillTypeSelector({
+import '../../../app/settings_controller.dart';
+import '../../../app/theme.dart';
+import '../../../common/widgets/common.dart';
+import '../../../l10n/strings.dart';
+import '../master_model.dart';
+import '../master_repository.dart';
+
+class SkillTypeSelector extends StatelessWidget {
+  const SkillTypeSelector({
+    super.key,
     required this.s,
     required this.selected,
     required this.types,
@@ -320,8 +331,9 @@ class _SkillTypeBottomSheetState extends State<_SkillTypeBottomSheet> {
   }
 }
 
-class _SkillPicker extends ConsumerWidget {
-  const _SkillPicker({
+class SkillPicker extends ConsumerWidget {
+  const SkillPicker({
+    super.key,
     required this.typeId,
     required this.selected,
     required this.onChanged,
@@ -517,8 +529,8 @@ class _SkillPicker extends ConsumerWidget {
   }
 }
 
-class _SkillPickerPlaceholder extends StatelessWidget {
-  const _SkillPickerPlaceholder({required this.s});
+class SkillPickerPlaceholder extends StatelessWidget {
+  const SkillPickerPlaceholder({super.key, required this.s});
   final AppStrings s;
 
   @override

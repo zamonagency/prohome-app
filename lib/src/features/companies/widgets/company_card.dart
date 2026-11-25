@@ -68,7 +68,7 @@ class CompanyCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${company.complexes.length} ta turar-joy majmuasi',
+                    '${company.projectCount} ta turar-joy majmuasi',
                     style: TextStyle(
                       fontSize: AppFontSize.caption,
                       color: context.muted,

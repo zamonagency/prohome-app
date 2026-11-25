@@ -1,21 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/app_back_button.dart';
+import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/favorite_button.dart';
+import '../../../common/widgets/image_gallery.dart';
 import '../../../common/widgets/money_text.dart';
+import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/config/env.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/auth_controller.dart';
 import '../../favorites/favorites_controller.dart';
 import '../../wallet/view/wallet_sheets.dart';
 import '../../wallet/wallet_model.dart';
+import '../job_model.dart';
 import '../job_repository.dart';
 
 class JobDetailPage extends ConsumerWidget {
@@ -29,6 +40,7 @@ class JobDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(s('cat.jobs')),
         actions: [
           IconButton(
@@ -41,10 +53,18 @@ class JobDetailPage extends ConsumerWidget {
               orElse: () {},
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FavoriteButton(kind: FavKind.job, id: id, compact: false),
-          ),
+          if (async.value case final job?
+              when (ref.watch(currentUserProvider)?.id ?? -1) == job.user?.id)
+            IconButton(
+              tooltip: s('job.change_status'),
+              icon: const Icon(CupertinoIcons.ellipsis_circle),
+              onPressed: () => _ownerMenu(context, ref, job),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FavoriteButton(kind: FavKind.job, id: id, compact: false),
+            ),
         ],
       ),
       body: async.when(
@@ -59,6 +79,16 @@ class JobDetailPage extends ConsumerWidget {
             onRefresh: () => ref.refresh(jobDetailProvider(id).future),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
             children: [
+              if (job.images.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: ImageGallery(
+                    images: job.imageUrls,
+                    aspectRatio: 4 / 3,
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               Text(
                 job.title,
                 style: context.texts.titleLarge?.copyWith(
@@ -71,8 +101,14 @@ class JobDetailPage extends ConsumerWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (job.status == 'OPEN')
-                    Pill(label: s('job.status_open'), color: AppColors.success),
+                  Pill(
+                    label: s(Job.statusKey(job.status)),
+                    color: switch (job.status) {
+                      'OPEN' => AppColors.success,
+                      'IN_PROGRESS' => AppColors.info,
+                      _ => context.muted,
+                    },
+                  ),
                   if (job.skillTypeName != null)
                     Pill(label: job.skillTypeName!),
                   if (job.locationName.isNotEmpty)
@@ -108,7 +144,7 @@ class JobDetailPage extends ConsumerWidget {
                       ),
                     ),
                     if (job.price != null && job.price! > 0)
-                      MoneyText(
+                      MoneyText.uzs(
                         job.price,
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
@@ -201,6 +237,11 @@ class JobDetailPage extends ConsumerWidget {
                 ),
               ),
 
+              if ((ref.watch(currentUserProvider)?.id ?? -1) ==
+                  job.user?.id) ...[
+                const SizedBox(height: 18),
+                _OwnerPhotos(job: job),
+              ],
               const SizedBox(height: 18),
               Row(
                 children: [
@@ -286,6 +327,249 @@ class JobDetailPage extends ConsumerWidget {
         },
         orElse: () => null,
       ),
+    );
+  }
+}
+
+Future<void> _ownerMenu(BuildContext context, WidgetRef ref, Job job) async {
+  final s = ref.read(stringsProvider);
+  final repo = ref.read(jobRepositoryProvider);
+  final action = await showCupertinoModalPopup<String>(
+    context: context,
+    builder: (ctx) => CupertinoActionSheet(
+      title: Text(s('job.change_status')),
+      actions: [
+        for (final st in Job.statuses)
+          if (st != job.status)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.of(ctx).pop(st),
+              child: Text(s(Job.statusKey(st))),
+            ),
+        CupertinoActionSheetAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(ctx).pop('DELETE'),
+          child: Text(s('common.delete')),
+        ),
+      ],
+      cancelButton: CupertinoActionSheetAction(
+        onPressed: () => Navigator.of(ctx).pop(),
+        child: Text(s('common.cancel')),
+      ),
+    ),
+  );
+  if (action == null || !context.mounted) return;
+  try {
+    if (action == 'DELETE') {
+      final ok = await showCupertinoDialog<bool>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: Text(s('job.delete_q')),
+          actions: [
+            CupertinoDialogAction(
+              child: Text(s('common.cancel')),
+              onPressed: () => Navigator.of(ctx).pop(false),
+            ),
+            CupertinoDialogAction(
+              isDestructiveAction: true,
+              child: Text(s('common.delete')),
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      await repo.delete(job.id);
+      if (!context.mounted) return;
+      showAppToast(context, s('job.deleted'));
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      } else {
+        context.go(Routes.home);
+      }
+      return;
+    }
+    await repo.setStatus(job.id, action);
+    ref.invalidate(jobDetailProvider(job.id));
+    if (context.mounted) showAppToast(context, s('job.status_changed'));
+  } on ApiException catch (e) {
+    if (context.mounted) unawaited(showAppErrorDialog(context, e.message));
+  } catch (_) {
+    if (context.mounted) {
+      unawaited(showAppErrorDialog(context, s('common.error')));
+    }
+  }
+}
+
+/// Owner-only photo manager: `POST /jobs/{id}/images`,
+/// `DELETE /jobs/{id}/images/{filename}`.
+class _OwnerPhotos extends ConsumerStatefulWidget {
+  const _OwnerPhotos({required this.job});
+  final Job job;
+
+  @override
+  ConsumerState<_OwnerPhotos> createState() => _OwnerPhotosState();
+}
+
+class _OwnerPhotosState extends ConsumerState<_OwnerPhotos> {
+  static const _max = 8;
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() task) async {
+    setState(() => _busy = true);
+    try {
+      await task();
+      ref.invalidate(jobDetailProvider(widget.job.id));
+    } on ApiException catch (e) {
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+    } catch (_) {
+      if (mounted) {
+        unawaited(
+          showAppErrorDialog(
+            context,
+            ref.read(stringsProvider)('jobs.add_photo_failed'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _add() async {
+    final s = ref.read(stringsProvider);
+    final source = await pushPhotoSourcePicker(
+      context,
+      title: s('add_listing.add_photo'),
+    );
+    if (source == null) return;
+    final XFile? file;
+    try {
+      file = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+    } catch (_) {
+      if (mounted) {
+        unawaited(
+          showAppErrorDialog(context, s('add_listing.pick_image_failed')),
+        );
+      }
+      return;
+    }
+    if (file == null || !mounted) return;
+    final f = file;
+    await _run(
+      () async => ref
+          .read(jobRepositoryProvider)
+          .uploadImage(widget.job.id, await f.readAsBytes(), f.name),
+    );
+  }
+
+  Future<void> _delete(String image) async {
+    final s = ref.read(stringsProvider);
+    final ok = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(s('jobs.delete_photo_q')),
+        actions: [
+          CupertinoDialogAction(
+            child: Text(s('common.cancel')),
+            onPressed: () => Navigator.of(ctx).pop(false),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            child: Text(s('common.delete')),
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _run(
+      () => ref
+          .read(jobRepositoryProvider)
+          .deleteImage(widget.job.id, Job.fileNameOf(image)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final images = widget.job.images;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(s('jobs.photos'), style: context.texts.titleMedium),
+            const SizedBox(width: 6),
+            Text(
+              '${images.length}/$_max',
+              style: TextStyle(color: context.muted),
+            ),
+            const Spacer(),
+            if (_busy) const CupertinoActivityIndicator(),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final img in images)
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: AppNetworkImage(raw: img, width: 76, height: 76),
+                  ),
+                  // Server requires at least one photo — keep the last one.
+                  if (images.length > 1)
+                    Positioned(
+                      right: 3,
+                      top: 3,
+                      child: GestureDetector(
+                        onTap: _busy ? null : () => _delete(img),
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.xmark,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            if (images.length < _max)
+              AppPressable(
+                onTap: _busy ? null : _add,
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.camera_fill,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

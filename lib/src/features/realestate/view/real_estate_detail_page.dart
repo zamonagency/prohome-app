@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/app_back_button.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/favorite_button.dart';
 import '../../../common/widgets/image_gallery.dart';
@@ -41,6 +42,7 @@ class RealEstateDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(s('cat.estates')),
         actions: [
           async.maybeWhen(

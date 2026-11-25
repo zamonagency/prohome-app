@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../common/models/user.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 
 class AuthResult {
@@ -75,6 +76,45 @@ class AuthRepository {
       body: {'phone': phone, 'password': password},
     );
     return _authResult(res);
+  }
+
+  /// `POST /auth/google` — returns the session and whether the account was
+  /// just created. Throws [ApiException] with code
+  /// `GOOGLE_LINK_PASSWORD_REQUIRED` when the email belongs to an existing
+  /// account: retry with [accountPassword].
+  Future<(AuthResult, bool)> loginGoogle(
+    String credential, {
+    String? accountPassword,
+  }) async {
+    final res = await _api.post(
+      '/auth/google',
+      auth: false,
+      body: {
+        'credential': credential,
+        if (accountPassword != null && accountPassword.isNotEmpty)
+          'accountPassword': accountPassword,
+      },
+    );
+    final m = expectMap(res);
+    return (_authResult(m), m['isNewAccount'] == true);
+  }
+
+  Future<void> setupPassword(String password, String confirm) async {
+    await _api.post(
+      '/auth/password/setup',
+      body: {'password': password, 'confirmPassword': confirm},
+    );
+  }
+
+  Future<void> sendGooglePhoneOtp(String phone) async {
+    await _api.post('/auth/google/phone/send', body: {'phone': phone});
+  }
+
+  Future<void> verifyGooglePhoneOtp(String phone, String otp) async {
+    await _api.post(
+      '/auth/google/phone/verify',
+      body: {'phone': phone, 'otp': otp},
+    );
   }
 
   Future<AuthResult> verifyTelegramOtp(String otp) async {
@@ -194,9 +234,7 @@ class AuthRepository {
   Future<void> uploadAvatar(List<int> bytes, String filename) async {
     await _api.multipart(
       '/users/me/avatar',
-      form: FormData.fromMap({
-        'file': MultipartFile.fromBytes(bytes, filename: filename),
-      }),
+      form: FormData.fromMap({'file': imageMultipart(bytes, filename)}),
     );
   }
 

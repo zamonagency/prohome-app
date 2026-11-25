@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
+import '../app_icon/app_icon.dart';
 
 enum UpdateKind { none, optional, required }
 
@@ -54,6 +55,9 @@ class AppUpdateController extends Notifier<UpdateState> {
         'min_version': '0.0.0',
         'latest_version': '0.0.0',
         'update_url': _playUrl,
+        'google_login_enabled': false,
+        'app_icon': 'default',
+        'juma_icon': true,
       });
       await rc.fetchAndActivate();
       await _evaluate();
@@ -90,6 +94,10 @@ class AppUpdateController extends Notifier<UpdateState> {
 
   Future<void> _evaluate() async {
     final rc = FirebaseRemoteConfig.instance;
+    AppIconService.instance.configure(
+      campaign: rc.getString('app_icon'),
+      juma: rc.getBool('juma_icon'),
+    );
     final current = (await PackageInfo.fromPlatform()).version;
     final url = rc.getString('update_url').trim();
     final kind = _compare(current, rc.getString('min_version')) < 0

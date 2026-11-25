@@ -18,6 +18,7 @@ class AppUser {
     masterId: j['master'] is Map
         ? asInt(j['master']['id'])
         : asInt(j['masterId']),
+    requiresPassword: j['requiresPassword'] == true,
   );
   const AppUser({
     required this.id,
@@ -31,6 +32,7 @@ class AppUser {
     this.locationId,
     this.location,
     this.masterId,
+    this.requiresPassword = false,
   });
 
   final int id;
@@ -44,6 +46,9 @@ class AppUser {
   final int? locationId;
   final AppLocation? location;
   final int? masterId;
+
+  /// Google-only account without a password yet.
+  final bool requiresPassword;
 
   String get fullName {
     final n = [
@@ -73,5 +78,7 @@ class AppUser {
     'role': role,
     'status': status,
     'locationId': locationId,
+    'masterId': masterId,
+    'requiresPassword': requiresPassword,
   };
 }

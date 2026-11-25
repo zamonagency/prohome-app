@@ -139,6 +139,29 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> finalizeDelete(String phone, String otp) =>
       _repo.finalizeDelete(phone, otp);
 
+  /// Returns `true` when Google created a brand-new account.
+  Future<bool> loginWithGoogle(
+    String credential, {
+    String? accountPassword,
+  }) async {
+    final (r, isNew) = await _repo.loginGoogle(
+      credential,
+      accountPassword: accountPassword,
+    );
+    await _applyAuth(r);
+    return isNew;
+  }
+
+  Future<void> setupPassword(String password, String confirm) async {
+    await _repo.setupPassword(password, confirm);
+    await refreshMe();
+  }
+
+  Future<void> verifyGooglePhone(String phone, String otp) async {
+    await _repo.verifyGooglePhoneOtp(phone, otp);
+    await refreshMe();
+  }
+
   Future<void> loginWithTelegram(String otp) async {
     final r = await _repo.verifyTelegramOtp(otp);
     await _applyAuth(r);

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/money_text.dart';
 import '../../wallet/widgets/wallet_widgets.dart';
@@ -39,43 +40,47 @@ class JobGridCard extends ConsumerWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 1.5,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          const Color(
-                            0xFF5856D6,
-                          ).withValues(alpha: context.isDark ? 0.22 : 0.12),
-                          AppColors.primary.withValues(
-                            alpha: context.isDark ? 0.18 : 0.08,
+                  child: job.images.isNotEmpty
+                      ? AppNetworkImage(raw: job.images.first)
+                      : Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                const Color(0xFF5856D6).withValues(
+                                  alpha: context.isDark ? 0.22 : 0.12,
+                                ),
+                                AppColors.primary.withValues(
+                                  alpha: context.isDark ? 0.18 : 0.08,
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: context.elevatedFill.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: (context.isDark
-                              ? Colors.white12
-                              : const Color(0xFFDDE1E8)),
-                          width: 0.5,
+                          alignment: Alignment.center,
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: context.elevatedFill.withValues(
+                                alpha: 0.85,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: (context.isDark
+                                    ? Colors.white12
+                                    : const Color(0xFFDDE1E8)),
+                                width: 0.5,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              CupertinoIcons.briefcase_fill,
+                              color: AppColors.indigo,
+                              size: 24,
+                            ),
+                          ),
                         ),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        CupertinoIcons.briefcase_fill,
-                        color: AppColors.indigo,
-                        size: 24,
-                      ),
-                    ),
-                  ),
                 ),
                 if (job.isBoosted)
                   const Positioned(
@@ -113,7 +118,7 @@ class JobGridCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   if (job.price != null && job.price! > 0)
-                    MoneyText(
+                    MoneyText.uzs(
                       job.price,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -167,6 +172,16 @@ class JobCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (job.images.isNotEmpty) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: AspectRatio(
+                  aspectRatio: 2.2,
+                  child: AppNetworkImage(raw: job.images.first),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Row(
               children: [
                 if (job.isBoosted) ...[
@@ -221,7 +236,7 @@ class JobCard extends ConsumerWidget {
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 4),
-                  MoneyText(
+                  MoneyText.uzs(
                     job.price,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,

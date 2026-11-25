@@ -1,0 +1,168 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:prohome_b2c/src/core/network/api_client.dart';
+import 'package:prohome_b2c/src/core/network/image_upload.dart';
+import 'package:prohome_b2c/src/features/app_icon/app_icon.dart';
+import 'package:prohome_b2c/src/features/companies/company_model.dart';
+import 'package:prohome_b2c/src/features/jobs/job_model.dart';
+import 'package:prohome_b2c/src/features/jobs/job_repository.dart';
+import 'package:prohome_b2c/src/features/map/regions_data.dart';
+
+class _FakeApi extends Fake implements ApiClient {
+  final calls = <String>[];
+  FormData? form;
+
+  @override
+  Future<dynamic> multipart(
+    String path, {
+    required FormData form,
+    String method = 'POST',
+  }) async {
+    calls.add('$method $path');
+    this.form = form;
+    return {'id': 7, 'title': 'Santexnik kerak'};
+  }
+
+  @override
+  Future<dynamic> delete(String path, {Object? body, bool auth = true}) async {
+    calls.add('DELETE $path');
+    return null;
+  }
+}
+
+void main() {
+  group('JobRepository', () {
+    test(
+      'create sends multipart like the web client (arrays as JSON)',
+      () async {
+        final api = _FakeApi();
+        final job = await JobRepository(api).create(
+          {
+            'title': 'Santexnik kerak',
+            'skillTypeId': 3,
+            'skillIds': [1, 2],
+            'isRemote': false,
+            'price': null,
+          },
+          fileBytes: [1, 2, 3],
+          filename: 'a.jpg',
+        );
+        expect(job.id, 7);
+        expect(api.calls, ['POST /jobs']);
+        final fields = {
+          for (final f in api.form!.fields) '${f.key}=${f.value}',
+        };
+        expect(fields, contains('title=Santexnik kerak'));
+        expect(fields, contains('isRemote=false'));
+        expect(fields, contains('skillIds=[1,2]'));
+        expect(fields, contains('skillTypeId=3'));
+        expect(fields.any((f) => f.startsWith('price=')), isFalse);
+        expect(api.form!.files.single.key, 'file');
+      },
+    );
+
+    test('uploadImage / deleteImage hit the image endpoints', () async {
+      final api = _FakeApi();
+      final repo = JobRepository(api);
+      await repo.uploadImage(7, [1], 'b.png');
+      await repo.deleteImage(7, 'x y.webp');
+      expect(api.calls, [
+        'POST /jobs/7/images',
+        'DELETE /jobs/7/images/x%20y.webp',
+      ]);
+    });
+  });
+
+  group('Job images', () {
+    test('parses imageUrls, images (strings or maps) and filename', () {
+      expect(
+        Job.fromJson({
+          'id': 1,
+          'imageUrls': ['https://x/a.webp'],
+        }).images,
+        ['https://x/a.webp'],
+      );
+      expect(
+        Job.fromJson({
+          'id': 1,
+          'images': [
+            {'url': 'image/b.webp'},
+          ],
+        }).images,
+        ['image/b.webp'],
+      );
+      expect(
+        Job.fromJson({
+          'id': 1,
+          'images': ['u.webp'],
+        }).imageUrls.single,
+        endsWith('/image/u.webp'),
+      );
+      expect(Job.fromJson({'id': 1}).images, isEmpty);
+      expect(Job.fileNameOf('https://api/image/c.webp?x=1'), 'c.webp');
+    });
+  });
+
+  group('uzRegionForName', () {
+    test('keeps Toshkent shahri and viloyati apart', () {
+      expect(uzRegionForName('Toshkent shahri')?.slug, 'tashkent_city');
+      expect(uzRegionForName('Toshkent viloyati')?.slug, 'tashkent_region');
+      expect(uzRegionForName('Toshkent'), isNull);
+    });
+
+    test('matches suffixed backend names', () {
+      expect(uzRegionForName('Andijon viloyati')?.name, 'Andijon');
+      expect(uzRegionForName('Farg‘ona viloyati')?.name, 'Farg‘ona');
+      expect(uzRegionForName('Xorazm viloyati')?.name, 'Xorazm (Xiva)');
+      expect(
+        uzRegionForName('Qoraqalpog‘iston Respublikasi')?.name,
+        'Qoraqalpog‘iston',
+      );
+      expect(uzRegionForName('Osh viloyati'), isNull);
+    });
+  });
+
+  test('Company.projectCount prefers server count', () {
+    expect(Company.fromJson({'id': 4, 'projectCount': 3}).projectCount, 3);
+    expect(Company.fromJson({'id': 4}).projectCount, 0);
+  });
+
+  group('imageFileName', () {
+    const jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    test('renames JPEG bytes saved as .png (image_picker re-encode)', () {
+      expect(imageFileName(jpeg, 'scaled_photo.png'), 'scaled_photo.jpg');
+      expect(imageMultipart(jpeg, 'a.png').contentType?.mimeType, 'image/jpeg');
+    });
+    test('keeps matching names', () {
+      expect(imageFileName(png, 'a.png'), 'a.png');
+      expect(imageFileName(jpeg, 'a.jpeg'), 'a.jpeg');
+      expect(imageFileName([1, 2, 3], 'a.heic'), 'a.heic');
+    });
+  });
+
+  group('AppIconService.resolve', () {
+    // 2026-11-27 is a Friday.
+    String at(String iso, {String campaign = 'default', bool juma = true}) =>
+        AppIconService.resolve(
+          campaign: campaign,
+          jumaEnabled: juma,
+          nowUtc: DateTime.parse(iso),
+        );
+    test('Friday in Tashkent → juma', () {
+      expect(at('2026-11-27T10:00:00Z'), 'juma');
+      // Thu 19:30 UTC = Fri 00:30 Tashkent.
+      expect(at('2026-11-26T19:30:00Z'), 'juma');
+      // Fri 19:30 UTC = Sat 00:30 Tashkent.
+      expect(at('2026-11-27T19:30:00Z'), 'default');
+    });
+    test('other days → default; switch off → default', () {
+      expect(at('2026-11-25T10:00:00Z'), 'default');
+      expect(at('2026-11-27T10:00:00Z', juma: false), 'default');
+    });
+    test('campaign wins over Friday', () {
+      expect(at('2026-11-27T10:00:00Z', campaign: 'green'), 'green');
+      expect(at('2026-11-27T10:00:00Z', campaign: 'bogus'), 'juma');
+    });
+  });
+}

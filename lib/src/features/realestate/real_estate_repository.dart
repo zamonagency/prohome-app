@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import '../../core/utils/translit.dart';
 import 'real_estate_model.dart';
@@ -273,7 +274,7 @@ class RealEstateRepository {
     if (fileBytes != null && filename != null) {
       final formMap = <String, dynamic>{
         ...body,
-        'file': MultipartFile.fromBytes(fileBytes, filename: filename),
+        'file': imageMultipart(fileBytes, filename),
       };
       final form = FormData.fromMap(formMap);
       final res = await _api.multipart('/real-estates', form: form);
@@ -283,15 +284,32 @@ class RealEstateRepository {
     return RealEstate.fromJson(unwrap(res));
   }
 
+  /// `GET /real-estates/stats?groupBy=location` → `{locationId: count}`.
+  Future<Map<int, int>> countsByLocation() async {
+    final res = await _api.get(
+      '/real-estates/stats',
+      query: {'groupBy': 'location'},
+      auth: false,
+    );
+    final list = res is List ? res : (res is Map ? res['data'] : null);
+    final out = <int, int>{};
+    if (list is List) {
+      for (final e in list.whereType<Map>()) {
+        final id = int.tryParse('${e['locationId']}');
+        final n = int.tryParse('${e['count'] ?? e['_count']}') ?? 0;
+        if (id != null) out[id] = (out[id] ?? 0) + n;
+      }
+    }
+    return out;
+  }
+
   Future<void> uploadImage(
     int id,
     List<int> bytes,
     String filename, {
     bool isMain = false,
   }) async {
-    final form = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    });
+    final form = FormData.fromMap({'file': imageMultipart(bytes, filename)});
     await _api.multipart(
       '/real-estates/$id/media/image?isMain=$isMain',
       form: form,

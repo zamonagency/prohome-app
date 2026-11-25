@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import '../../core/utils/translit.dart';
 import 'master_model.dart';
@@ -194,9 +195,7 @@ class MasterRepository {
       _uploadImg('/masters/$id/work-img', bytes, filename);
 
   Future<void> _uploadImg(String path, List<int> bytes, String filename) async {
-    final form = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    });
+    final form = FormData.fromMap({'file': imageMultipart(bytes, filename)});
     await _api.multipart(path, form: form);
   }
 

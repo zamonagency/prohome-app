@@ -80,6 +80,11 @@ class AppStrings {
       AppLang.ru: 'Передвиньте карту и отметьте точное место',
       AppLang.en: 'Move the map to mark the exact spot',
     },
+    'map.listings_count': {
+      AppLang.uz: '{n} ta e’lon',
+      AppLang.ru: '{n} объявлений',
+      AppLang.en: '{n} listings',
+    },
     'map.districts_count': {
       AppLang.uz: '{n} ta tuman va shahar',
       AppLang.ru: '{n} районов и городов',
@@ -417,6 +422,81 @@ class AppStrings {
       AppLang.uz: 'Ustalarni ko‘rish',
       AppLang.ru: 'Смотреть мастеров',
       AppLang.en: 'Browse masters',
+    },
+    'jobs.add': {
+      AppLang.uz: 'Ish e’lonini joylash',
+      AppLang.ru: 'Разместить заказ',
+      AppLang.en: 'Post a job',
+    },
+    'jobs.add_short': {
+      AppLang.uz: 'E’lon berish',
+      AppLang.ru: 'Разместить',
+      AppLang.en: 'Post',
+    },
+    'jobs.title_hint': {
+      AppLang.uz: 'Masalan: Hammomga santexnik kerak',
+      AppLang.ru: 'Например: нужен сантехник в ванную',
+      AppLang.en: 'E.g. Plumber needed for bathroom',
+    },
+    'jobs.desc_hint': {
+      AppLang.uz: 'Qanday ish, hajmi, muddati va boshqa talablar',
+      AppLang.ru: 'Какая работа, объём, сроки и другие требования',
+      AppLang.en: 'What needs doing, scope, deadline and other details',
+    },
+    'jobs.enter_description': {
+      AppLang.uz: 'Ish tavsifini yozing',
+      AppLang.ru: 'Опишите работу',
+      AppLang.en: 'Describe the job',
+    },
+    'jobs.specialization': {
+      AppLang.uz: 'Qaysi usta kerak',
+      AppLang.ru: 'Какой мастер нужен',
+      AppLang.en: 'Which specialist you need',
+    },
+    'jobs.budget_hint': {
+      AppLang.uz: 'Bo‘sh qoldirsangiz — kelishiladi',
+      AppLang.ru: 'Оставьте пустым — договорная',
+      AppLang.en: 'Leave empty for negotiable',
+    },
+    'jobs.remote': {
+      AppLang.uz: 'Masofaviy ish',
+      AppLang.ru: 'Удалённая работа',
+      AppLang.en: 'Remote job',
+    },
+    'jobs.remote_hint': {
+      AppLang.uz: 'Joyga borish shart emas (masalan, loyiha chizish)',
+      AppLang.ru: 'Выезд не нужен (например, проектирование)',
+      AppLang.en: 'No site visit needed (e.g. design work)',
+    },
+    'jobs.address_hint': {
+      AppLang.uz: 'Ko‘cha, uy, mo‘ljal',
+      AppLang.ru: 'Улица, дом, ориентир',
+      AppLang.en: 'Street, building, landmark',
+    },
+    'jobs.photos_hint': {
+      AppLang.uz: 'Ish joyi yoki muammo rasmi — kamida 1 ta, ko‘pi bilan 8 ta',
+      AppLang.ru: 'Фото объекта или проблемы — от 1 до 8',
+      AppLang.en: 'Photo of the site or issue — 1 to 8 photos',
+    },
+    'jobs.posted_success': {
+      AppLang.uz: 'Ish e’loningiz joylandi. Ustalar siz bilan bog‘lanadi.',
+      AppLang.ru: 'Ваш заказ опубликован. Мастера свяжутся с вами.',
+      AppLang.en: 'Your job is posted. Specialists will contact you.',
+    },
+    'jobs.add_photo_failed': {
+      AppLang.uz: 'Rasm yuklanmadi',
+      AppLang.ru: 'Не удалось загрузить фото',
+      AppLang.en: 'Photo upload failed',
+    },
+    'jobs.delete_photo_q': {
+      AppLang.uz: 'Rasmni o‘chirasizmi?',
+      AppLang.ru: 'Удалить фото?',
+      AppLang.en: 'Delete this photo?',
+    },
+    'jobs.photos': {
+      AppLang.uz: 'Rasmlar',
+      AppLang.ru: 'Фото',
+      AppLang.en: 'Photos',
     },
     'news.empty': {
       AppLang.uz:
@@ -1512,6 +1592,51 @@ class AppStrings {
       AppLang.en: 'Skills',
     },
 
+    'jobs.mine': {
+      AppLang.uz: 'Mening ish e’lonlarim',
+      AppLang.ru: 'Мои заказы',
+      AppLang.en: 'My job posts',
+    },
+    'jobs.mine_empty': {
+      AppLang.uz: 'Bu holatda ish e’lonlaringiz yo‘q',
+      AppLang.ru: 'Нет заказов с этим статусом',
+      AppLang.en: 'No job posts with this status',
+    },
+    'job.status_in_progress': {
+      AppLang.uz: 'Jarayonda',
+      AppLang.ru: 'В работе',
+      AppLang.en: 'In progress',
+    },
+    'job.status_completed': {
+      AppLang.uz: 'Usta topildi',
+      AppLang.ru: 'Мастер найден',
+      AppLang.en: 'Specialist found',
+    },
+    'job.status_cancelled': {
+      AppLang.uz: 'Bekor qilingan',
+      AppLang.ru: 'Отменён',
+      AppLang.en: 'Cancelled',
+    },
+    'job.change_status': {
+      AppLang.uz: 'Holatni o‘zgartirish',
+      AppLang.ru: 'Изменить статус',
+      AppLang.en: 'Change status',
+    },
+    'job.delete_q': {
+      AppLang.uz: 'Ish e’lonini o‘chirasizmi? Buni qaytarib bo‘lmaydi.',
+      AppLang.ru: 'Удалить заказ? Это нельзя отменить.',
+      AppLang.en: 'Delete this job post? This cannot be undone.',
+    },
+    'job.deleted': {
+      AppLang.uz: 'Ish e’loni o‘chirildi',
+      AppLang.ru: 'Заказ удалён',
+      AppLang.en: 'Job post deleted',
+    },
+    'job.status_changed': {
+      AppLang.uz: 'Holat yangilandi',
+      AppLang.ru: 'Статус обновлён',
+      AppLang.en: 'Status updated',
+    },
     'job.status_open': {
       AppLang.uz: 'Ochiq',
       AppLang.ru: 'Открыт',
@@ -1860,6 +1985,82 @@ class AppStrings {
       AppLang.uz: 'Kodni qayta yuborish',
       AppLang.ru: 'Отправить код снова',
       AppLang.en: 'Resend code',
+    },
+    'auth.google': {
+      AppLang.uz: 'Google orqali kirish',
+      AppLang.ru: 'Войти через Google',
+      AppLang.en: 'Continue with Google',
+    },
+    'auth.google_failed': {
+      AppLang.uz: 'Google orqali kirib bo‘lmadi. Qayta urinib ko‘ring.',
+      AppLang.ru: 'Не удалось войти через Google. Попробуйте ещё раз.',
+      AppLang.en: 'Google sign-in failed. Please try again.',
+    },
+    'auth.google_link_title': {
+      AppLang.uz: 'Hisobni bog‘lash',
+      AppLang.ru: 'Привязать аккаунт',
+      AppLang.en: 'Link account',
+    },
+    'auth.google_link_body': {
+      AppLang.uz:
+          'Bu email bilan ProHome hisobi mavjud. Google’ni bog‘lash uchun joriy parolingizni kiriting.',
+      AppLang.ru:
+          'С этим email уже есть аккаунт ProHome. Введите текущий пароль, чтобы привязать Google.',
+      AppLang.en:
+          'A ProHome account already uses this email. Enter its current password to link Google.',
+    },
+    'auth.google_link_action': {
+      AppLang.uz: 'Bog‘lash',
+      AppLang.ru: 'Привязать',
+      AppLang.en: 'Link',
+    },
+    'auth.current_password': {
+      AppLang.uz: 'ProHome’dagi joriy parol',
+      AppLang.ru: 'Текущий пароль ProHome',
+      AppLang.en: 'Current ProHome password',
+    },
+    'auth.set_password': {
+      AppLang.uz: 'Parol o‘rnatish',
+      AppLang.ru: 'Установить пароль',
+      AppLang.en: 'Set password',
+    },
+    'auth.set_password_hint': {
+      AppLang.uz: 'Email bilan ham kira olishingiz uchun parol o‘rnating',
+      AppLang.ru: 'Установите пароль, чтобы входить и по email',
+      AppLang.en: 'Set a password so you can also sign in with email',
+    },
+    'auth.password_min8': {
+      AppLang.uz: 'Kamida 8 ta belgi',
+      AppLang.ru: 'Минимум 8 символов',
+      AppLang.en: 'At least 8 characters',
+    },
+    'auth.passwords_mismatch': {
+      AppLang.uz: 'Parollar mos kelmadi',
+      AppLang.ru: 'Пароли не совпадают',
+      AppLang.en: 'Passwords do not match',
+    },
+    'auth.password_set_success': {
+      AppLang.uz: 'Parol o‘rnatildi',
+      AppLang.ru: 'Пароль установлен',
+      AppLang.en: 'Password set',
+    },
+    'auth.or': {AppLang.uz: 'yoki', AppLang.ru: 'или', AppLang.en: 'or'},
+    'auth.verify_phone': {
+      AppLang.uz: 'Telefon raqamni tasdiqlash',
+      AppLang.ru: 'Подтвердить номер телефона',
+      AppLang.en: 'Verify phone number',
+    },
+    'auth.verify_phone_hint': {
+      AppLang.uz:
+          'Ustalar va xaridorlar siz bilan bog‘lanishi uchun telefon raqamingizni tasdiqlang',
+      AppLang.ru:
+          'Подтвердите номер, чтобы мастера и покупатели могли с вами связаться',
+      AppLang.en: 'Verify your phone so specialists and buyers can reach you',
+    },
+    'common.confirm': {
+      AppLang.uz: 'Tasdiqlash',
+      AppLang.ru: 'Подтвердить',
+      AppLang.en: 'Confirm',
     },
     'auth.password': {
       AppLang.uz: 'Parol',

@@ -35,6 +35,14 @@ class Env {
     'TELEGRAM_BOT',
   );
 
+  /// Google Identity web client (same one the prohome.uz site uses); the
+  /// backend checks ID-token audience against it.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '374344345181-n7khqivui2ev8s64scc80f1asrjhgdf8.apps.googleusercontent.com',
+  );
+
   static const int playIntegrityCloudProjectNumber = int.fromEnvironment(
     'PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER',
     defaultValue: 759817709897,

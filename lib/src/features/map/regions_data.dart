@@ -1,4 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+
+import '../../common/data/locations_repository.dart';
+import '../realestate/real_estate_repository.dart';
 
 class UzRegion {
   const UzRegion({
@@ -353,3 +357,56 @@ LatLng? regionCenterFor(String? locationName) {
   }
   return null;
 }
+
+/// Matches a backend region name ("Andijon viloyati", "Toshkent shahri") to
+/// one of [uzRegions]. Exact names win so "Toshkent shahri" and
+/// "Toshkent viloyati" never collide.
+UzRegion? uzRegionForName(String name) {
+  String raw(String v) => v
+      .toLowerCase()
+      .replaceAll(RegExp("[\u2018\u2019\u02BB\u02BC'`]"), '')
+      .trim();
+  final r0 = raw(name);
+  for (final r in uzRegions) {
+    if (raw(r.name) == r0) return r;
+  }
+  final n = _norm(name);
+  if (n.isEmpty || n == 'toshkent') return null;
+  for (final r in uzRegions) {
+    final rn = _norm(r.name);
+    if (rn == n || rn.startsWith('$n ') || n.startsWith('$rn ')) return r;
+  }
+  return null;
+}
+
+/// Listing count per [UzRegion.slug]: per-location stats rolled up to their
+/// region through the location tree.
+final regionListingCountsProvider = FutureProvider<Map<String, int>>((
+  ref,
+) async {
+  final (counts, tree) = await (
+    ref.watch(realEstateRepositoryProvider).countsByLocation(),
+    ref.watch(locationTreeProvider.future),
+  ).wait;
+  final out = <String, int>{};
+  void sum(LocationNode n, String slug) {
+    // Legacy data: the city "Toshkent" (CITY under Toshkent viloyati) holds
+    // the capital's listings — count it for Toshkent shahri.
+    final target = n.type == 'CITY' && _norm(n.name) == 'toshkent'
+        ? 'tashkent_city'
+        : slug;
+    final c = counts[n.id];
+    if (c != null) out[target] = (out[target] ?? 0) + c;
+    for (final ch in n.children) {
+      sum(ch, target);
+    }
+  }
+
+  for (final country in tree) {
+    for (final region in country.children) {
+      final r = uzRegionForName(region.name);
+      if (r != null) sum(region, r.slug);
+    }
+  }
+  return out;
+});

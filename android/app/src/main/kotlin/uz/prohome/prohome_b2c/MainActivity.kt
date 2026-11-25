@@ -11,5 +11,9 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             PlayIntegrityChannel.CHANNEL,
         ).setMethodCallHandler(PlayIntegrityChannel(this))
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            AppIconChannel.CHANNEL,
+        ).setMethodCallHandler(AppIconChannel(applicationContext))
     }
 }

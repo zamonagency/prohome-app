@@ -206,6 +206,26 @@ class ProfilePage extends ConsumerWidget {
                   title: s('profile.notifications'),
                   onTap: () => context.push(Routes.notifications),
                 ),
+                if (user != null && (user.phone ?? '').trim().isEmpty)
+                  _AppleListTile(
+                    icon: CupertinoIcons.phone_fill,
+                    iconColor: AppColors.success,
+                    title: s('auth.verify_phone'),
+                    onTap: () => context.push(Routes.verifyPhone),
+                  ),
+                if (user?.requiresPassword ?? false)
+                  _AppleListTile(
+                    icon: CupertinoIcons.lock_fill,
+                    iconColor: AppColors.warning,
+                    title: s('auth.set_password'),
+                    onTap: () => context.push(Routes.passwordSetup),
+                  ),
+                _AppleListTile(
+                  icon: CupertinoIcons.briefcase_fill,
+                  iconColor: AppColors.indigo,
+                  title: s('jobs.mine'),
+                  onTap: () => context.push('${Routes.jobs}?mine=1'),
+                ),
                 _AppleListTile(
                   icon: CupertinoIcons.plus_circle_fill,
                   iconColor: AppColors.teal,

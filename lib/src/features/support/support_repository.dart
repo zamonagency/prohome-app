@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import 'support_model.dart';
 
@@ -50,10 +51,7 @@ class SupportRepository {
     int? chatId,
   }) async {
     final form = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        file.path,
-        filename: file.uri.pathSegments.last,
-      ),
+      'file': await imageMultipartFromPath(file.path),
       if (content != null && content.isNotEmpty) 'content': content,
     });
     final path = chatId == null

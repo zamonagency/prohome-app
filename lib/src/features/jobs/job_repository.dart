@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import '../../core/utils/translit.dart';
 import '../realestate/real_estate_repository.dart' show GeoBounds, GeoPoint;
@@ -20,6 +23,8 @@ class JobRepository {
     int? skillTypeId,
     GeoBounds? bbox,
     GeoPoint? near,
+    int? userId,
+    String? status,
   }) => searchInBothScripts(search, (q) async {
     final res = await _api.get(
       '/jobs',
@@ -28,6 +33,8 @@ class JobRepository {
         'limit': limit,
         if (q?.isNotEmpty ?? false) 'search': q,
         'skillTypeId': ?skillTypeId,
+        'userId': ?userId,
+        'status': ?status,
         if (bbox != null) ...bbox.toQuery(),
         if (near != null) ...near.toQuery(),
       },
@@ -46,13 +53,40 @@ class JobRepository {
     } catch (_) {}
   }
 
-  Future<Job> create(Map<String, dynamic> body) async {
-    final res = await _api.post('/jobs', body: body);
+  /// `POST /jobs` — multipart: fields + mandatory first JPG/PNG image.
+  Future<Job> create(
+    Map<String, dynamic> body, {
+    required List<int> fileBytes,
+    required String filename,
+  }) async {
+    // Same encoding as the web client: scalars as strings, arrays as JSON
+    // (`skillIds="[1,2]"`) — the server parses JSON and validates integers.
+    final form = FormData.fromMap({
+      for (final e in body.entries)
+        if (e.value != null)
+          e.key: e.value is List ? jsonEncode(e.value) : '${e.value}',
+      'file': imageMultipart(fileBytes, filename),
+    });
+    final res = await _api.multipart('/jobs', form: form);
     return Job.fromJson(unwrap(res));
+  }
+
+  /// Extra image (JPG/PNG, ≤5 MiB, max 8 per job).
+  Future<void> uploadImage(int id, List<int> bytes, String filename) async {
+    final form = FormData.fromMap({'file': imageMultipart(bytes, filename)});
+    await _api.multipart('/jobs/$id/images', form: form);
+  }
+
+  Future<void> deleteImage(int id, String filename) async {
+    await _api.delete('/jobs/$id/images/${Uri.encodeComponent(filename)}');
   }
 
   Future<void> setStatus(int id, String status) async {
     await _api.patch('/jobs/$id/status', body: {'status': status});
+  }
+
+  Future<void> delete(int id) async {
+    await _api.delete('/jobs/$id');
   }
 }
 

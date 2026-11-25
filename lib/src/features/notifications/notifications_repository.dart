@@ -90,6 +90,14 @@ class NotificationsRepository {
     );
   }
 
+  /// FID-based registration (firebase_messaging ≥17 `register()`).
+  Future<void> registerInstallation(String fid, String platform) async {
+    await _api.post(
+      '/notifications/installations',
+      body: {'fid': fid, 'platform': platform},
+    );
+  }
+
   Future<void> deleteDeviceToken(String token) async {
     await _api.delete('/notifications/device-token', body: {'token': token});
   }

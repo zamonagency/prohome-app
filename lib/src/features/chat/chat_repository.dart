@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import 'chat_model.dart';
 
@@ -49,10 +50,7 @@ class ChatRepository {
     String? content,
   }) async {
     final form = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        path,
-        filename: path.split('/').last,
-      ),
+      'file': await imageMultipartFromPath(path),
       if (content != null && content.isNotEmpty) 'content': content,
     });
     final res = await _api.multipart('/chats/$chatId/messages', form: form);

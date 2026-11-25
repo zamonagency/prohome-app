@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/app.dart';
 import 'src/app/settings_controller.dart';
+import 'src/features/app_icon/app_icon.dart';
 import 'src/features/notifications/push_notifications_controller.dart';
 
 Future<void> main() async {
@@ -33,6 +34,8 @@ Future<void> main() async {
       return true;
     };
   }
+
+  AppIconService.instance.start();
 
   runApp(
     ProviderScope(
