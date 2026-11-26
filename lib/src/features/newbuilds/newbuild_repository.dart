@@ -9,6 +9,11 @@ class NewBuildRepository {
   NewBuildRepository(this._api);
   final ApiClient _api;
 
+  /// Ro'yxatda ko'rilgan xonadonlar. `room-detail` ba'zi maydonlarni
+  /// (maydon, qavat, kompaniya…) qaytarmay qo'ygan (26.11), shuning uchun
+  /// bo'sh joylar shu yerdan to'ldiriladi.
+  final _seen = <int, B2CRoom>{};
+
   Future<List<B2CProject>> projects() async {
     final res = await _api.get('/b2b/projects', auth: false);
     final list = res is Map ? res['data'] : res;
@@ -40,7 +45,14 @@ class NewBuildRepository {
         'maxPrice': ?maxPrice,
       },
     );
-    return Paginated.parse(res, B2CRoom.fromJson);
+    final result = Paginated.parse(res, B2CRoom.fromJson);
+    for (final r in result.items) {
+      // Ro'yxat elementida `projectId` yo'q — so'rovdagisini eslab qolamiz.
+      _seen[r.id] = projectId == null
+          ? r
+          : r.filledFrom(B2CRoom(id: r.id, type: r.type, projectId: projectId));
+    }
+    return result;
   }
 
   Future<B2CRoom> roomDetail({int? id, int? roomNumber}) async {
@@ -49,7 +61,8 @@ class NewBuildRepository {
       auth: false,
       query: {'id': ?id, 'roomNumber': ?roomNumber},
     );
-    return B2CRoom.fromJson(unwrap(res));
+    final room = B2CRoom.fromJson(unwrap(res));
+    return room.filledFrom(_seen[room.id]);
   }
 }
 
