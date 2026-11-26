@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,8 @@ import '../../../common/constants/illustrations.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/time_ago.dart';
+import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../notifications_repository.dart';
 
@@ -320,7 +323,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                                         ),
                                       ),
                                       Text(
-                                        formatDate(n.createdAt),
+                                        _when(
+                                          n.createdAt,
+                                          ref.read(localeProvider),
+                                        ),
                                         style: TextStyle(
                                           fontSize: AppFontSize.caption2,
                                           color: context.muted,
@@ -364,4 +370,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ),
     );
   }
+}
+
+/// 24 soatgacha — "5 daq", "3 soat"; undan eski — sana va vaqt.
+String _when(String? iso, AppLang lang) {
+  final d = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (d == null) return '';
+  if (DateTime.now().difference(d).inHours < 24) return agoShort(d, lang);
+  return formatDateTime(iso);
 }

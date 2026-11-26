@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/app.dart';
 import 'src/app/settings_controller.dart';
+import 'src/core/network/api_exception.dart';
 import 'src/features/app_icon/app_icon.dart';
 import 'src/features/notifications/push_notifications_controller.dart';
 
@@ -39,8 +40,22 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
+      retry: providerRetry,
       overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
       child: const ProHomeApp(),
     ),
   );
+}
+
+/// Riverpod 3 xato bergan provider'ni o'zi qayta urinadi (10 martagacha) —
+/// bu paytda ekranda cheksiz yuklanish turadi. 4xx (masalan o'chirilgan
+/// e'lon — 404) qayta urinishdan foyda yo'q: darhol xato ko'rsatiladi.
+/// Tarmoq/server xatolari uchun ko'pi bilan 2 marta qisqa urinish.
+Duration? providerRetry(int retryCount, Object error) {
+  if (error is ApiException) {
+    final code = error.statusCode ?? 0;
+    if (code >= 400 && code < 500 && code != 408 && code != 429) return null;
+  }
+  if (retryCount >= 2) return null;
+  return Duration(milliseconds: 500 * (retryCount + 1));
 }
