@@ -114,7 +114,10 @@ class AuthController extends StateNotifier<AuthState> {
     }
     await _cacheUser(user);
     state = AuthState(status: AuthStatus.authenticated, user: user);
-    unawaited(_ref.read(favoritesProvider.notifier).syncLocalEstatesToServer());
+    final favs = _ref.read(favoritesProvider.notifier);
+    unawaited(
+      favs.syncLocalEstatesToServer().then((_) => favs.pullFromServer()),
+    );
     unawaited(_ref.read(pushNotificationsControllerProvider).registerToken());
   }
 

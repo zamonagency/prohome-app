@@ -28,6 +28,7 @@ class FavoritesController extends StateNotifier<Set<String>> {
 
   void _load() {
     state = (_prefs.getStringList(_kKey) ?? const []).toSet();
+    Future.microtask(pullFromServer);
   }
 
   String _id(FavKind kind, int id) => '${kind.key}:$id';
@@ -87,6 +88,22 @@ class FavoritesController extends StateNotifier<Set<String>> {
     return null;
   }
 
+  /// Serverdagi saqlanganlarni (`GET /favorites`) lokal ro'yxatga qo'shadi.
+  /// Aks holda qayta o'rnatilgan yoki boshqa telefondagi ilovada
+  /// saqlanganlar bo'sh ko'rinadi.
+  Future<void> pullFromServer() async {
+    final access = await _ref.read(tokenStorageProvider).readAccess();
+    if (access == null || access.isEmpty) return;
+    try {
+      final res = await _ref.read(apiClientProvider).get('/favorites');
+      final remote = parseServerFavorites(res);
+      if (remote.isEmpty || remote.every(state.contains)) return;
+      await _setLocal({...state, ...remote});
+    } catch (_) {
+      // Tarmoq xatosi — lokal ro'yxat bilan davom etamiz.
+    }
+  }
+
   Future<void> syncLocalEstatesToServer() async {
     final access = await _ref.read(tokenStorageProvider).readAccess();
     if (access == null || access.isEmpty) return;
@@ -111,6 +128,27 @@ class FavoritesController extends StateNotifier<Set<String>> {
       .map((e) => int.tryParse(e.split(':').last) ?? 0)
       .where((e) => e != 0)
       .toList();
+}
+
+/// `GET /favorites` javobini `estate:1`, `master:2`, `job:3` kalitlariga
+/// aylantiradi.
+Set<String> parseServerFavorites(dynamic res) {
+  if (res is! Map) return const {};
+  final data = res['data'] is Map ? res['data'] as Map : res;
+  final out = <String>{};
+  void add(String field, FavKind kind) {
+    final list = data[field];
+    if (list is! List) return;
+    for (final e in list) {
+      final id = e is Map ? int.tryParse('${e['id']}') : null;
+      if (id != null && id > 0) out.add('${kind.key}:$id');
+    }
+  }
+
+  add('realEstates', FavKind.estate);
+  add('masters', FavKind.master);
+  add('jobs', FavKind.job);
+  return out;
 }
 
 final favoritesProvider =

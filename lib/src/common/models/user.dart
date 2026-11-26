@@ -8,7 +8,8 @@ class AppUser {
     email: j['email']?.toString(),
     firstName: j['firstName']?.toString(),
     lastName: j['lastName']?.toString(),
-    profileImg: j['profileImg']?.toString(),
+    // Server 26.11 da maydonni `avatarUrl` deb qaytaradi.
+    profileImg: (j['profileImg'] ?? j['avatarUrl'])?.toString(),
     role: asString(j['role'], 'USER'),
     status: asString(j['status'], 'ACTIVE'),
     locationId: asInt(j['locationId']),

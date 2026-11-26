@@ -58,4 +58,22 @@ void main() {
     expect(FavKind.master.likePath, '/masters');
     expect(FavKind.job.likePath, '/jobs');
   });
+
+  test('serverdagi /favorites javobi kalitlarga aylanadi', () {
+    final keys = parseServerFavorites({
+      'realEstates': [
+        {'id': 1397},
+        {'id': 32},
+      ],
+      'masters': [
+        {'id': 21},
+      ],
+      'jobs': [
+        {'id': 3},
+      ],
+    });
+    expect(keys, {'estate:1397', 'estate:32', 'master:21', 'job:3'});
+    expect(parseServerFavorites(null), isEmpty);
+    expect(parseServerFavorites({'realEstates': 'x'}), isEmpty);
+  });
 }
