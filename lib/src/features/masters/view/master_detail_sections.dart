@@ -179,10 +179,10 @@ class _MasterFreeStatusToggleState
       _isFree = val;
     });
     try {
-      await ref.read(masterRepositoryProvider).toggleFree(widget.master.id);
+      await ref.read(masterRepositoryProvider).setFree(widget.master.id, val);
       ref.invalidate(masterDetailProvider(widget.master.id));
     } catch (_) {
-      setState(() => _isFree = !_isFree);
+      if (mounted) setState(() => _isFree = !val);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

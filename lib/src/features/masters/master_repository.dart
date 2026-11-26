@@ -212,9 +212,9 @@ class MasterRepository {
     await _api.patch('/masters/$id/toggle-hidden');
   }
 
-  Future<void> toggleFree(int id) async {
-    await _api.patch('/masters/$id/toggle-free');
-  }
+  /// `PATCH /masters/{id}/toggle-free` returns 403 for the owner (26.11),
+  /// so the flag is set through the regular profile update.
+  Future<void> setFree(int id, bool isFree) => updateMaster(id, isFree: isFree);
 
   Future<List<MasterSocial>> socials(int masterId) async {
     try {
