@@ -18,6 +18,7 @@ import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/geocode.dart';
 import '../../../core/utils/thousands_formatter.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
@@ -150,10 +151,16 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
   }
 
   Future<void> _pickPoint() async {
+    // Tanlangan tuman markazi (geokoder), bo'lmasa viloyat markazi.
+    final approx = _point == null
+        ? await AreaGeocoder.instance.center(_locationName) ??
+              regionCenterFor(_locationName)
+        : null;
+    if (!mounted) return;
     final p = await LocationPointPickerPage.show(
       context,
       initial: _point,
-      approximate: regionCenterFor(_locationName),
+      approximate: approx,
     );
     if (p != null) {
       clearFieldError(#point);

@@ -14,17 +14,20 @@ import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
+import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/geocode.dart';
 import '../../../core/utils/thousands_formatter.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_repository.dart';
 import '../../map/regions_data.dart';
 import '../drafts_repository.dart';
+import '../real_estate_model.dart';
 import '../real_estate_repository.dart';
 import 'add_listing_amenities.dart';
 import 'location_point_picker_page.dart';
@@ -33,7 +36,10 @@ part 'add_listing_fields.dart';
 part 'add_listing_widgets.dart';
 
 class AddListingPage extends ConsumerStatefulWidget {
-  const AddListingPage({super.key});
+  const AddListingPage({super.key, this.editing});
+
+  /// Berilsa — tahrirlash rejimi (`PATCH /real-estates/{id}`).
+  final RealEstate? editing;
 
   @override
   ConsumerState<AddListingPage> createState() => _AddListingPageState();
@@ -80,6 +86,14 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       _buildingType;
 
   final List<XFile> _images = [];
+
+  /// Tahrirlash: serverdagi rasmlar va o'chirishga belgilanganlari.
+  final List<PropertyMedia> _existing = [];
+  final Set<int> _removedMedia = {};
+  bool get _isEdit => widget.editing != null;
+  int get _photoCount =>
+      _images.length +
+      _existing.where((m) => !_removedMedia.contains(m.id)).length;
   bool _busy = false;
   int _uploaded = 0;
   static const _maxImages = 15;
@@ -95,8 +109,42 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   @override
   void initState() {
     super.initState();
-    _loadDraft();
+    final e = widget.editing;
+    if (e != null) {
+      _prefill(e);
+    } else {
+      _loadDraft();
+    }
   }
+
+  /// Tahrirlash: forma mavjud e'lon qiymatlari bilan to'ldiriladi.
+  void _prefill(RealEstate e) {
+    _title.text = e.title;
+    _desc.text = e.description ?? '';
+    _price.text = groupThousands(digitsOf(e.price.round().toString()));
+    if (e.areaSize > 0) _area.text = _numText(e.areaSize);
+    _rooms.text = '${e.roomCount}';
+    if (e.floor != null) _floor.text = '${e.floor}';
+    if (e.totalFloors != null) _totalFloors.text = '${e.totalFloors}';
+    if ((e.plotSize ?? 0) > 0) _plotSize.text = _numText(e.plotSize!);
+    _phone.text = e.contactPhone;
+    _deal = e.dealType;
+    _postedBy = e.postedBy ?? 'OWNER';
+    _buildingCondition = e.buildingCondition ?? 'NEW';
+    _category = propertyCategories.firstWhere(
+      (c) => c.propertyType == e.propertyType,
+      orElse: () => propertyCategories.first,
+    );
+    _locationId = e.location?.id;
+    _locationName = e.location?.name;
+    if (e.latitude != null && e.longitude != null) {
+      _point = LatLng(e.latitude!, e.longitude!);
+    }
+    _existing.addAll(e.media.where((m) => !m.isVideo));
+  }
+
+  static String _numText(num v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   Future<void> _loadDraft() async {
     try {
@@ -181,7 +229,8 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   /// qoralamaga to'liq kirmaydi, shuning uchun so'raymiz.
   bool _isDirty() =>
       !_submitted &&
-      (_title.text.trim().isNotEmpty ||
+      (_isEdit ||
+          _title.text.trim().isNotEmpty ||
           _desc.text.trim().isNotEmpty ||
           _price.text.trim().isNotEmpty ||
           _area.text.trim().isNotEmpty ||
@@ -190,7 +239,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
           _locationId != null);
 
   void _saveDraft() {
-    if (_submitted) return;
+    if (_submitted || _isEdit) return;
     final title = _title.text;
     final desc = _desc.text;
     final price = _price.text;
@@ -330,7 +379,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
 
   Future<void> _takePhoto() async {
     final s = ref.read(stringsProvider);
-    if (_images.length >= _maxImages) {
+    if (_photoCount >= _maxImages) {
       showAppToast(
         context,
         s('add_listing.max_photos').replaceAll('{n}', '$_maxImages'),
@@ -356,10 +405,16 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   }
 
   Future<void> _pickPoint() async {
+    // Tanlangan tuman markazi (geokoder), bo'lmasa viloyat markazi.
+    final approx = _point == null
+        ? await AreaGeocoder.instance.center(_locationName) ??
+              regionCenterFor(_locationName)
+        : null;
+    if (!mounted) return;
     final p = await LocationPointPickerPage.show(
       context,
       initial: _point,
-      approximate: regionCenterFor(_locationName),
+      approximate: approx,
     );
     if (p != null) {
       clearFieldError(#point);
@@ -430,7 +485,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     if (_totalFloors.text.isNotEmpty && total == null) {
       out.add((_totalFloors, s('add_listing.enter_total_floors_valid')));
     }
-    if (_images.isEmpty) {
+    if (_photoCount == 0) {
       out.add((#images, s('add_listing.add_at_least_one_photo')));
     }
     if (_title.text.trim().isEmpty) {
@@ -450,6 +505,74 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       out.add((_phone, s('become_master.enter_phone_valid')));
     }
     return out;
+  }
+
+  Map<String, dynamic> _body() => {
+    'title': _title.text.trim(),
+    'description': _desc.text.trim(),
+    'price': num.parse(digitsOf(_price.text)),
+    'propertyType': _category.propertyType,
+    'dealType': _deal,
+    'postedBy': _postedBy,
+    if (_hasBuilding) 'buildingCondition': _buildingCondition,
+    'locationId': _locationId,
+    'contactPhone': normalizePhone(_phone.text),
+    'areaSize': num.parse(_area.text),
+    'roomCount': int.parse(_rooms.text),
+    if (_floor.text.isNotEmpty) 'floor': int.tryParse(_floor.text),
+    if (_totalFloors.text.isNotEmpty)
+      'totalFloors': int.tryParse(_totalFloors.text),
+    if (_isHouseLike && _plotSize.text.isNotEmpty)
+      'plotSize': num.tryParse(_plotSize.text),
+    'address': _locationName ?? '',
+    'latitude': _point!.latitude,
+    'longitude': _point!.longitude,
+  };
+
+  /// Tahrirlash: maydonlar PATCH, o'chirilgan rasmlar DELETE, yangilari upload.
+  Future<void> _saveEdit() async {
+    final e = widget.editing!;
+    final repo = ref.read(realEstateRepositoryProvider);
+    final s = ref.read(stringsProvider);
+    setState(() => _busy = true);
+    var failed = 0;
+    try {
+      await repo.update(e.id, _body());
+      for (final id in _removedMedia) {
+        try {
+          await repo.deleteMedia(e.id, id);
+        } catch (_) {
+          failed++;
+        }
+      }
+      for (final f in _images) {
+        try {
+          await repo.uploadImage(e.id, await f.readAsBytes(), f.name);
+        } catch (_) {
+          failed++;
+        }
+      }
+      _submitted = true;
+      ref.invalidate(realEstateDetailProvider(e.id));
+      ref.read(estatesVersionProvider.notifier).bump();
+      if (!mounted) return;
+      showAppToast(
+        context,
+        failed == 0
+            ? s('estate.edit_saved')
+            : '${s('estate.edit_saved')} · '
+                  '${s('add_listing.photos_failed').replaceAll('{n}', '$failed')}',
+      );
+      context.pop(true);
+    } on ApiException catch (err) {
+      if (mounted) unawaited(showAppErrorDialog(context, err.message));
+    } catch (_) {
+      if (mounted) {
+        unawaited(showAppErrorDialog(context, s('common.error')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _submit() async {
@@ -473,6 +596,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       });
       return;
     }
+    if (_isEdit) return _saveEdit();
     setState(() {
       _busy = true;
       _uploaded = 0;
@@ -485,28 +609,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       final created = await ref
           .read(realEstateRepositoryProvider)
           .create(
-            {
-              'title': _title.text.trim(),
-              'description': _desc.text.trim(),
-              'price': num.parse(digitsOf(_price.text)),
-              'propertyType': _category.propertyType,
-              'dealType': _deal,
-              'sellerType': 'INDIVIDUAL',
-              'postedBy': _postedBy,
-              if (_hasBuilding) 'buildingCondition': _buildingCondition,
-              'locationId': _locationId,
-              'contactPhone': normalizePhone(_phone.text),
-              'areaSize': num.parse(_area.text),
-              'roomCount': int.parse(_rooms.text),
-              if (_floor.text.isNotEmpty) 'floor': int.tryParse(_floor.text),
-              if (_totalFloors.text.isNotEmpty)
-                'totalFloors': int.tryParse(_totalFloors.text),
-              if (_isHouseLike && _plotSize.text.isNotEmpty)
-                'plotSize': num.tryParse(_plotSize.text),
-              'address': _locationName ?? '',
-              'latitude': _point!.latitude,
-              'longitude': _point!.longitude,
-            },
+            {..._body(), 'sellerType': 'INDIVIDUAL'},
             fileBytes: firstBytes,
             filename: firstImage.name,
           );
@@ -574,7 +677,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
 
     if (!authed) {
       return Scaffold(
-        appBar: AppBar(title: Text(s('estate.add'))),
+        appBar: AppBar(title: Text(s(_isEdit ? 'estate.edit' : 'estate.add'))),
         body: EmptyView(
           icon: CupertinoIcons.lock_shield_fill,
           imagePath: CupertinoIcons.lock_shield_fill,
@@ -590,7 +693,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     return UnsavedChangesScope(
       isDirty: _isDirty,
       child: Scaffold(
-        appBar: AppBar(title: Text(s('estate.add'))),
+        appBar: AppBar(title: Text(s(_isEdit ? 'estate.edit' : 'estate.add'))),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
@@ -995,7 +1098,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                       ],
                     )
                   : Text(
-                      s('add_listing.publish'),
+                      s(_isEdit ? 'estate.edit_save' : 'add_listing.publish'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -1062,11 +1165,19 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       spacing: 10,
       runSpacing: 10,
       children: [
+        for (final m in _existing)
+          if (!_removedMedia.contains(m.id))
+            _ImageThumb(
+              s: s,
+              url: m.fullUrl,
+              isMain: m.isMain,
+              onRemove: () => setState(() => _removedMedia.add(m.id)),
+            ),
         for (var i = 0; i < _images.length; i++)
           _ImageThumb(
             s: s,
             file: _images[i],
-            isMain: i == 0,
+            isMain: !_isEdit && i == 0,
             onRemove: () => setState(() => _images.removeAt(i)),
           ),
         AppPressable(

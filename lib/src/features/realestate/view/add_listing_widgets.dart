@@ -56,12 +56,16 @@ class _Hero extends StatelessWidget {
 class _ImageThumb extends StatelessWidget {
   const _ImageThumb({
     required this.s,
-    required this.file,
+    this.file,
+    this.url,
     required this.isMain,
     required this.onRemove,
   });
   final AppStrings s;
-  final XFile file;
+  final XFile? file;
+
+  /// Tahrirlashda serverdagi mavjud rasm.
+  final String? url;
   final bool isMain;
   final VoidCallback onRemove;
 
@@ -71,20 +75,26 @@ class _ImageThumb extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
-          child: FutureBuilder<Uint8List>(
-            future: file.readAsBytes(),
-            builder: (context, snap) {
-              if (!snap.hasData) {
-                return Container(width: 88, height: 88, color: context.border);
-              }
-              return Image.memory(
-                snap.data!,
-                width: 88,
-                height: 88,
-                fit: BoxFit.cover,
-              );
-            },
-          ),
+          child: url != null
+              ? AppNetworkImage(raw: url!, width: 88, height: 88)
+              : FutureBuilder<Uint8List>(
+                  future: file!.readAsBytes(),
+                  builder: (context, snap) {
+                    if (!snap.hasData) {
+                      return Container(
+                        width: 88,
+                        height: 88,
+                        color: context.border,
+                      );
+                    }
+                    return Image.memory(
+                      snap.data!,
+                      width: 88,
+                      height: 88,
+                      fit: BoxFit.cover,
+                    );
+                  },
+                ),
         ),
         if (isMain)
           Positioned(

@@ -1908,6 +1908,36 @@ class AppStrings {
       AppLang.ru: 'Статус',
       AppLang.en: 'Status',
     },
+    'estate.edit': {
+      AppLang.uz: 'E’lonni tahrirlash',
+      AppLang.ru: 'Редактировать объявление',
+      AppLang.en: 'Edit listing',
+    },
+    'estate.edit_save': {
+      AppLang.uz: 'O‘zgarishlarni saqlash',
+      AppLang.ru: 'Сохранить изменения',
+      AppLang.en: 'Save changes',
+    },
+    'estate.edit_saved': {
+      AppLang.uz: 'E’lon yangilandi',
+      AppLang.ru: 'Объявление обновлено',
+      AppLang.en: 'Listing updated',
+    },
+    'newbuilds.projects': {
+      AppLang.uz: 'Loyihalar',
+      AppLang.ru: 'Проекты',
+      AppLang.en: 'Projects',
+    },
+    'newbuilds.units_for_sale': {
+      AppLang.uz: 'Sotuvdagi xonadonlar',
+      AppLang.ru: 'Квартиры в продаже',
+      AppLang.en: 'Units for sale',
+    },
+    'newbuilds.all_projects': {
+      AppLang.uz: 'Barchasi',
+      AppLang.ru: 'Все',
+      AppLang.en: 'All',
+    },
     'job.change_status': {
       AppLang.uz: 'Holatni o‘zgartirish',
       AppLang.ru: 'Изменить статус',

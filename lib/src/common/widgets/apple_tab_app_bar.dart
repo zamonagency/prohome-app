@@ -158,21 +158,8 @@ class AppleTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
                     const SizedBox(width: 6),
                     if (showWallet) const WalletBalanceChip(),
                     ...?extraTrailing,
-                    RoundIconButton(
-                      tooltip: stringsOf(context)(
-                        isDark ? 'profile.theme_light' : 'profile.theme_dark',
-                      ),
-                      icon: isDark
-                          ? CupertinoIcons.sun_max_fill
-                          : CupertinoIcons.moon_stars_fill,
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        ref
-                            .read(settingsProvider.notifier)
-                            .toggleTheme(Theme.of(context).brightness);
-                      },
-                    ),
-                    const SizedBox(width: 2),
+                    // Mavzu faqat Profil → Mavzu'da (Tizim/Yorug'/Tungi):
+                    // sarlavhadagi ikkinchi boshqaruv chalkashtirardi.
                     RoundIconButton(
                       tooltip: stringsOf(context)('profile.notifications'),
                       icon: CupertinoIcons.bell,

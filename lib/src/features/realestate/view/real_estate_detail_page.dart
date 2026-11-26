@@ -556,8 +556,17 @@ Future<void> _ownerMenu(
     builder: (ctx) => CupertinoActionSheet(
       title: Text(s('estate.manage')),
       actions: [
+        CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(ctx).pop('EDIT'),
+          child: Text(s('estate.edit')),
+        ),
+        // "Faol" faqat egasi o'zi yopgan e'lonni (Sotildi/Arxiv) qaytarish
+        // uchun — moderatsiyadagi/rad etilgan e'lon moderatsiyani chetlab
+        // o'tib faollashmasin.
         for (final st in const ['ACTIVE', 'SOLD', 'ARCHIVED'])
-          if (st != item.status)
+          if (st != item.status &&
+              (st != 'ACTIVE' ||
+                  const {'SOLD', 'ARCHIVED'}.contains(item.status)))
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(ctx).pop(st),
               child: Text(s('estate.status_$st')),
@@ -575,6 +584,10 @@ Future<void> _ownerMenu(
     ),
   );
   if (action == null || !context.mounted) return;
+  if (action == 'EDIT') {
+    await context.push(Routes.addListing, extra: item);
+    return;
+  }
   try {
     if (action == 'DELETE') {
       final ok = await showCupertinoDialog<bool>(

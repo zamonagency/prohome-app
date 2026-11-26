@@ -38,6 +38,7 @@ import '../features/news/view/news_page.dart';
 import '../features/notifications/view/notifications_page.dart';
 import '../features/profile/view/edit_profile_page.dart';
 import '../features/profile/view/profile_page.dart';
+import '../features/realestate/real_estate_model.dart';
 import '../features/realestate/real_estate_repository.dart';
 import '../features/realestate/view/add_listing_page.dart';
 import '../features/realestate/view/real_estate_detail_page.dart';
@@ -222,7 +223,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.addListing,
         parentNavigatorKey: _rootKey,
-        builder: (c, s) => const AddListingPage(),
+        builder: (c, s) => AddListingPage(editing: s.extra as RealEstate?),
       ),
       GoRoute(
         path: Routes.estateDetail,

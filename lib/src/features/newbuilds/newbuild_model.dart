@@ -1,26 +1,37 @@
 import '../../common/models/paginated.dart';
 import '../../core/config/env.dart';
-import '../../core/utils/media.dart';
 
 class B2CProject {
   factory B2CProject.fromJson(Map<String, dynamic> j) => B2CProject(
     id: asInt(j['id']) ?? 0,
     name: asString(j['name']),
     address: asString(j['address']),
-    images: asStringList(j['images']),
+    // Server rasmni `imageUrls` yoki `image3d` da beradi (`images` eski nom).
+    images: [
+      ...asStringList(j['imageUrls']),
+      ...asStringList(j['images']),
+      if ((j['image3d'] ?? '').toString().trim().isNotEmpty)
+        j['image3d'].toString(),
+    ],
+    completionDate: j['constructionEndDate']?.toString(),
+    companyId: asInt(j['companyId']),
   );
   const B2CProject({
     required this.id,
     this.name = '',
     this.address = '',
     this.images = const [],
+    this.completionDate,
+    this.companyId,
   });
   final int id;
   final String name;
   final String address;
   final List<String> images;
+  final String? completionDate;
+  final int? companyId;
 
-  String get cover => images.isEmpty ? '' : mediaUrl(images.first);
+  String get cover => images.isEmpty ? '' : b2bImageUrl(images.first);
 }
 
 String b2bImageUrl(String? raw) {

@@ -311,6 +311,11 @@ class RealEstateRepository {
     return out;
   }
 
+  /// `PATCH /real-estates/{id}` — egasi e'lonni tahrirlaydi (JSON).
+  Future<void> update(int id, Map<String, dynamic> body) async {
+    await _api.patch('/real-estates/$id', body: body);
+  }
+
   Future<void> uploadImage(
     int id,
     List<int> bytes,
