@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prohome_b2c/src/common/data/locations_repository.dart';
 import 'package:prohome_b2c/src/core/network/api_client.dart';
 import 'package:prohome_b2c/src/core/network/image_upload.dart';
 import 'package:prohome_b2c/src/core/utils/formatters.dart';
+import 'package:prohome_b2c/src/core/utils/thousands_formatter.dart';
 import 'package:prohome_b2c/src/features/app_icon/app_icon.dart';
 import 'package:prohome_b2c/src/features/companies/company_model.dart';
 import 'package:prohome_b2c/src/features/jobs/job_model.dart';
@@ -233,6 +235,31 @@ void main() {
       expect(districtLocationId(tree, tashkent, 'Chilonzor'), 400);
       expect(districtLocationId(tree, tashkent, 'Bektemir tumani'), 401);
       expect(districtLocationId(tree, tashkent, 'Yunusobod'), isNull);
+    });
+  });
+
+  group('ThousandsFormatter', () {
+    TextEditingValue type(String text) =>
+        const ThousandsFormatter().formatEditUpdate(
+          TextEditingValue.empty,
+          TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          ),
+        );
+
+    test('groups digits and keeps cursor at end', () {
+      final v = type('45000');
+      expect(v.text, '45 000');
+      expect(v.selection.end, 6);
+      expect(type('1234567').text, '1 234 567');
+      expect(type('12a3').text, '123');
+      expect(type('').text, '');
+    });
+
+    test('digitsOf / groupThousands round trip', () {
+      expect(digitsOf('45 000'), '45000');
+      expect(groupThousands('007500'), '7 500');
     });
   });
 }

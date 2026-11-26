@@ -136,6 +136,7 @@ extension _AddListingFields on _AddListingPageState {
     bool required = false,
     bool number = false,
     bool decimal = false,
+    bool grouped = false,
     int maxLines = 1,
     IconData? icon,
     String? autofill,
@@ -175,7 +176,9 @@ extension _AddListingFields on _AddListingPageState {
                     : (maxLines > 1
                           ? TextInputType.multiline
                           : TextInputType.text)),
-            inputFormatters: number
+            inputFormatters: grouped
+                ? const [ThousandsFormatter()]
+                : number
                 ? [
                     FilteringTextInputFormatter.allow(
                       decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),

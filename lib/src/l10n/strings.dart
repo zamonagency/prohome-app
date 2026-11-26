@@ -1853,11 +1853,7 @@ class AppStrings {
       AppLang.ru: ' и ',
       AppLang.en: ' and ',
     },
-    'auth.agree_suffix': {
-      AppLang.uz: '',
-      AppLang.ru: '',
-      AppLang.en: '',
-    },
+    'auth.agree_suffix': {AppLang.uz: '', AppLang.ru: '', AppLang.en: ''},
     'room.other_in_project': {
       AppLang.uz: 'Shu loyihadagi boshqa xonadonlar',
       AppLang.ru: 'Другие квартиры в этом проекте',
@@ -1885,6 +1881,32 @@ class AppStrings {
       AppLang.uz: 'Yordamga yozish',
       AppLang.ru: 'Написать в поддержку',
       AppLang.en: 'Contact support',
+    },
+    'auth.gate_listing': {
+      AppLang.uz:
+          'E’lon berish uchun tizimga kiring.\nKirgach: e’loningizni bepul joylaysiz, xaridorlar sizga qo‘ng‘iroq qiladi yoki chatda yozadi, e’lonni istalgan vaqt yopasiz.',
+      AppLang.ru:
+          'Войдите, чтобы разместить объявление.\nПосле входа: бесплатное размещение, звонки и сообщения от покупателей, управление объявлением.',
+      AppLang.en:
+          'Sign in to post a listing.\nThen: free posting, calls and chat messages from buyers, manage your listing any time.',
+    },
+    'auth.gate_job': {
+      AppLang.uz:
+          'Ish e’lonini joylash uchun tizimga kiring.\nKirgach: ustalar sizga o‘zi bog‘lanadi, e’lon holatini kuzatasiz va istalgan vaqt yopasiz.',
+      AppLang.ru:
+          'Войдите, чтобы разместить заказ.\nПосле входа: мастера сами свяжутся с вами, вы управляете статусом заказа.',
+      AppLang.en:
+          'Sign in to post a job.\nThen: masters contact you directly and you control the job status.',
+    },
+    'add_listing.point_marked': {
+      AppLang.uz: 'Xaritada belgilandi ✓',
+      AppLang.ru: 'Отмечено на карте ✓',
+      AppLang.en: 'Marked on the map ✓',
+    },
+    'job.status_prefix': {
+      AppLang.uz: 'Holat',
+      AppLang.ru: 'Статус',
+      AppLang.en: 'Status',
     },
     'job.change_status': {
       AppLang.uz: 'Holatni o‘zgartirish',
@@ -2261,9 +2283,12 @@ class AppStrings {
       AppLang.en: 'Continue with Google',
     },
     'auth.google_failed': {
-      AppLang.uz: 'Google orqali kirib bo‘lmadi. Qayta urinib ko‘ring.',
-      AppLang.ru: 'Не удалось войти через Google. Попробуйте ещё раз.',
-      AppLang.en: 'Google sign-in failed. Please try again.',
+      AppLang.uz:
+          'Google orqali kirish hozircha ishlamayapti. Iltimos, SMS-kod yoki parol bilan kiring.',
+      AppLang.ru:
+          'Вход через Google сейчас недоступен. Войдите по SMS-коду или паролю.',
+      AppLang.en:
+          'Google sign-in is unavailable right now. Please use an SMS code or password.',
     },
     'auth.google_link_title': {
       AppLang.uz: 'Hisobni bog‘lash',

@@ -18,6 +18,7 @@ import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/thousands_formatter.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_repository.dart';
@@ -222,7 +223,7 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
     var failed = 0;
     try {
       final first = _images.first;
-      final price = num.tryParse(_price.text.trim());
+      final price = num.tryParse(digitsOf(_price.text));
       final address = _address.text.trim();
       final created = await repo.create(
         {
@@ -389,8 +390,7 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
               child: Text(
                 _point == null
                     ? s('add_listing.tap_to_pick_on_map')
-                    : '${_point!.latitude.toStringAsFixed(6)}, '
-                          '${_point!.longitude.toStringAsFixed(6)}',
+                    : s('add_listing.point_marked'),
                 style: TextStyle(
                   color: _point == null ? context.muted : null,
                   fontWeight: _point == null
@@ -470,7 +470,7 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
         body: EmptyView(
           icon: CupertinoIcons.lock_shield_fill,
           imagePath: CupertinoIcons.lock_shield_fill,
-          message: s('auth.need_login'),
+          message: s('auth.gate_job'),
           action: EmptyAction(
             label: s('auth.login'),
             onTap: () => context.push(Routes.login),
@@ -559,7 +559,7 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
                     hint: s('job.negotiable'),
                     helper: s('jobs.budget_hint'),
                     keyboard: TextInputType.number,
-                    formatters: [FilteringTextInputFormatter.digitsOnly],
+                    formatters: const [ThousandsFormatter()],
                     icon: CupertinoIcons.money_dollar_circle,
                   ),
                   _field(

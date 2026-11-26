@@ -35,6 +35,9 @@ class Job {
       images: _parseImages(j),
       createdAt: j['createdAt']?.toString(),
       boostedUntil: j['boostedUntil']?.toString(),
+      address: j['address']?.toString(),
+      latitude: double.tryParse('${j['latitude'] ?? ''}'),
+      longitude: double.tryParse('${j['longitude'] ?? ''}'),
     );
   }
   const Job({
@@ -53,6 +56,9 @@ class Job {
     this.images = const [],
     this.createdAt,
     this.boostedUntil,
+    this.address,
+    this.latitude,
+    this.longitude,
   });
 
   final int id;
@@ -75,6 +81,11 @@ class Job {
   final String? createdAt;
 
   final String? boostedUntil;
+  final String? address;
+  final double? latitude;
+  final double? longitude;
+  bool get hasGeo =>
+      latitude != null && longitude != null && latitude != 0 && longitude != 0;
   bool get isBoosted => isBoostActive(boostedUntil);
   bool get isNew => isRecentlyCreated(createdAt);
 

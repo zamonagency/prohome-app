@@ -673,12 +673,20 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                   ),
                   if (ref.watch(googleLoginEnabledProvider).value ?? false) ...[
                     const SizedBox(height: 10),
-                    SizedBox(
+                    // Google brendlash: oq fon, ingichka chegara — boshqa
+                    // tugmalar qatorida aniq tugma bo'lib ko'rinsin.
+                    Container(
                       height: 52,
+                      decoration: BoxDecoration(
+                        color: isDark ? AppColors.darkSurface : Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF3A3A3C)
+                              : const Color(0xFFDADCE0),
+                        ),
+                      ),
                       child: CupertinoButton(
-                        color: isDark
-                            ? AppColors.darkSurface
-                            : AppColors.lightBg,
                         borderRadius: BorderRadius.circular(14),
                         onPressed: _busy ? null : _googleLogin,
                         child: Row(

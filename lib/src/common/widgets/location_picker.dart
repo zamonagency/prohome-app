@@ -8,10 +8,16 @@ import '../data/locations_repository.dart';
 import '../models/location.dart';
 import 'app_pressable.dart';
 
+/// Server joylashuv daraxtidagi O'zbekiston (COUNTRY) ID'si.
+const _uzbekistanId = 1;
+
 Future<AppLocation?> showLocationPicker(
   BuildContext context, {
   int? currentId,
 }) {
+  // Oyna yopilgach fokus oxirgi matn maydoniga qaytib, klaviatura o'zi
+  // ochilmasin (keyingi bosish tasodifan matn yozib yubormasin).
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<AppLocation>(
     useRootNavigator: true,
     context: context,
@@ -123,7 +129,39 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
                 loading: () =>
                     const Center(child: CupertinoActivityIndicator(radius: 13)),
                 error: (_, _) => Center(child: Text(s('common.error'))),
-                data: (list) {
+                data: (raw) {
+                  // Ota-hududlar zanjiri: "Toshkent shahri" yoki
+                  // "Aktobe viloyati · Qozog‘iston". O'zbekiston birinchi.
+                  final byId = {for (final l in raw) l.id: l};
+                  AppLocation root(AppLocation l) {
+                    var cur = l;
+                    for (var i = 0; i < 6; i++) {
+                      final p = byId[cur.parentId];
+                      if (p == null) break;
+                      cur = p;
+                    }
+                    return cur;
+                  }
+
+                  String path(AppLocation l) {
+                    final names = <String>[];
+                    var p = byId[l.parentId];
+                    for (var i = 0; i < 6 && p != null; i++) {
+                      if (p.type != 'COUNTRY' || p.id != _uzbekistanId) {
+                        names.add(p.name);
+                      }
+                      p = byId[p.parentId];
+                    }
+                    return names.join(' · ');
+                  }
+
+                  final list = [...raw]
+                    ..sort((a, b) {
+                      final ua = root(a).id == _uzbekistanId ? 0 : 1;
+                      final ub = root(b).id == _uzbekistanId ? 0 : 1;
+                      if (ua != ub) return ua - ub;
+                      return a.name.compareTo(b.name);
+                    });
                   final filtered = _query.isEmpty
                       ? list
                       : list
@@ -151,13 +189,26 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  l.name,
-                                  style: TextStyle(
-                                    fontWeight: selected
-                                        ? FontWeight.w800
-                                        : FontWeight.w500,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l.name,
+                                      style: TextStyle(
+                                        fontWeight: selected
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                    if (path(l).isNotEmpty)
+                                      Text(
+                                        path(l),
+                                        style: TextStyle(
+                                          color: context.muted,
+                                          fontSize: AppFontSize.caption,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                               if (selected)

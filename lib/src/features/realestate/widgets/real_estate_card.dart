@@ -64,8 +64,9 @@ class RealEstateCard extends ConsumerWidget {
           children: [
             Stack(
               children: [
+                // Rasmsiz e'lon katta bo'sh kulrang joy egallamasin.
                 AspectRatio(
-                  aspectRatio: 16 / 9,
+                  aspectRatio: item.cover.trim().isEmpty ? 16 / 6 : 16 / 9,
                   child: AppNetworkImage(raw: item.cover),
                 ),
                 Positioned(

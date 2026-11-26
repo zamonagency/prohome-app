@@ -24,6 +24,7 @@ class LocationPointPickerPage extends ConsumerStatefulWidget {
     LatLng? initial,
     LatLng? approximate,
   }) {
+    FocusManager.instance.primaryFocus?.unfocus();
     return Navigator.of(context, rootNavigator: true).push<LatLng>(
       CupertinoPageRoute(
         builder: (_) =>

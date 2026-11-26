@@ -19,6 +19,7 @@ import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/thousands_formatter.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_repository.dart';
@@ -105,7 +106,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         setState(() {
           _title.text = title;
           _desc.text = prefs.getString('${_draftPrefix}desc') ?? '';
-          _price.text = prefs.getString('${_draftPrefix}price') ?? '';
+          _price.text = groupThousands(
+            digitsOf(prefs.getString('${_draftPrefix}price') ?? ''),
+          );
           _area.text = prefs.getString('${_draftPrefix}area') ?? '';
           _livingArea.text = prefs.getString('${_draftPrefix}livingArea') ?? '';
           _rooms.text = prefs.getString('${_draftPrefix}rooms') ?? '1';
@@ -135,7 +138,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
               _desc.text = d['description'].toString();
             }
             if (d['price'] != null) {
-              _price.text = d['price'].toString();
+              _price.text = groupThousands(
+                digitsOf(d['price'].toString().split('.').first),
+              );
             }
             if (d['areaSize'] != null) {
               _area.text = d['areaSize'].toString();
@@ -171,6 +176,18 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       setState(() => _phone.text = myPhone);
     }
   }
+
+  /// Chiqishda ogohlantirish kerakmi: rasm, manzil va boshqa maydonlar
+  /// qoralamaga to'liq kirmaydi, shuning uchun so'raymiz.
+  bool _isDirty() =>
+      !_submitted &&
+      (_title.text.trim().isNotEmpty ||
+          _desc.text.trim().isNotEmpty ||
+          _price.text.trim().isNotEmpty ||
+          _area.text.trim().isNotEmpty ||
+          _images.isNotEmpty ||
+          _point != null ||
+          _locationId != null);
 
   void _saveDraft() {
     if (_submitted) return;
@@ -424,7 +441,8 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     ).hasMatch(_title.text.trim())) {
       out.add((_title, s('add_listing.title_starts_with_letter')));
     }
-    if (num.tryParse(_price.text) == null || num.parse(_price.text) <= 0) {
+    if (num.tryParse(digitsOf(_price.text)) == null ||
+        num.parse(digitsOf(_price.text)) <= 0) {
       out.add((_price, s('add_listing.enter_price')));
     }
     if (normalizePhone(_phone.text).isEmpty ||
@@ -470,7 +488,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
             {
               'title': _title.text.trim(),
               'description': _desc.text.trim(),
-              'price': num.parse(_price.text),
+              'price': num.parse(digitsOf(_price.text)),
               'propertyType': _category.propertyType,
               'dealType': _deal,
               'sellerType': 'INDIVIDUAL',
@@ -529,7 +547,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
           ],
         ),
       );
-      if (mounted) context.pop(created.id);
+      // Joylangan e'lon holatini (moderatsiyada) ko'rishi uchun — "Mening
+      // e'lonlarim"ga, bosh sahifaga emas.
+      ref.read(estatesVersionProvider.notifier).bump();
+      if (mounted) context.pushReplacement('${Routes.estates}?mine=1');
     } on ApiException catch (e) {
       if (mounted) unawaited(showAppErrorDialog(context, e.message));
     } catch (_) {
@@ -557,7 +578,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
         body: EmptyView(
           icon: CupertinoIcons.lock_shield_fill,
           imagePath: CupertinoIcons.lock_shield_fill,
-          message: s('auth.need_login'),
+          message: s('auth.gate_listing'),
           action: EmptyAction(
             label: s('auth.login'),
             onTap: () => context.push(Routes.login),
@@ -566,419 +587,423 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s('estate.add'))),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            scrollCacheExtent: const ScrollCacheExtent.pixels(20000),
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-            children: [
-              _Hero(s: s),
-              const SizedBox(height: 18),
+    return UnsavedChangesScope(
+      isDirty: _isDirty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(s('estate.add'))),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              scrollCacheExtent: const ScrollCacheExtent.pixels(20000),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              children: [
+                _Hero(s: s),
+                const SizedBox(height: 18),
 
-              _sectionCard(
-                icon: CupertinoIcons.tag_fill,
-                color: AppColors.primary,
-                title: s('add_listing.deal_and_category'),
-                children: [
-                  _seg(
-                    label: s('filter.deal'),
-                    value: _deal,
-                    options: {
-                      'SALE': s('estate.deal_sale'),
-                      'RENT': s('estate.deal_rent'),
-                    },
-                    onChanged: (v) => setState(() => _deal = v),
-                  ),
-                  const SizedBox(height: 16),
-                  _seg(
-                    label: s('add_listing.posted_by'),
-                    value: _postedBy,
-                    options: {
-                      'OWNER': s('add_listing.posted_owner'),
-                      'REALTOR': s('add_listing.posted_realtor'),
-                    },
-                    onChanged: (v) => setState(() => _postedBy = v),
-                  ),
-                  if (_hasBuilding) ...[
+                _sectionCard(
+                  icon: CupertinoIcons.tag_fill,
+                  color: AppColors.primary,
+                  title: s('add_listing.deal_and_category'),
+                  children: [
+                    _seg(
+                      label: s('filter.deal'),
+                      value: _deal,
+                      options: {
+                        'SALE': s('estate.deal_sale'),
+                        'RENT': s('estate.deal_rent'),
+                      },
+                      onChanged: (v) => setState(() => _deal = v),
+                    ),
                     const SizedBox(height: 16),
                     _seg(
-                      label: s('add_listing.building_condition'),
-                      value: _buildingCondition,
+                      label: s('add_listing.posted_by'),
+                      value: _postedBy,
                       options: {
-                        'SECONDARY': s('add_listing.building_secondary'),
-                        'NEW': s('add_listing.building_new'),
+                        'OWNER': s('add_listing.posted_owner'),
+                        'REALTOR': s('add_listing.posted_realtor'),
                       },
-                      onChanged: (v) => setState(() {
-                        _buildingCondition = v;
-                        final apt = _category.propertyType;
-                        if (v == 'NEW' && apt == 'APARTMENT') {
-                          _category = propertyCategories.firstWhere(
-                            (c) => c.propertyType == 'NEW_BUILDING',
-                          );
-                        } else if (v == 'SECONDARY' && apt == 'NEW_BUILDING') {
-                          _category = propertyCategories.firstWhere(
-                            (c) => c.propertyType == 'APARTMENT',
-                          );
-                        }
-                      }),
+                      onChanged: (v) => setState(() => _postedBy = v),
+                    ),
+                    if (_hasBuilding) ...[
+                      const SizedBox(height: 16),
+                      _seg(
+                        label: s('add_listing.building_condition'),
+                        value: _buildingCondition,
+                        options: {
+                          'SECONDARY': s('add_listing.building_secondary'),
+                          'NEW': s('add_listing.building_new'),
+                        },
+                        onChanged: (v) => setState(() {
+                          _buildingCondition = v;
+                          final apt = _category.propertyType;
+                          if (v == 'NEW' && apt == 'APARTMENT') {
+                            _category = propertyCategories.firstWhere(
+                              (c) => c.propertyType == 'NEW_BUILDING',
+                            );
+                          } else if (v == 'SECONDARY' &&
+                              apt == 'NEW_BUILDING') {
+                            _category = propertyCategories.firstWhere(
+                              (c) => c.propertyType == 'APARTMENT',
+                            );
+                          }
+                        }),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    Text(
+                      s('add_listing.property_category'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppFontSize.footnote,
+                        color: context.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: propertyCategories
+                          .map(
+                            (c) => AppleFilterChip(
+                              label: c.label,
+                              selected: _category.label == c.label,
+                              onTap: () => setState(() {
+                                _category = c;
+                                if (c.propertyType == 'NEW_BUILDING') {
+                                  _buildingCondition = 'NEW';
+                                } else if (c.propertyType == 'APARTMENT') {
+                                  _buildingCondition = 'SECONDARY';
+                                }
+                              }),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ],
-                  const SizedBox(height: 16),
-                  Text(
-                    s('add_listing.property_category'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppFontSize.footnote,
-                      color: context.muted,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: propertyCategories
-                        .map(
-                          (c) => AppleFilterChip(
-                            label: c.label,
-                            selected: _category.label == c.label,
-                            onTap: () => setState(() {
-                              _category = c;
-                              if (c.propertyType == 'NEW_BUILDING') {
-                                _buildingCondition = 'NEW';
-                              } else if (c.propertyType == 'APARTMENT') {
-                                _buildingCondition = 'SECONDARY';
-                              }
-                            }),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ],
-              ),
+                ),
 
-              _sectionCard(
-                icon: CupertinoIcons.location_solid,
-                color: const Color(0xFF0F80FF),
-                title: s('add_listing.address'),
-                required: true,
-                children: [
-                  LocationField(
-                    key: _keyFor(#location),
-                    locationId: _locationId,
-                    required: true,
-                    onChanged: (l) {
-                      clearFieldError(#location);
-                      setState(() {
-                        _locationId = l.id;
-                        _locationName = l.name;
-                      });
-                    },
-                  ),
-                  FieldErrorText(errorOf(#location)),
-                  const SizedBox(height: 12),
-                  Text(
-                    s('add_listing.exact_map_point'),
-                    style: TextStyle(
-                      fontSize: AppFontSize.caption,
-                      fontWeight: FontWeight.w700,
-                      color: context.muted,
+                _sectionCard(
+                  icon: CupertinoIcons.location_solid,
+                  color: const Color(0xFF0F80FF),
+                  title: s('add_listing.address'),
+                  required: true,
+                  children: [
+                    LocationField(
+                      key: _keyFor(#location),
+                      locationId: _locationId,
+                      required: true,
+                      onChanged: (l) {
+                        clearFieldError(#location);
+                        setState(() {
+                          _locationId = l.id;
+                          _locationName = l.name;
+                        });
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  AppPressable(
-                    key: _keyFor(#point),
-                    onTap: _pickPoint,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
+                    FieldErrorText(errorOf(#location)),
+                    const SizedBox(height: 12),
+                    Text(
+                      s('add_listing.exact_map_point'),
+                      style: TextStyle(
+                        fontSize: AppFontSize.caption,
+                        fontWeight: FontWeight.w700,
+                        color: context.muted,
                       ),
-                      decoration: BoxDecoration(
-                        color: context.isDark
-                            ? AppColors.darkSurfaceAlt
-                            : const Color(0xFFF1F3F6),
-                        borderRadius: BorderRadius.circular(16),
-                        border: errorOf(#point) != null
-                            ? Border.all(color: AppColors.danger, width: 1.2)
-                            : null,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.map_fill,
-                            size: 18,
-                            color: context.muted,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _point == null
-                                  ? s('add_listing.tap_to_pick_on_map')
-                                  : '${_point!.latitude.toStringAsFixed(6)}, ${_point!.longitude.toStringAsFixed(6)}',
-                              maxLines: 2,
-                              style: TextStyle(
-                                color: _point == null ? context.muted : null,
-                                fontWeight: _point == null
-                                    ? FontWeight.w500
-                                    : FontWeight.w700,
-                                height: 1.3,
+                    ),
+                    const SizedBox(height: 8),
+                    AppPressable(
+                      key: _keyFor(#point),
+                      onTap: _pickPoint,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.isDark
+                              ? AppColors.darkSurfaceAlt
+                              : const Color(0xFFF1F3F6),
+                          borderRadius: BorderRadius.circular(16),
+                          border: errorOf(#point) != null
+                              ? Border.all(color: AppColors.danger, width: 1.2)
+                              : null,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              CupertinoIcons.map_fill,
+                              size: 18,
+                              color: context.muted,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _point == null
+                                    ? s('add_listing.tap_to_pick_on_map')
+                                    : s('add_listing.point_marked'),
+                                maxLines: 2,
+                                style: TextStyle(
+                                  color: _point == null ? context.muted : null,
+                                  fontWeight: _point == null
+                                      ? FontWeight.w500
+                                      : FontWeight.w700,
+                                  height: 1.3,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Icon(
-                            CupertinoIcons.chevron_right,
-                            size: 16,
-                            color: context.muted,
-                          ),
-                        ],
+                            const SizedBox(width: 10),
+                            Icon(
+                              CupertinoIcons.chevron_right,
+                              size: 16,
+                              color: context.muted,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  FieldErrorText(errorOf(#point)),
-                ],
-              ),
+                    FieldErrorText(errorOf(#point)),
+                  ],
+                ),
 
-              _sectionCard(
-                icon: CupertinoIcons.arrow_left_right,
-                color: AppColors.accent,
-                title: s('add_listing.characteristics'),
-                children: [
-                  _text(
-                    _area,
-                    s('add_listing.area_sqm'),
-                    required: true,
-                    number: true,
-                    decimal: true,
-                    icon: CupertinoIcons.square_stack_3d_up,
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _text(
-                          _rooms,
-                          s('add_listing.rooms_count'),
-                          required: true,
-                          number: true,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _text(
-                          _livingArea,
-                          s('add_listing.living_area_sqm'),
-                          number: true,
-                          decimal: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _text(
-                          _floor,
-                          s('add_listing.floor'),
-                          number: true,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _text(
-                          _totalFloors,
-                          s('add_listing.total_floors'),
-                          number: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_isHouseLike)
+                _sectionCard(
+                  icon: CupertinoIcons.arrow_left_right,
+                  color: AppColors.accent,
+                  title: s('add_listing.characteristics'),
+                  children: [
                     _text(
-                      _plotSize,
-                      s('add_listing.plot_size_sotix'),
+                      _area,
+                      s('add_listing.area_sqm'),
+                      required: true,
                       number: true,
                       decimal: true,
-                      icon: CupertinoIcons.viewfinder,
+                      icon: CupertinoIcons.square_stack_3d_up,
                     ),
-                ],
-              ),
-
-              _sectionCard(
-                icon: CupertinoIcons.photo_fill_on_rectangle_fill,
-                color: const Color(0xFF10B782),
-                title: s('add_listing.photos'),
-                required: true,
-                children: [
-                  KeyedSubtree(key: _keyFor(#images), child: _photosGrid()),
-                  FieldErrorText(errorOf(#images)),
-                ],
-              ),
-
-              _sectionCard(
-                icon: CupertinoIcons.pencil_ellipsis_rectangle,
-                color: const Color(0xFFE5484D),
-                title: s('add_listing.title_and_description'),
-                children: [
-                  _text(
-                    _title,
-                    s('add_listing.title_field'),
-                    required: true,
-                    icon: CupertinoIcons.pencil,
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _generateDescription,
-                      icon: const Icon(CupertinoIcons.sparkles, size: 18),
-                      label: Text(s('add_listing.generate_description')),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  _text(_desc, s('estate.description'), maxLines: 6),
-                ],
-              ),
-
-              _sectionCard(
-                icon: CupertinoIcons.money_dollar_circle_fill,
-                color: AppColors.primaryDeep,
-                title: s('add_listing.price_and_contact'),
-                children: [
-                  _text(
-                    _price,
-                    s('add_listing.price_usd'),
-                    required: true,
-                    number: true,
-                    decimal: true,
-                    icon: CupertinoIcons.money_dollar,
-                  ),
-                  _text(
-                    _phone,
-                    s('auth.phone'),
-                    required: true,
-                    icon: CupertinoIcons.phone,
-                    autofill: AutofillHints.telephoneNumber,
-                    action: TextInputAction.done,
-                    keyboard: TextInputType.phone,
-                  ),
-                ],
-              ),
-
-              _sectionCard(
-                icon: CupertinoIcons.slider_horizontal_3,
-                color: const Color(0xFF7F4DFF),
-                title: s('add_listing.amenities'),
-                dense: true,
-                children: [
-                  if (!_amenitiesOpen)
-                    _expandAmenities(s)
-                  else ...[
-                    _amenity(
-                      CupertinoIcons.paintbrush_fill,
-                      s('add_listing.repair'),
-                      repairOptions,
-                      _repair,
-                      (v) => setState(() => _repair = v),
-                    ),
-                    _amenity(
-                      CupertinoIcons.flame_fill,
-                      s('add_listing.gas'),
-                      gasOptions,
-                      _gas,
-                      (v) => setState(() => _gas = v),
-                    ),
-                    _amenity(
-                      CupertinoIcons.thermometer,
-                      s('add_listing.heating'),
-                      heatingOptions,
-                      _heating,
-                      (v) => setState(() => _heating = v),
-                    ),
-                    _amenity(
-                      CupertinoIcons.drop_fill,
-                      s('add_listing.water_supply'),
-                      waterOptions,
-                      _water,
-                      (v) => setState(() => _water = v),
-                    ),
-                    _amenity(
-                      CupertinoIcons.wrench_fill,
-                      s('add_listing.sewage'),
-                      sewageOptions,
-                      _sewage,
-                      (v) => setState(() => _sewage = v),
-                    ),
-                    _amenity(
-                      CupertinoIcons.bolt_fill,
-                      s('add_listing.electricity_supply'),
-                      electricityOptions,
-                      _electricity,
-                      (v) => setState(() => _electricity = v),
-                    ),
-                    _amenity(
-                      CupertinoIcons.car_fill,
-                      s('add_listing.parking'),
-                      parkingOptions,
-                      _parking,
-                      (v) => setState(() => _parking = v),
-                      isLast: !_isHouseLike,
-                    ),
-                    if (_isHouseLike)
-                      _amenity(
-                        CupertinoIcons.building_2_fill,
-                        s('add_listing.building_type'),
-                        buildingTypeOptions,
-                        _buildingType,
-                        (v) => setState(() => _buildingType = v),
-                        isLast: true,
-                      ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, context.bottomBarPadding),
-        child: SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: CupertinoButton(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(14),
-            padding: EdgeInsets.zero,
-            onPressed: _busy ? null : _submit,
-            child: _busy
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CupertinoActivityIndicator(color: Colors.white),
-                      if (_uploaded > 0 && _images.length > 1) ...[
-                        const SizedBox(width: 10),
-                        Text(
-                          s('add_listing.uploading_photos')
-                              .replaceAll('{done}', '$_uploaded')
-                              .replaceAll('{total}', '${_images.length}'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _text(
+                            _rooms,
+                            s('add_listing.rooms_count'),
+                            required: true,
+                            number: true,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _text(
+                            _livingArea,
+                            s('add_listing.living_area_sqm'),
+                            number: true,
+                            decimal: true,
                           ),
                         ),
                       ],
-                    ],
-                  )
-                : Text(
-                    s('add_listing.publish'),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppFontSize.callout,
-                      letterSpacing: -0.3,
                     ),
-                  ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _text(
+                            _floor,
+                            s('add_listing.floor'),
+                            number: true,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _text(
+                            _totalFloors,
+                            s('add_listing.total_floors'),
+                            number: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_isHouseLike)
+                      _text(
+                        _plotSize,
+                        s('add_listing.plot_size_sotix'),
+                        number: true,
+                        decimal: true,
+                        icon: CupertinoIcons.viewfinder,
+                      ),
+                  ],
+                ),
+
+                _sectionCard(
+                  icon: CupertinoIcons.photo_fill_on_rectangle_fill,
+                  color: const Color(0xFF10B782),
+                  title: s('add_listing.photos'),
+                  required: true,
+                  children: [
+                    KeyedSubtree(key: _keyFor(#images), child: _photosGrid()),
+                    FieldErrorText(errorOf(#images)),
+                  ],
+                ),
+
+                _sectionCard(
+                  icon: CupertinoIcons.pencil_ellipsis_rectangle,
+                  color: const Color(0xFFE5484D),
+                  title: s('add_listing.title_and_description'),
+                  children: [
+                    _text(
+                      _title,
+                      s('add_listing.title_field'),
+                      required: true,
+                      icon: CupertinoIcons.pencil,
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _generateDescription,
+                        icon: const Icon(CupertinoIcons.sparkles, size: 18),
+                        label: Text(s('add_listing.generate_description')),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    _text(_desc, s('estate.description'), maxLines: 6),
+                  ],
+                ),
+
+                _sectionCard(
+                  icon: CupertinoIcons.money_dollar_circle_fill,
+                  color: AppColors.primaryDeep,
+                  title: s('add_listing.price_and_contact'),
+                  children: [
+                    _text(
+                      _price,
+                      s('add_listing.price_usd'),
+                      required: true,
+                      number: true,
+                      decimal: true,
+                      icon: CupertinoIcons.money_dollar,
+                    ),
+                    _text(
+                      _phone,
+                      s('auth.phone'),
+                      required: true,
+                      icon: CupertinoIcons.phone,
+                      autofill: AutofillHints.telephoneNumber,
+                      action: TextInputAction.done,
+                      keyboard: TextInputType.phone,
+                    ),
+                  ],
+                ),
+
+                _sectionCard(
+                  icon: CupertinoIcons.slider_horizontal_3,
+                  color: const Color(0xFF7F4DFF),
+                  title: s('add_listing.amenities'),
+                  dense: true,
+                  children: [
+                    if (!_amenitiesOpen)
+                      _expandAmenities(s)
+                    else ...[
+                      _amenity(
+                        CupertinoIcons.paintbrush_fill,
+                        s('add_listing.repair'),
+                        repairOptions,
+                        _repair,
+                        (v) => setState(() => _repair = v),
+                      ),
+                      _amenity(
+                        CupertinoIcons.flame_fill,
+                        s('add_listing.gas'),
+                        gasOptions,
+                        _gas,
+                        (v) => setState(() => _gas = v),
+                      ),
+                      _amenity(
+                        CupertinoIcons.thermometer,
+                        s('add_listing.heating'),
+                        heatingOptions,
+                        _heating,
+                        (v) => setState(() => _heating = v),
+                      ),
+                      _amenity(
+                        CupertinoIcons.drop_fill,
+                        s('add_listing.water_supply'),
+                        waterOptions,
+                        _water,
+                        (v) => setState(() => _water = v),
+                      ),
+                      _amenity(
+                        CupertinoIcons.wrench_fill,
+                        s('add_listing.sewage'),
+                        sewageOptions,
+                        _sewage,
+                        (v) => setState(() => _sewage = v),
+                      ),
+                      _amenity(
+                        CupertinoIcons.bolt_fill,
+                        s('add_listing.electricity_supply'),
+                        electricityOptions,
+                        _electricity,
+                        (v) => setState(() => _electricity = v),
+                      ),
+                      _amenity(
+                        CupertinoIcons.car_fill,
+                        s('add_listing.parking'),
+                        parkingOptions,
+                        _parking,
+                        (v) => setState(() => _parking = v),
+                        isLast: !_isHouseLike,
+                      ),
+                      if (_isHouseLike)
+                        _amenity(
+                          CupertinoIcons.building_2_fill,
+                          s('add_listing.building_type'),
+                          buildingTypeOptions,
+                          _buildingType,
+                          (v) => setState(() => _buildingType = v),
+                          isLast: true,
+                        ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, context.bottomBarPadding),
+          child: SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: CupertinoButton(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(14),
+              padding: EdgeInsets.zero,
+              onPressed: _busy ? null : _submit,
+              child: _busy
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CupertinoActivityIndicator(color: Colors.white),
+                        if (_uploaded > 0 && _images.length > 1) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            s('add_listing.uploading_photos')
+                                .replaceAll('{done}', '$_uploaded')
+                                .replaceAll('{total}', '${_images.length}'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    )
+                  : Text(
+                      s('add_listing.publish'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppFontSize.callout,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+            ),
           ),
         ),
       ),

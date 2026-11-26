@@ -26,6 +26,9 @@ class SkillTypeSelector extends StatelessWidget {
 
   void _openSheet(BuildContext context) {
     HapticFeedback.lightImpact();
+    // Oyna yopilgach fokus oxirgi matn maydoniga qaytib, klaviatura o'zi
+    // ochilmasin (keyingi bosish tasodifan matn yozib yubormasin).
+    FocusManager.instance.primaryFocus?.unfocus();
 
     showModalBottomSheet<void>(
       useRootNavigator: true,

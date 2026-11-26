@@ -15,6 +15,7 @@ import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/favorite_button.dart';
 import '../../../common/widgets/image_gallery.dart';
+import '../../../common/widgets/mini_map.dart';
 import '../../../common/widgets/money_text.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
@@ -75,11 +76,15 @@ class JobDetailPage extends ConsumerWidget {
         ),
         data: (job) {
           final isDark = Theme.of(context).brightness == Brightness.dark;
+          final isOwner =
+              (ref.watch(currentUserProvider)?.id ?? -1) == job.user?.id;
           return RefreshableListView(
             onRefresh: () => ref.refresh(jobDetailProvider(id).future),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
             children: [
-              if (job.images.isNotEmpty) ...[
+              // Egasi rasmlarni pastdagi "Rasmlar" blokida boshqaradi —
+              // bir xil rasm ikki marta ko'rinmasin.
+              if (job.images.isNotEmpty && !isOwner) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(18),
                   child: ImageGallery(
@@ -201,44 +206,59 @@ class JobDetailPage extends ConsumerWidget {
                 ),
               ],
 
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurface
-                      : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: context.border.withValues(alpha: 0.7),
-                    width: 0.5,
+              if ((job.address ?? '').trim().isNotEmpty || job.hasGeo) ...[
+                const SizedBox(height: 18),
+                Text(s('estate.on_map'), style: context.texts.titleMedium),
+                if ((job.address ?? '').trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    job.address!.trim(),
+                    style: TextStyle(color: context.muted),
                   ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      CupertinoIcons.info_circle_fill,
-                      color: AppColors.primary,
-                      size: 20,
+                ],
+                if (job.hasGeo) ...[
+                  const SizedBox(height: 8),
+                  MiniMap(lat: job.latitude!, lng: job.longitude!),
+                ],
+              ],
+              if (!isOwner) ...[
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurface
+                        : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: context.border.withValues(alpha: 0.7),
+                      width: 0.5,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        s('job.safety_note'),
-                        style: TextStyle(
-                          fontSize: AppFontSize.caption,
-                          color: context.muted,
-                          height: 1.4,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        CupertinoIcons.info_circle_fill,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          s('job.safety_note'),
+                          style: TextStyle(
+                            fontSize: AppFontSize.caption,
+                            color: context.muted,
+                            height: 1.4,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-
-              if ((ref.watch(currentUserProvider)?.id ?? -1) ==
-                  job.user?.id) ...[
+              ],
+              if (isOwner) ...[
                 const SizedBox(height: 18),
                 _OwnerPhotos(job: job),
               ],
@@ -337,13 +357,15 @@ Future<void> _ownerMenu(BuildContext context, WidgetRef ref, Job job) async {
   final action = await showCupertinoModalPopup<String>(
     context: context,
     builder: (ctx) => CupertinoActionSheet(
-      title: Text(s('job.change_status')),
+      title: Text(s('estate.manage')),
       actions: [
         for (final st in Job.statuses)
           if (st != job.status)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(ctx).pop(st),
-              child: Text(s(Job.statusKey(st))),
+              // "Holat: Bekor qilingan" — menyuni yopuvchi tugma bilan
+              // adashtirilmasin.
+              child: Text('${s('job.status_prefix')}: ${s(Job.statusKey(st))}'),
             ),
         CupertinoActionSheetAction(
           isDestructiveAction: true,
@@ -353,7 +375,7 @@ Future<void> _ownerMenu(BuildContext context, WidgetRef ref, Job job) async {
       ],
       cancelButton: CupertinoActionSheetAction(
         onPressed: () => Navigator.of(ctx).pop(),
-        child: Text(s('common.cancel')),
+        child: Text(s('common.close')),
       ),
     ),
   );

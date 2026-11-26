@@ -10,6 +10,9 @@ Future<ImageSource?> pushPhotoSourcePicker(
   String? title,
 }) {
   final s = stringsOf(context);
+  // Oyna yopilgach fokus oxirgi matn maydoniga qaytib, klaviatura o'zi
+  // ochilmasin (keyingi bosish tasodifan matn yozib yubormasin).
+  FocusManager.instance.primaryFocus?.unfocus();
   return showCupertinoModalPopup<ImageSource>(
     context: context,
     builder: (ctx) => CupertinoActionSheet(
