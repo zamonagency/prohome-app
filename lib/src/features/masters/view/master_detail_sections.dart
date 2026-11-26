@@ -181,8 +181,10 @@ class _MasterFreeStatusToggleState
     try {
       await ref.read(masterRepositoryProvider).setFree(widget.master.id, val);
       ref.invalidate(masterDetailProvider(widget.master.id));
-    } catch (_) {
-      if (mounted) setState(() => _isFree = !val);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isFree = !val);
+      unawaited(showAppErrorDialog(context, e.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -141,7 +141,9 @@ Future<Paginated<T>> searchInBothScripts<T>(
     items: items,
     page: a.page,
     limit: a.limit,
-    total: a.total + b.total,
+    // Server o'zi ham ikkala yozuvda qidiradi (26.11: "kvartira" va
+    // "квартира" ikkalasi 116) — yig'indi sonni ikki barobar qilardi.
+    total: a.total > b.total ? a.total : b.total,
     totalPages: a.totalPages > b.totalPages ? a.totalPages : b.totalPages,
   );
 }
