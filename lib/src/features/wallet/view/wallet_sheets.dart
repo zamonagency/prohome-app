@@ -261,7 +261,7 @@ class _BoostSheet extends ConsumerStatefulWidget {
 
 class _BoostSheetState extends ConsumerState<_BoostSheet> {
   static const _options = [1, 3, 7, 14, 30];
-  int _days = 7;
+  int _days = 1;
   int? _cost;
   bool _loadingCost = true;
   bool _busy = false;
@@ -287,6 +287,31 @@ class _BoostSheetState extends ConsumerState<_BoostSheet> {
 
   Future<void> _pay() async {
     final s = ref.read(stringsProvider);
+    final currency = ref.read(walletProvider).value?.currencyName ?? '';
+    // Pullik amal — tasodifiy ikki marta bosishdan himoya: aniq tasdiq.
+    final ok = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(s('wallet.boost_confirm_title')),
+        content: Text(
+          s('wallet.boost_confirm_body')
+              .replaceAll('{cost}', '${formatPrice(_cost)} $currency')
+              .replaceAll('{days}', '$_days'),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s('common.cancel')),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(s('wallet.pay')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
       await ref

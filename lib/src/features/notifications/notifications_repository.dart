@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/models/paginated.dart';
@@ -84,9 +86,10 @@ class NotificationsRepository {
   }
 
   Future<void> registerDeviceToken(String token, String platform) async {
+    final model = await deviceModel();
     await _api.post(
       '/notifications/device-token',
-      body: {'token': token, 'platform': platform},
+      body: {'token': token, 'platform': platform, 'deviceModel': ?model},
     );
   }
 
@@ -115,3 +118,22 @@ final unreadCountProvider = FutureProvider<int>((ref) async {
     return 0;
   }
 });
+
+const _deviceChannel = MethodChannel('uz.prohome/device');
+String? _cachedModel;
+
+/// "Xiaomi 23124RA7EO" kabi qurilma modeli (Android). Boshqa platformada
+/// yoki xato bo'lsa `null` — server maydoni ixtiyoriy.
+Future<String?> deviceModel() async {
+  if (_cachedModel != null) return _cachedModel;
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+  try {
+    final m = await _deviceChannel.invokeMethod<String>('model');
+    if (m != null && m.trim().isNotEmpty) {
+      _cachedModel = m.trim().length > 100
+          ? m.trim().substring(0, 100)
+          : m.trim();
+    }
+  } catch (_) {}
+  return _cachedModel;
+}

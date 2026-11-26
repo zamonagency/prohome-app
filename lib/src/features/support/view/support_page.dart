@@ -14,12 +14,16 @@ import '../../../common/widgets/common.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
+import '../../../core/utils/formatters.dart';
 import '../../auth/auth_controller.dart';
 import '../support_model.dart';
 import '../support_repository.dart';
 
 class SupportPage extends ConsumerStatefulWidget {
-  const SupportPage({super.key});
+  const SupportPage({super.key, this.initialText});
+
+  /// Masalan e'londan "Shikoyat qilish" bosilganda tayyor matn.
+  final String? initialText;
 
   @override
   ConsumerState<SupportPage> createState() => _SupportPageState();
@@ -27,7 +31,7 @@ class SupportPage extends ConsumerStatefulWidget {
 
 class _SupportPageState extends ConsumerState<SupportPage>
     with WidgetsBindingObserver {
-  final _input = TextEditingController();
+  late final _input = TextEditingController(text: widget.initialText ?? '');
   final _scroll = ScrollController();
   final List<SupportMessage> _messages = [];
   int? _chatId;
@@ -307,6 +311,19 @@ class _SupportPageState extends ConsumerState<SupportPage>
           child: Text(
             m.content!,
             style: TextStyle(color: fg, fontSize: AppFontSize.body),
+          ),
+        ),
+      if (formatTime(m.createdAt).isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            formatTime(m.createdAt),
+            style: TextStyle(
+              fontSize: AppFontSize.micro,
+              color: mine
+                  ? Colors.white.withValues(alpha: 0.75)
+                  : CupertinoColors.systemGrey,
+            ),
           ),
         ),
     ];

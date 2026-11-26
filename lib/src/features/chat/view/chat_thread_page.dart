@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_network_image.dart';
@@ -20,6 +23,20 @@ import '../../auth/auth_controller.dart';
 import '../chat_model.dart';
 import '../chat_repository.dart';
 import '../chat_socket.dart';
+
+/// Suhbat sarlavhasi uchun: suhbatdosh (usta yoki mijoz) ma'lumoti.
+final _chatMetaProvider = FutureProvider.autoDispose.family<Chat?, int>((
+  ref,
+  id,
+) async {
+  try {
+    final page = await ref.read(chatRepositoryProvider).myChats(limit: 100);
+    for (final c in page.items) {
+      if (c.id == id) return c;
+    }
+  } catch (_) {}
+  return null;
+});
 
 class ChatThreadPage extends ConsumerStatefulWidget {
   const ChatThreadPage({super.key, required this.chatId, this.title});
@@ -370,7 +387,11 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title ?? s('nav.chats')),
+        title: _ChatTitle(
+          chat: ref.watch(_chatMetaProvider(widget.chatId)).value,
+          fallback: widget.title ?? s('nav.chats'),
+          myId: me?.id,
+        ),
         actions: [
           CupertinoButton(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -626,6 +647,65 @@ class _Bubble extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Avatar + ism; usta bilan suhbatda bosilsa usta profiliga o'tadi.
+class _ChatTitle extends StatelessWidget {
+  const _ChatTitle({required this.chat, required this.fallback, this.myId});
+  final Chat? chat;
+  final String fallback;
+  final int? myId;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = chat;
+    final iAmClient = c != null && myId != null && c.userId == myId;
+    final master = iAmClient ? c.master : null;
+    final name = master != null
+        ? master.name
+        : (c?.user?.fullName.trim().isNotEmpty ?? false)
+        ? c!.user!.fullName
+        : fallback;
+    final avatarUrl = master?.hasAvatar ?? false ? master!.avatar : null;
+    final initials = name.trim().isEmpty
+        ? '?'
+        : name
+              .trim()
+              .split(RegExp(r'\s+'))
+              .take(2)
+              .map((w) => w.characters.first.toUpperCase())
+              .join();
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+          backgroundImage: avatarUrl != null
+              ? CachedNetworkImageProvider(avatarUrl)
+              : null,
+          child: avatarUrl == null
+              ? Text(
+                  initials,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                )
+              : null,
+        ),
+        const SizedBox(width: 10),
+        Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
+      ],
+    );
+    if (master == null) return row;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(Routes.master(master.id)),
+      child: row,
     );
   }
 }

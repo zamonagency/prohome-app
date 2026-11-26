@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +10,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
+import '../../common/data/locations_repository.dart';
 import '../../common/widgets/app_pressable.dart';
+import '../../common/widgets/app_tile_layer.dart';
 import '../realestate/real_estate_repository.dart';
 import 'regions_data.dart';
 
@@ -43,17 +47,37 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
   }
 
   void _searchEstatesHere() {
-    context.push(Routes.estates, extra: RealEstateFilter(bbox: _currentBounds));
+    final s = ref.read(stringsProvider);
+    context.push(
+      Routes.estates,
+      extra: RealEstateFilter(
+        bbox: _currentBounds,
+        areaLabel: region?.label(s.call),
+      ),
+    );
   }
 
   void _searchJobsHere() {
     context.push(Routes.jobs, extra: _currentBounds);
   }
 
-  void _focusDistrict(String name) {
+  Future<void> _focusDistrict(String name) async {
     setState(() => _selectedDistrict = name);
+    int? id;
+    try {
+      final tree = await ref.read(locationTreeProvider.future);
+      id = districtLocationId(tree, region!, name);
+    } catch (_) {}
+    if (!mounted) return;
     final query = name.replaceAll(RegExp(r'\s+(shahri|tumani)$'), '').trim();
-    context.push(Routes.estates, extra: RealEstateFilter(search: query));
+    unawaited(
+      context.push(
+        Routes.estates,
+        extra: id != null
+            ? RealEstateFilter(locationId: id, areaLabel: name)
+            : RealEstateFilter(search: query),
+      ),
+    );
   }
 
   @override
@@ -83,11 +107,7 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
                     ),
                   ),
                   children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'uz.prohome.b2c',
-                    ),
+                    const AppTileLayer(),
                     MarkerLayer(
                       markers: [
                         Marker(

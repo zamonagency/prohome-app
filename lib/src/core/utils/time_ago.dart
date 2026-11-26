@@ -18,19 +18,19 @@ class _UzShortMessages implements timeago.LookupMessages {
   @override
   String minutes(int minutes) => '$minutes daq';
   @override
-  String aboutAnHour(int minutes) => '~1 soat';
+  String aboutAnHour(int minutes) => '1 soat';
   @override
   String hours(int hours) => '$hours soat';
   @override
-  String aDay(int hours) => '~1 kun';
+  String aDay(int hours) => '1 kun';
   @override
   String days(int days) => '$days kun';
   @override
-  String aboutAMonth(int days) => '~1 oy';
+  String aboutAMonth(int days) => '1 oy';
   @override
   String months(int months) => '$months oy';
   @override
-  String aboutAYear(int year) => '~1 yil';
+  String aboutAYear(int year) => '1 yil';
   @override
   String years(int years) => '$years yil';
   @override

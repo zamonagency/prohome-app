@@ -19,6 +19,17 @@ mixin FieldErrors<T extends StatefulWidget> on State<T> {
     });
   }
 
+  /// Bir nechta maydon xatosini birdan ko'rsatadi (forma yuborilganda).
+  void showFieldErrors(Iterable<(Object, String)> errors) {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _fieldErrors.clear();
+      for (final (f, m) in errors) {
+        _fieldErrors.putIfAbsent(f, () => m);
+      }
+    });
+  }
+
   void clearFieldError(Object field) {
     if (_fieldErrors.containsKey(field)) {
       setState(() => _fieldErrors.remove(field));

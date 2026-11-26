@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
+import '../../../common/models/paginated.dart';
 import '../../../common/widgets/app_pressable.dart';
 import '../../../common/widgets/paged_list.dart';
 import '../../../core/providers.dart';
@@ -43,6 +44,40 @@ final searchSuggestionsProvider = FutureProvider.autoDispose
       } catch (_) {
         return const [];
       }
+    });
+
+/// Har bir bo'limdagi natijalar soni (tab yorlig'ida ko'rsatish uchun):
+/// `limit=1` so'rovidagi `meta.total`.
+final _searchCountsProvider = FutureProvider.autoDispose
+    .family<List<int?>, String>((ref, q) async {
+      Future<int?> safe(Future<int> f) async {
+        try {
+          return await f;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      return Future.wait([
+        safe(
+          ref
+              .read(realEstateRepositoryProvider)
+              .list(limit: 50, filter: RealEstateFilter(search: q))
+              .then(_uniqueTotal),
+        ),
+        safe(
+          ref
+              .read(masterRepositoryProvider)
+              .list(limit: 50, search: q)
+              .then(_uniqueTotal),
+        ),
+        safe(
+          ref
+              .read(jobRepositoryProvider)
+              .list(limit: 50, search: q)
+              .then(_uniqueTotal),
+        ),
+      ]);
     });
 
 class SearchPage extends ConsumerStatefulWidget {
@@ -144,6 +179,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final counts = _query.isEmpty
+        ? null
+        : ref.watch(_searchCountsProvider(_query)).value;
 
     return Scaffold(
       appBar: AppBar(
@@ -234,11 +272,15 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       horizontal: 10,
                       vertical: 7,
                     ),
-                    child: Text(
-                      s('cat.estates'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: AppFontSize.footnote,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _tabLabel(s('cat.estates'), counts, 0),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: AppFontSize.footnote,
+                        ),
                       ),
                     ),
                   ),
@@ -247,11 +289,15 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       horizontal: 10,
                       vertical: 7,
                     ),
-                    child: Text(
-                      s('cat.masters'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: AppFontSize.footnote,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _tabLabel(s('cat.masters'), counts, 1),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: AppFontSize.footnote,
+                        ),
                       ),
                     ),
                   ),
@@ -260,11 +306,15 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       horizontal: 10,
                       vertical: 7,
                     ),
-                    child: Text(
-                      s('cat.jobs'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: AppFontSize.footnote,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _tabLabel(s('cat.jobs'), counts, 2),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: AppFontSize.footnote,
+                        ),
                       ),
                     ),
                   ),
@@ -520,3 +570,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     );
   }
 }
+
+/// "Ko‘chmas mulk (3)" — son ma'lum bo'lsa qo'shiladi.
+String _tabLabel(String title, List<int?>? counts, int i) {
+  final n = counts == null ? null : counts[i];
+  return n == null ? title : '$title ($n)';
+}
+
+/// Lotin+kirill qidiruvi bitta e'lonni ikki marta sanamasin: bitta sahifaga
+/// sig'sa — takrorsiz elementlar soni, aks holda server jami.
+int _uniqueTotal(Paginated<Object?> p) =>
+    p.totalPages <= 1 ? p.items.length : p.total;

@@ -66,6 +66,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   String? _locationName;
   LatLng? _point;
 
+  /// Qulayliklar bloki boshida yig'ilgan — forma qisqaroq ko'rinsin.
+  bool _amenitiesOpen = false;
+
   String? _repair,
       _gas,
       _heating,
@@ -378,65 +381,65 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     }
   }
 
-  (Object, String)? _validate() {
+  /// Barcha xatolar (tartib bo'yicha) — har maydon uchun bittadan.
+  List<(Object, String)> _validateAll() {
     final s = ref.read(stringsProvider);
-    if (_locationId == null) return (#location, s('add_listing.select_region'));
+    final out = <(Object, String)>[];
+    if (_locationId == null) {
+      out.add((#location, s('add_listing.select_region')));
+    }
     if (_point == null) {
-      return (#point, s('add_listing.mark_point_required'));
+      out.add((#point, s('add_listing.mark_point_required')));
     }
     final area = num.tryParse(_area.text);
     if (area == null || area <= 0) {
-      return (_area, s('add_listing.enter_area'));
-    }
-    if (area < 5 || area > 100000) {
-      return (_area, s('add_listing.area_out_of_range'));
+      out.add((_area, s('add_listing.enter_area')));
+    } else if (area < 5 || area > 100000) {
+      out.add((_area, s('add_listing.area_out_of_range')));
     }
     final rooms = int.tryParse(_rooms.text);
     if (rooms == null) {
-      return (_rooms, s('add_listing.enter_rooms'));
-    }
-    if (rooms < 0 || rooms > 50) {
-      return (_rooms, s('add_listing.rooms_out_of_range'));
-    }
-    if (_floor.text.isNotEmpty && int.tryParse(_floor.text) == null) {
-      return (_floor, s('add_listing.enter_floor_valid'));
-    }
-    if (_totalFloors.text.isNotEmpty &&
-        int.tryParse(_totalFloors.text) == null) {
-      return (_totalFloors, s('add_listing.enter_total_floors_valid'));
+      out.add((_rooms, s('add_listing.enter_rooms')));
+    } else if (rooms < 0 || rooms > 50) {
+      out.add((_rooms, s('add_listing.rooms_out_of_range')));
     }
     final floor = int.tryParse(_floor.text);
     final total = int.tryParse(_totalFloors.text);
-    if (floor != null && total != null && floor > total) {
-      return (_floor, s('add_listing.floor_gt_total'));
+    if (_floor.text.isNotEmpty && floor == null) {
+      out.add((_floor, s('add_listing.enter_floor_valid')));
+    } else if (floor != null && total != null && floor > total) {
+      out.add((_floor, s('add_listing.floor_gt_total')));
+    }
+    if (_totalFloors.text.isNotEmpty && total == null) {
+      out.add((_totalFloors, s('add_listing.enter_total_floors_valid')));
     }
     if (_images.isEmpty) {
-      return (#images, s('add_listing.add_at_least_one_photo'));
+      out.add((#images, s('add_listing.add_at_least_one_photo')));
     }
     if (_title.text.trim().isEmpty) {
-      return (_title, s('add_listing.enter_title'));
-    }
-    if (!RegExp(
+      out.add((_title, s('add_listing.enter_title')));
+    } else if (!RegExp(
       r'^[\p{L}\p{N}"«(]',
       unicode: true,
     ).hasMatch(_title.text.trim())) {
-      return (_title, s('add_listing.title_starts_with_letter'));
+      out.add((_title, s('add_listing.title_starts_with_letter')));
     }
     if (num.tryParse(_price.text) == null || num.parse(_price.text) <= 0) {
-      return (_price, s('add_listing.enter_price'));
+      out.add((_price, s('add_listing.enter_price')));
     }
     if (normalizePhone(_phone.text).isEmpty ||
         !isValidPhone(normalizePhone(_phone.text))) {
-      return (_phone, s('become_master.enter_phone_valid'));
+      out.add((_phone, s('become_master.enter_phone_valid')));
     }
-    return null;
+    return out;
   }
 
   Future<void> _submit() async {
-    final err = _validate();
-    if (err != null) {
-      final (field, message) = err;
-      showFieldError(field, message);
+    final errors = _validateAll();
+    if (errors.isNotEmpty) {
+      // Hamma majburiy maydon birdan belgilanadi, sahifa birinchisiga suriladi.
+      showFieldErrors(errors);
+      final (field, _) = errors.first;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _fieldKeys[field]?.currentContext;
         if (ctx != null && ctx.mounted) {
@@ -804,74 +807,6 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
               ),
 
               _sectionCard(
-                icon: CupertinoIcons.slider_horizontal_3,
-                color: const Color(0xFF7F4DFF),
-                title: s('add_listing.amenities'),
-                dense: true,
-                children: [
-                  _amenity(
-                    CupertinoIcons.paintbrush_fill,
-                    s('add_listing.repair'),
-                    repairOptions,
-                    _repair,
-                    (v) => setState(() => _repair = v),
-                  ),
-                  _amenity(
-                    CupertinoIcons.flame_fill,
-                    s('add_listing.gas'),
-                    gasOptions,
-                    _gas,
-                    (v) => setState(() => _gas = v),
-                  ),
-                  _amenity(
-                    CupertinoIcons.thermometer,
-                    s('add_listing.heating'),
-                    heatingOptions,
-                    _heating,
-                    (v) => setState(() => _heating = v),
-                  ),
-                  _amenity(
-                    CupertinoIcons.drop_fill,
-                    s('add_listing.water_supply'),
-                    waterOptions,
-                    _water,
-                    (v) => setState(() => _water = v),
-                  ),
-                  _amenity(
-                    CupertinoIcons.wrench_fill,
-                    s('add_listing.sewage'),
-                    sewageOptions,
-                    _sewage,
-                    (v) => setState(() => _sewage = v),
-                  ),
-                  _amenity(
-                    CupertinoIcons.bolt_fill,
-                    s('add_listing.electricity_supply'),
-                    electricityOptions,
-                    _electricity,
-                    (v) => setState(() => _electricity = v),
-                  ),
-                  _amenity(
-                    CupertinoIcons.car_fill,
-                    s('add_listing.parking'),
-                    parkingOptions,
-                    _parking,
-                    (v) => setState(() => _parking = v),
-                    isLast: !_isHouseLike,
-                  ),
-                  if (_isHouseLike)
-                    _amenity(
-                      CupertinoIcons.building_2_fill,
-                      s('add_listing.building_type'),
-                      buildingTypeOptions,
-                      _buildingType,
-                      (v) => setState(() => _buildingType = v),
-                      isLast: true,
-                    ),
-                ],
-              ),
-
-              _sectionCard(
                 icon: CupertinoIcons.photo_fill_on_rectangle_fill,
                 color: const Color(0xFF10B782),
                 title: s('add_listing.photos'),
@@ -930,6 +865,78 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                   ),
                 ],
               ),
+
+              _sectionCard(
+                icon: CupertinoIcons.slider_horizontal_3,
+                color: const Color(0xFF7F4DFF),
+                title: s('add_listing.amenities'),
+                dense: true,
+                children: [
+                  if (!_amenitiesOpen)
+                    _expandAmenities(s)
+                  else ...[
+                    _amenity(
+                      CupertinoIcons.paintbrush_fill,
+                      s('add_listing.repair'),
+                      repairOptions,
+                      _repair,
+                      (v) => setState(() => _repair = v),
+                    ),
+                    _amenity(
+                      CupertinoIcons.flame_fill,
+                      s('add_listing.gas'),
+                      gasOptions,
+                      _gas,
+                      (v) => setState(() => _gas = v),
+                    ),
+                    _amenity(
+                      CupertinoIcons.thermometer,
+                      s('add_listing.heating'),
+                      heatingOptions,
+                      _heating,
+                      (v) => setState(() => _heating = v),
+                    ),
+                    _amenity(
+                      CupertinoIcons.drop_fill,
+                      s('add_listing.water_supply'),
+                      waterOptions,
+                      _water,
+                      (v) => setState(() => _water = v),
+                    ),
+                    _amenity(
+                      CupertinoIcons.wrench_fill,
+                      s('add_listing.sewage'),
+                      sewageOptions,
+                      _sewage,
+                      (v) => setState(() => _sewage = v),
+                    ),
+                    _amenity(
+                      CupertinoIcons.bolt_fill,
+                      s('add_listing.electricity_supply'),
+                      electricityOptions,
+                      _electricity,
+                      (v) => setState(() => _electricity = v),
+                    ),
+                    _amenity(
+                      CupertinoIcons.car_fill,
+                      s('add_listing.parking'),
+                      parkingOptions,
+                      _parking,
+                      (v) => setState(() => _parking = v),
+                      isLast: !_isHouseLike,
+                    ),
+                    if (_isHouseLike)
+                      _amenity(
+                        CupertinoIcons.building_2_fill,
+                        s('add_listing.building_type'),
+                        buildingTypeOptions,
+                        _buildingType,
+                        (v) => setState(() => _buildingType = v),
+                        isLast: true,
+                      ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),
@@ -973,6 +980,52 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                     ),
                   ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Yig'ilgan qulayliklar: nechta tanlangani va ochish tugmasi.
+  Widget _expandAmenities(AppStrings s) {
+    final picked = [
+      _repair,
+      _gas,
+      _heating,
+      _water,
+      _sewage,
+      _electricity,
+      _parking,
+      _buildingType,
+    ].where((v) => v != null).length;
+    return AppPressable(
+      onTap: () => setState(() => _amenitiesOpen = true),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                picked == 0
+                    ? s('add_listing.amenities_optional')
+                    : s(
+                        'add_listing.amenities_picked',
+                      ).replaceAll('{n}', '$picked'),
+                style: TextStyle(color: context.muted),
+              ),
+            ),
+            Text(
+              s('add_listing.amenities_open'),
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const Icon(
+              CupertinoIcons.chevron_down,
+              size: 16,
+              color: AppColors.primary,
+            ),
+          ],
         ),
       ),
     );

@@ -10,7 +10,9 @@ import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
+import '../../../core/config/env.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/actions.dart';
 import '../../../l10n/strings.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
@@ -376,6 +378,17 @@ class _PhoneStep extends StatelessWidget {
           title: s('register_flow.create_account_title'),
           subtitle: s('register_flow.create_account_subtitle'),
         ),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(
+            s('auth.phone'),
+            style: TextStyle(
+              color: context.muted,
+              fontSize: AppFontSize.footnote,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         ApplePhoneField(
           controller: controller,
           errorText: error,
@@ -387,6 +400,58 @@ class _PhoneStep extends StatelessWidget {
           label: s('register_flow.send_code'),
           busy: busy,
           onTap: onSubmit,
+        ),
+        const SizedBox(height: 12),
+        // Ro'yxatdan o'tish shartlarga rozilik bilan — havolalar ochiladi.
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              s('auth.agree_prefix'),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.caption,
+              ),
+            ),
+            GestureDetector(
+              onTap: () => openUrlExternal(context, '${Env.webBaseUrl}/terms'),
+              child: Text(
+                s('profile.terms'),
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: AppFontSize.caption,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              s('auth.agree_and'),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.caption,
+              ),
+            ),
+            GestureDetector(
+              onTap: () =>
+                  openUrlExternal(context, '${Env.webBaseUrl}/privacy'),
+              child: Text(
+                s('profile.privacy'),
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: AppFontSize.caption,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              s('auth.agree_suffix'),
+              style: TextStyle(
+                color: context.muted,
+                fontSize: AppFontSize.caption,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 22),
         Row(

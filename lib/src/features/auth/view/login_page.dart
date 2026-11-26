@@ -374,10 +374,13 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
         ),
       ),
       body: SafeArea(
-        child: Center(
+        // Tepaga tekislangan: SMS/Parol tablari almashganda sarlavha va
+        // maydonlar sakramasin (markazlashda balandlik o'zgarib siljirdi).
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 20),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
@@ -440,6 +443,8 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                       onValueChanged: (val) {
                         if (val != null) {
                           HapticFeedback.selectionClick();
+                          // Oldingi tabdagi xato yangi tabga o'tmasin.
+                          clearFieldErrors();
                           setState(() => _usePassword = val);
                         }
                       },
@@ -507,12 +512,12 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                                 fontSize: AppFontSize.callout,
                                 fontWeight: FontWeight.w600,
                               ),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 filled: false,
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
-                                hintText: '••••••••',
+                                hintText: s('auth.password_hint'),
                               ),
                             ),
                           ),

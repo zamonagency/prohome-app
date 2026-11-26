@@ -102,6 +102,8 @@ class _Content extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
+    final me = ref.watch(currentUserProvider)?.id;
+    final isOwn = me != null && item.user?.id == me;
     return RefreshableListView(
       onRefresh: () => ref.refresh(realEstateDetailProvider(item.id).future),
       padding: EdgeInsets.zero,
@@ -127,6 +129,10 @@ class _Content extends ConsumerWidget {
                   if (item.isBoosted) ...[
                     const SizedBox(width: 8),
                     const TopBadge(),
+                  ],
+                  if (isOwn) ...[
+                    const Spacer(),
+                    EstateStatusPill(status: item.status),
                   ],
                 ],
               ),
@@ -214,6 +220,10 @@ class _Content extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (!isOwn) ...[
+                const SizedBox(height: 16),
+                _SellerCard(item: item, s: s),
+              ],
               if (item.similar.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text(
@@ -274,6 +284,9 @@ class _KeyFacts extends StatelessWidget {
         (CupertinoIcons.tree, _num(item.plotSize!), s('estate.fact_plot')),
     ];
     if (facts.isEmpty) return const SizedBox.shrink();
+    // 1–2 ta fakt bo'lsa ham kartalar ekran bo'ylab cho'zilib ketmasin:
+    // har doim kamida 3 ta joy, ortiqchasi bo'sh qoladi.
+    final empty = facts.length < 3 ? 3 - facts.length : 0;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Row(
@@ -318,6 +331,10 @@ class _KeyFacts extends StatelessWidget {
                 ),
               ),
             ),
+          ],
+          for (var i = 0; i < empty; i++) ...[
+            const SizedBox(width: 8),
+            const Expanded(child: SizedBox()),
           ],
         ],
       ),
@@ -599,5 +616,86 @@ Future<void> _ownerMenu(
     if (context.mounted) {
       unawaited(showAppErrorDialog(context, s('common.error')));
     }
+  }
+}
+
+/// Kim joylagani va "Shikoyat qilish" (Yordam chatiga tayyor matn bilan).
+class _SellerCard extends StatelessWidget {
+  const _SellerCard({required this.item, required this.s});
+  final RealEstate item;
+  final AppStrings s;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = item.user;
+    final name = (user?.fullName.trim().isNotEmpty ?? false)
+        ? user!.fullName.trim()
+        : (item.companyName?.trim().isNotEmpty ?? false)
+        ? item.companyName!.trim()
+        : s('estate.seller_unknown');
+    final role = item.postedBy == 'REALTOR'
+        ? s('add_listing.posted_realtor')
+        : s('add_listing.posted_owner');
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.cardColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: context.hairline, width: 0.5),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+            child: Text(
+              name.characters.first.toUpperCase(),
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  role,
+                  style: TextStyle(
+                    color: context.muted,
+                    fontSize: AppFontSize.caption,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => context.push(
+              Routes.support,
+              extra: s('estate.report_text')
+                  .replaceAll('{id}', '${item.id}')
+                  .replaceAll('{title}', item.title),
+            ),
+            icon: const Icon(
+              CupertinoIcons.flag,
+              size: 16,
+              color: AppColors.danger,
+            ),
+            label: Text(
+              s('estate.report'),
+              style: const TextStyle(color: AppColors.danger),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

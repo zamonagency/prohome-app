@@ -124,9 +124,10 @@ class _RegionCard extends ConsumerWidget {
 }
 
 String _subtitle(AppStrings s, WidgetRef ref, UzRegion region) {
-  final n = ref.watch(regionListingCountsProvider).value?[region.slug];
-  if (n != null && n > 0) {
-    return s.count('map.listings_count', n);
+  final counts = ref.watch(regionListingCountsProvider).value;
+  if (counts == null) {
+    return s.count('map.districts_count', region.districts.length);
   }
-  return s.count('map.districts_count', region.districts.length);
+  final n = counts[region.slug] ?? 0;
+  return n > 0 ? s.count('map.listings_count', n) : s('map.no_listings');
 }

@@ -29,6 +29,9 @@ class _MastersPageState extends ConsumerState<MastersPage> {
   String _query = '';
   bool _grid = true;
 
+  /// `GET /masters?sort=` — null: yangilari.
+  String? _sort;
+
   @override
   void initState() {
     super.initState();
@@ -46,6 +49,36 @@ class _MastersPageState extends ConsumerState<MastersPage> {
     super.dispose();
   }
 
+  Future<void> _pickSort() async {
+    final s = ref.read(stringsProvider);
+    final opts = <String?, String>{
+      null: s('filter.sort_newest'),
+      'rating': s('master.sort_rating'),
+      'popular': s('filter.sort_popular'),
+      'cheapest': s('filter.sort_cheapest'),
+      'expensive': s('filter.sort_expensive'),
+    };
+    final picked = await showCupertinoModalPopup<(String?,)>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: Text(s('filter.sort')),
+        actions: [
+          for (final e in opts.entries)
+            CupertinoActionSheetAction(
+              isDefaultAction: e.key == _sort,
+              onPressed: () => Navigator.of(ctx).pop((e.key,)),
+              child: Text(e.value),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(s('common.cancel')),
+        ),
+      ),
+    );
+    if (picked != null && mounted) setState(() => _sort = picked.$1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
@@ -56,6 +89,15 @@ class _MastersPageState extends ConsumerState<MastersPage> {
       appBar: AppBar(
         title: Text(s('cat.masters')),
         actions: [
+          IconButton(
+            tooltip: s('filter.sort'),
+            icon: Icon(
+              CupertinoIcons.arrow_up_arrow_down,
+              size: 20,
+              color: _sort != null ? AppColors.primary : null,
+            ),
+            onPressed: _pickSort,
+          ),
           IconButton(
             tooltip: _grid ? s('common.view_list') : s('common.view_grid'),
             icon: Icon(
@@ -198,7 +240,7 @@ class _MastersPageState extends ConsumerState<MastersPage> {
           const SizedBox(height: 6),
           Expanded(
             child: AppPagedList(
-              key: ValueKey('$_query$_skillTypeId$_onlyFree$_workType'),
+              key: ValueKey('$_query$_skillTypeId$_onlyFree$_workType$_sort'),
               fetch: (page) => ref
                   .read(masterRepositoryProvider)
                   .list(
@@ -207,6 +249,7 @@ class _MastersPageState extends ConsumerState<MastersPage> {
                     skillTypeId: _skillTypeId,
                     onlyFree: _onlyFree,
                     workType: _workType,
+                    sort: _sort,
                   ),
               gridDelegate: _grid
                   ? CardGridDelegate.of(

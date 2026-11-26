@@ -93,7 +93,29 @@ String capitalizeWords(String v) => v
     .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
     .join(' ');
 
+const _entityNames = {
+  'JOB': 'Ish e’loni',
+  'REAL_ESTATE': 'Ko‘chmas mulk e’loni',
+  'MASTER': 'Usta profili',
+  'MASTER_PROFILE': 'Usta profili',
+};
+
+/// Hamyon tarixidagi texnik yozuvlarni odam o'qiydigan ko'rinishga keltiradi:
+/// `JOB #1 — 7 kunga boost` → `Ish e’loni №1 — 7 kun TOPda`,
+/// `Top-up tasdiqlandi (so'rov #12)` → `To‘lov tasdiqlandi`.
 String cleanServerText(String v) => v
+    .replaceAllMapped(
+      RegExp(r'\b(JOB|REAL_ESTATE|MASTER_PROFILE|MASTER)\s*#(\d+)'),
+      (m) => '${_entityNames[m[1]]} №${m[2]}',
+    )
+    .replaceAllMapped(
+      RegExp(r'(\d+)\s*kunga\s+boost', caseSensitive: false),
+      (m) => '${m[1]} kun TOPda',
+    )
+    .replaceAll(
+      RegExp(r'Top-up tasdiqlandi\s*\(so.rov\s*#\d+\)', caseSensitive: false),
+      'To‘lov tasdiqlandi',
+    )
     .replaceAllMapped(
       RegExp(r'(\d+)-kunlik strike', caseSensitive: false),
       (m) => '${m[1]} kun ketma-ket',

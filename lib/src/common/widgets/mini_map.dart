@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
+import 'app_tile_layer.dart';
 
 class MiniMap extends StatelessWidget {
   const MiniMap({
@@ -39,10 +40,7 @@ class MiniMap extends StatelessWidget {
                 onTap: (_, _) => _openExternal(point),
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'uz.prohome.b2c',
-                ),
+                const AppTileLayer(),
                 MarkerLayer(
                   markers: [
                     Marker(

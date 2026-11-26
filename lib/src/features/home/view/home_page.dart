@@ -88,7 +88,7 @@ class HomePage extends ConsumerWidget {
               ],
               data: (data) => [
                 ..._sections(context, ref, s, data),
-                ..._feed(ref, s),
+                ..._feed(context, ref, s),
               ],
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 92)),
@@ -98,11 +98,17 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  List<Widget> _feed(WidgetRef ref, AppStrings s) {
+  List<Widget> _feed(BuildContext context, WidgetRef ref, AppStrings s) {
     final feed = ref.watch(homeFeedProvider);
     if (feed.items.isEmpty && !feed.loading && !feed.failed) return const [];
     return [
-      SliverToBoxAdapter(child: SectionHeader(title: s('home.sec_feed'))),
+      SliverToBoxAdapter(
+        child: SectionHeader(
+          title: s('home.sec_feed'),
+          seeAllLabel: s('common.view_all'),
+          onSeeAll: () => context.push(Routes.estates),
+        ),
+      ),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverList.separated(

@@ -389,7 +389,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.support,
         parentNavigatorKey: _rootKey,
-        builder: (c, s) => const SupportPage(),
+        builder: (c, s) => SupportPage(initialText: s.extra as String?),
       ),
       GoRoute(
         path: '/chats/:id',

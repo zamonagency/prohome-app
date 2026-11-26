@@ -385,6 +385,39 @@ UzRegion? uzRegionForName(String name) {
   return null;
 }
 
+/// Tuman/shahar nomidan (`regions_data` dagi "Chilonzor tumani") server
+/// joylashuv ID'sini topadi — faqat shu viloyat ichidan qidiradi.
+int? districtLocationId(
+  List<LocationNode> tree,
+  UzRegion region,
+  String district,
+) {
+  final want = _norm(district.replaceAll(RegExp(r'\s+(shahri|tumani)$'), ''));
+  if (want.isEmpty) return null;
+  LocationNode? regionNode;
+  for (final country in tree) {
+    for (final r in country.children) {
+      if (uzRegionForName(r.name)?.slug == region.slug) regionNode = r;
+    }
+  }
+  if (regionNode == null) return null;
+  int? found;
+  void walk(LocationNode n) {
+    if (found != null) return;
+    final name = _norm(
+      n.name.replaceAll(RegExp(r'\s+(shahri|tumani|tuman)$'), ''),
+    );
+    if (name == want) {
+      found = n.id;
+      return;
+    }
+    n.children.forEach(walk);
+  }
+
+  regionNode.children.forEach(walk);
+  return found;
+}
+
 /// Listing count per [UzRegion.slug]: per-location stats rolled up to their
 /// region through the location tree.
 final regionListingCountsProvider = FutureProvider<Map<String, int>>((

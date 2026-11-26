@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/widgets/app_tile_layer.dart';
 import '../../../common/widgets/common.dart';
 
 class LocationPointPickerPage extends ConsumerStatefulWidget {
@@ -148,12 +150,7 @@ class _LocationPointPickerPageState
                 if (!_confirmed) setState(() => _confirmed = true);
               },
             ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'uz.prohome.b2c',
-              ),
-            ],
+            children: const [AppTileLayer()],
           ),
           const IgnorePointer(
             child: Padding(

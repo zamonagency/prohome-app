@@ -195,8 +195,55 @@ class DevicesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final myToken = ref.watch(_currentFcmTokenProvider).value;
+    final others = (ref.watch(activeDevicesProvider).value ?? const [])
+        .where((d) => !_isCurrentDevice(d, myToken))
+        .toList();
     return Scaffold(
-      appBar: AppBar(title: Text(s('account.devices'))),
+      appBar: AppBar(
+        title: Text(s('account.devices')),
+        actions: [
+          if (others.isNotEmpty)
+            IconButton(
+              tooltip: s('account.remove_others'),
+              icon: const Icon(
+                CupertinoIcons.xmark_shield,
+                color: AppColors.danger,
+              ),
+              onPressed: () async {
+                final ok = await showCupertinoDialog<bool>(
+                  context: context,
+                  builder: (c) => CupertinoAlertDialog(
+                    title: Text(s('account.remove_others')),
+                    content: Text(
+                      s(
+                        'account.remove_others_body',
+                      ).replaceAll('{n}', '${others.length}'),
+                    ),
+                    actions: [
+                      CupertinoDialogAction(
+                        onPressed: () => Navigator.pop(c, false),
+                        child: Text(s('common.cancel')),
+                      ),
+                      CupertinoDialogAction(
+                        isDestructiveAction: true,
+                        onPressed: () => Navigator.pop(c, true),
+                        child: Text(s('common.delete')),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok != true) return;
+                final repo = ref.read(accountRepositoryProvider);
+                for (final d in others) {
+                  try {
+                    await repo.removeDevice(d.id);
+                  } catch (_) {}
+                }
+                ref.invalidate(activeDevicesProvider);
+              },
+            ),
+        ],
+      ),
       body: _asyncList<ActiveDevice>(
         value: ref.watch(activeDevicesProvider),
         onRetry: () => ref.invalidate(activeDevicesProvider),
@@ -205,12 +252,15 @@ class DevicesPage extends ConsumerWidget {
           message: s('account.devices_empty'),
         ),
         item: (d) {
-          final (icon, label) = switch (d.platform) {
+          final (icon, platformLabel) = switch (d.platform) {
             'IOS' => (CupertinoIcons.device_phone_portrait, 'iPhone'),
             'ANDROID' => (CupertinoIcons.device_phone_portrait, 'Android'),
             'WEB' => (CupertinoIcons.globe, 'Web'),
             _ => (CupertinoIcons.device_laptop, d.platform),
           };
+          final label = (d.model?.trim().isNotEmpty ?? false)
+              ? d.model!.trim()
+              : platformLabel;
           return _Card(
             child: Row(
               children: [

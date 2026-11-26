@@ -10,6 +10,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import '../../core/utils/translit.dart';
+import '../auth/auth_controller.dart';
 import 'real_estate_model.dart';
 
 class RealEstateFilter {
@@ -29,9 +30,14 @@ class RealEstateFilter {
     this.near,
     this.buildingCondition,
     this.postedBy,
+    this.areaLabel,
   });
 
   final String? postedBy;
+
+  /// Xaritadan kelgan hudud nomi (masalan "Toshkent shahri") — faqat
+  /// filtr chip'ida ko'rsatish uchun, serverga yuborilmaydi.
+  final String? areaLabel;
 
   final String? search;
 
@@ -86,6 +92,7 @@ class RealEstateFilter {
     Object? near = _sentinel,
     Object? buildingCondition = _sentinel,
     Object? postedBy = _sentinel,
+    Object? areaLabel = _sentinel,
   }) {
     return RealEstateFilter(
       search: search ?? this.search,
@@ -109,6 +116,7 @@ class RealEstateFilter {
           ? this.buildingCondition
           : buildingCondition as String?,
       postedBy: postedBy == _sentinel ? this.postedBy : postedBy as String?,
+      areaLabel: areaLabel == _sentinel ? this.areaLabel : areaLabel as String?,
     );
   }
 
@@ -383,6 +391,7 @@ final realEstateDetailProvider = FutureProvider.family<RealEstate, int>((
 ) async {
   final repo = ref.watch(realEstateRepositoryProvider);
   final item = await repo.byId(id);
-  unawaited(repo.recordView(id));
+  final me = ref.read(currentUserProvider)?.id;
+  if (me == null || item.user?.id != me) unawaited(repo.recordView(id));
   return item;
 });

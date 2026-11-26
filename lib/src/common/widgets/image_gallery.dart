@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
@@ -235,6 +236,12 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: Colors.white,
+        // Aniq yopish tugmasi (faqat orqaga ishorasi yetarli emas).
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          icon: const Icon(CupertinoIcons.xmark, color: Colors.white),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         title: widget.images.length > 1
             ? Text(
                 '${_current + 1} / ${widget.images.length}',

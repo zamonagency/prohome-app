@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/app_back_button.dart';
@@ -12,6 +14,7 @@ import '../../../common/widgets/money_text.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/strings.dart';
 import '../newbuild_repository.dart';
 import '../widgets/room_card.dart';
 
@@ -234,54 +237,71 @@ class RoomDetailPage extends ConsumerWidget {
                     ],
 
                     const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF1E2822)
-                            : const Color(0xFFF0FDF4),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.25),
+                    AppPressable(
+                      onTap: room.companyId == null
+                          ? null
+                          : () => context.push(Routes.company(room.companyId!)),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF1E2822)
+                              : const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              CupertinoIcons.checkmark_seal_fill,
+                              color: AppColors.primary,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    room.companyName?.isNotEmpty ?? false
+                                        ? room.companyName!
+                                        : s('room.builder_info'),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppFontSize.footnote,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    s('room.builder_note'),
+                                    style: TextStyle(
+                                      fontSize: AppFontSize.caption,
+                                      color: context.muted,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (room.companyId != null)
+                              Icon(
+                                CupertinoIcons.chevron_right,
+                                size: 16,
+                                color: context.muted,
+                              ),
+                          ],
                         ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            CupertinoIcons.checkmark_seal_fill,
-                            color: AppColors.primary,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  room.companyName?.isNotEmpty ?? false
-                                      ? room.companyName!
-                                      : s('room.builder_info'),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: AppFontSize.footnote,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  s('room.builder_note'),
-                                  style: TextStyle(
-                                    fontSize: AppFontSize.caption,
-                                    color: context.muted,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
+                    if (room.projectId != null)
+                      _ProjectRooms(
+                        projectId: room.projectId!,
+                        current: room.id,
+                        s: s,
+                      ),
                   ],
                 ),
               ),
@@ -398,6 +418,43 @@ class RoomDetailPage extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Shu loyihadagi boshqa xonadonlar" gorizontal ro'yxati.
+class _ProjectRooms extends ConsumerWidget {
+  const _ProjectRooms({
+    required this.projectId,
+    required this.current,
+    required this.s,
+  });
+  final int projectId;
+  final int current;
+  final AppStrings s;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rooms = (ref.watch(projectRoomsProvider(projectId)).value ?? const [])
+        .where((r) => r.id != current)
+        .toList();
+    if (rooms.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s('room.other_in_project'), style: context.texts.titleMedium),
+          const SizedBox(height: 8),
+          HScroller(
+            height: 264,
+            itemWidth: 172,
+            itemCount: rooms.length,
+            padding: EdgeInsets.zero,
+            itemBuilder: (_, i) => RoomCard(room: rooms[i], s: s),
           ),
         ],
       ),

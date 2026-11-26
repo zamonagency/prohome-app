@@ -74,6 +74,8 @@ class B2CRoom {
       completionDate:
           (j['constructionEndDate'] ?? project['constructionEndDate'])
               ?.toString(),
+      companyId: asInt(company['id']) ?? asInt(j['companyId']),
+      projectId: asInt(project['id']) ?? asInt(j['projectId']),
     );
   }
   const B2CRoom({
@@ -93,6 +95,8 @@ class B2CRoom {
     this.phoneNumber,
     this.companyName,
     this.completionDate,
+    this.companyId,
+    this.projectId,
   });
 
   final int id;
@@ -112,6 +116,8 @@ class B2CRoom {
   final String? phoneNumber;
   final String? companyName;
   final String? completionDate;
+  final int? companyId;
+  final int? projectId;
 
   bool get priceInUzs => currency == 'UZS';
   num get totalPrice => size > 0 ? price * size : 0;

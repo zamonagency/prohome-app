@@ -14,6 +14,7 @@ import '../../../core/config/env.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/strings.dart';
+import '../../auth/auth_controller.dart';
 import '../../favorites/favorites_controller.dart';
 import '../../wallet/widgets/wallet_widgets.dart';
 import '../real_estate_model.dart';
@@ -34,12 +35,16 @@ String propertyLabel(String type, AppStrings s) => switch (type) {
 };
 
 class RealEstateCard extends ConsumerWidget {
-  const RealEstateCard({super.key, required this.item});
+  const RealEstateCard({super.key, required this.item, this.mine = false});
   final RealEstate item;
+
+  /// "Mening e'lonlarim": saqlash/qo'ng'iroq o'rniga holat ko'rsatiladi.
+  final bool mine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
+    final own = mine || _isOwn(ref, item);
     return AppPressable(
       onTap: () => context.push(Routes.estate(item.id)),
       child: Container(
@@ -74,9 +79,11 @@ class RealEstateCard extends ConsumerWidget {
                   ),
                 ),
                 Positioned(
-                  right: 6,
-                  top: 6,
-                  child: FavoriteButton(kind: FavKind.estate, id: item.id),
+                  right: own ? 10 : 6,
+                  top: own ? 10 : 6,
+                  child: own
+                      ? EstateStatusPill(status: item.status)
+                      : FavoriteButton(kind: FavKind.estate, id: item.id),
                 ),
                 if (item.isBoosted)
                   const Positioned(left: 10, bottom: 10, child: TopBadge()),
@@ -169,7 +176,7 @@ class RealEstateCard extends ConsumerWidget {
                         ),
                       ),
                       if (item.contactPhone.isNotEmpty)
-                        _ActionIcons(item: item, compact: true),
+                        _ActionIcons(item: item, compact: true, own: own),
                     ],
                   ),
                 ],
@@ -205,12 +212,14 @@ class RealEstateCard extends ConsumerWidget {
 }
 
 class RealEstateMiniCard extends ConsumerWidget {
-  const RealEstateMiniCard({super.key, required this.item});
+  const RealEstateMiniCard({super.key, required this.item, this.mine = false});
   final RealEstate item;
+  final bool mine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
+    final own = mine || _isOwn(ref, item);
     return AppPressable(
       onTap: () => context.push(Routes.estate(item.id)),
       child: Container(
@@ -249,9 +258,11 @@ class RealEstateMiniCard extends ConsumerWidget {
                         ),
                 ),
                 Positioned(
-                  right: 6,
-                  top: 6,
-                  child: FavoriteButton(kind: FavKind.estate, id: item.id),
+                  right: own ? 10 : 6,
+                  top: own ? 10 : 6,
+                  child: own
+                      ? EstateStatusPill(status: item.status)
+                      : FavoriteButton(kind: FavKind.estate, id: item.id),
                 ),
                 if (item.isNew)
                   Positioned(
@@ -323,7 +334,7 @@ class RealEstateMiniCard extends ConsumerWidget {
                     ),
                     if (item.contactPhone.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      _ActionIcons(item: item, compact: true),
+                      _ActionIcons(item: item, compact: true, own: own),
                     ],
                   ],
                 ),
@@ -337,9 +348,16 @@ class RealEstateMiniCard extends ConsumerWidget {
 }
 
 class _ActionIcons extends ConsumerWidget {
-  const _ActionIcons({required this.item, this.compact = false});
+  const _ActionIcons({
+    required this.item,
+    this.compact = false,
+    this.own = false,
+  });
   final RealEstate item;
   final bool compact;
+
+  /// O'z e'loni — o'ziga qo'ng'iroq qilish/Telegram tugmalari kerak emas.
+  final bool own;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -350,18 +368,20 @@ class _ActionIcons extends ConsumerWidget {
       mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
       spacing: compact ? 8 : 0,
       children: [
-        _btn(
-          context,
-          CupertinoIcons.phone_fill,
-          AppColors.success,
-          () => dialPhone(context, item.contactPhone),
-        ),
-        _btn(
-          context,
-          CupertinoIcons.paperplane_fill,
-          const Color(0xFF229ED9),
-          () => openTelegram(context, item.contactPhone),
-        ),
+        if (!own) ...[
+          _btn(
+            context,
+            CupertinoIcons.phone_fill,
+            AppColors.success,
+            () => dialPhone(context, item.contactPhone),
+          ),
+          _btn(
+            context,
+            CupertinoIcons.paperplane_fill,
+            const Color(0xFF229ED9),
+            () => openTelegram(context, item.contactPhone),
+          ),
+        ],
         _btn(
           context,
           CupertinoIcons.share,
@@ -458,5 +478,32 @@ class PriceText extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+bool _isOwn(WidgetRef ref, RealEstate item) {
+  final me = ref.watch(currentUserProvider)?.id;
+  return me != null && item.user?.id == me;
+}
+
+/// E'lon holati: moderatsiyada / faol / sotildi / arxivda / rad etilgan.
+class EstateStatusPill extends ConsumerWidget {
+  const EstateStatusPill({super.key, required this.status});
+  final String status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final (key, color) = switch (status.toUpperCase()) {
+      'ACTIVE' => ('estate.st_active', AppColors.success),
+      'PENDING_REVIEW' ||
+      'PENDING' ||
+      'DRAFT' => ('estate.st_pending', AppColors.accent),
+      'SOLD' => ('estate.st_sold', AppColors.info),
+      'ARCHIVED' => ('estate.st_archived', CupertinoColors.systemGrey),
+      'REJECTED' || 'BLOCKED' => ('estate.st_rejected', AppColors.danger),
+      _ => ('estate.st_active', AppColors.success),
+    };
+    return Pill(label: s(key), filled: true, color: color, dense: true);
   }
 }

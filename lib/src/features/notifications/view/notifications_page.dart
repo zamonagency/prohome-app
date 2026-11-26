@@ -9,7 +9,7 @@ import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/constants/illustrations.dart';
-import '../../../common/widgets/app_pressable.dart';
+import '../../../common/widgets/common.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/auth_controller.dart';
@@ -179,26 +179,26 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Text(s('profile.notifications')),
         actions: [
           if (authed)
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              minimumSize: const Size(44, 44),
+            // Ixcham belgi — sarlavha markazda qolsin.
+            IconButton(
+              tooltip: s('notif.read_all'),
+              icon: const Icon(
+                CupertinoIcons.checkmark_seal,
+                color: AppColors.primary,
+              ),
               onPressed: () async {
                 unawaited(HapticFeedback.lightImpact());
                 await ref.read(notificationsRepositoryProvider).markAllRead();
                 ref.invalidate(unreadCountProvider);
                 await _load(refresh: true);
+                if (context.mounted) {
+                  showAppToast(context, s('notif.read_all_done'));
+                }
               },
-              child: Text(
-                s('notif.read_all'),
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: AppFontSize.subhead,
-                ),
-              ),
             ),
         ],
       ),

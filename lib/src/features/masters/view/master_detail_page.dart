@@ -279,8 +279,11 @@ class _Body extends ConsumerWidget {
               child: _StatCard(
                 icon: CupertinoIcons.star_fill,
                 iconColor: AppColors.amber,
+                // "5.0 (1)" — reyting nechta sharhdan chiqqani bilinsin.
                 title: avgRating > 0
-                    ? avgRating.toStringAsFixed(1)
+                    ? reviews.isEmpty
+                          ? avgRating.toStringAsFixed(1)
+                          : '${avgRating.toStringAsFixed(1)} (${reviews.length})'
                     : s('master.rating_new'),
                 subtitle: s('master.rating'),
               ),

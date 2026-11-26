@@ -9,6 +9,7 @@ import '../../core/network/api_client.dart';
 import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import '../../core/utils/translit.dart';
+import '../auth/auth_controller.dart';
 import '../realestate/real_estate_repository.dart' show GeoBounds, GeoPoint;
 import 'job_model.dart';
 
@@ -97,6 +98,7 @@ final jobRepositoryProvider = Provider<JobRepository>(
 final jobDetailProvider = FutureProvider.family<Job, int>((ref, id) async {
   final repo = ref.watch(jobRepositoryProvider);
   final j = await repo.byId(id);
-  unawaited(repo.recordView(id));
+  final me = ref.read(currentUserProvider)?.id;
+  if (me == null || j.user?.id != me) unawaited(repo.recordView(id));
   return j;
 });

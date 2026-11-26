@@ -64,3 +64,12 @@ final b2cProjectsProvider = FutureProvider<List<B2CProject>>(
 final b2cRoomDetailProvider = FutureProvider.family<B2CRoom, int>(
   (ref, id) => ref.watch(newBuildRepositoryProvider).roomDetail(id: id),
 );
+
+/// Shu loyihadagi boshqa xonadonlar (xonadon sahifasi pastida).
+final projectRoomsProvider = FutureProvider.autoDispose
+    .family<List<B2CRoom>, int>((ref, projectId) async {
+      final page = await ref
+          .watch(newBuildRepositoryProvider)
+          .rooms(projectId: projectId, limit: 10);
+      return page.items;
+    });

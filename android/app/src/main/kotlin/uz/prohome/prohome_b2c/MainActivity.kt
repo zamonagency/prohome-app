@@ -15,5 +15,18 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             AppIconChannel.CHANNEL,
         ).setMethodCallHandler(AppIconChannel(applicationContext))
+        // Faol qurilmalar ro'yxatida "Android" emas, model ko'rinsin.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "uz.prohome/device",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "model") {
+                val maker = android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+                val model = android.os.Build.MODEL
+                result.success(if (model.startsWith(maker, ignoreCase = true)) model else "$maker $model")
+            } else {
+                result.notImplemented()
+            }
+        }
     }
 }

@@ -350,9 +350,33 @@ class ProfilePage extends ConsumerWidget {
                         ),
                         actions: [
                           CupertinoDialogAction(
+                            onPressed: () {
+                              Navigator.pop(c);
+                              openUrlExternal(
+                                context,
+                                'https://play.google.com/store/apps/details?id=uz.prohome.b2c',
+                              );
+                            },
+                            child: Text(s('profile.rate_app')),
+                          ),
+                          CupertinoDialogAction(
+                            onPressed: () {
+                              Navigator.pop(c);
+                              context.push(Routes.support);
+                            },
+                            child: Text(s('profile.contact_support')),
+                          ),
+                          CupertinoDialogAction(
+                            onPressed: () {
+                              Navigator.pop(c);
+                              openUrlExternal(context, Env.webBaseUrl);
+                            },
+                            child: const Text('prohome.uz'),
+                          ),
+                          CupertinoDialogAction(
                             isDefaultAction: true,
                             onPressed: () => Navigator.pop(c),
-                            child: Text(s('common.understood')),
+                            child: Text(s('common.close')),
                           ),
                         ],
                       ),

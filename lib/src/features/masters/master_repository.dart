@@ -8,6 +8,7 @@ import '../../core/network/api_client.dart';
 import '../../core/network/image_upload.dart';
 import '../../core/providers.dart';
 import '../../core/utils/translit.dart';
+import '../auth/auth_controller.dart';
 import 'master_model.dart';
 
 class MasterRepository {
@@ -21,6 +22,7 @@ class MasterRepository {
     int? skillTypeId,
     bool? onlyFree,
     MasterWorkType? workType,
+    String? sort,
   }) => searchInBothScripts(search, (q) async {
     final res = await _api.get(
       '/masters',
@@ -32,6 +34,7 @@ class MasterRepository {
         if (onlyFree ?? false) 'isFree': true,
         if (workType != null)
           'workType': workType.isTeam ? 'TEAM' : 'INDIVIDUAL',
+        'sort': ?sort,
       },
     );
     return Paginated.parse(res, Master.fromJson);
@@ -270,7 +273,10 @@ final masterDetailProvider = FutureProvider.family<Master, int>((
 ) async {
   final repo = ref.watch(masterRepositoryProvider);
   final m = await repo.byId(id);
-  unawaited(repo.recordView(id));
+  // O'z profilini ochish ko'rish hisoblanmaydi.
+  final me = ref.read(currentUserProvider);
+  final own = me != null && (me.masterId == id || m.user?.id == me.id);
+  if (!own) unawaited(repo.recordView(id));
   return m;
 });
 

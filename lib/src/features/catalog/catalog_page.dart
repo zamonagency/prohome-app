@@ -9,6 +9,17 @@ import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
 import '../../common/constants/illustrations.dart';
 import '../../common/widgets/apple_tab_app_bar.dart';
+import '../news/news_repository.dart';
+
+/// Blogda kamida bitta chop etilgan maqola bormi.
+final hasNewsProvider = FutureProvider<bool>((ref) async {
+  try {
+    final page = await ref.watch(newsRepositoryProvider).list(limit: 1);
+    return page.items.isNotEmpty;
+  } catch (_) {
+    return false;
+  }
+});
 
 class CatalogPage extends ConsumerWidget {
   const CatalogPage({super.key});
@@ -17,6 +28,8 @@ class CatalogPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final isDark = context.isDark;
+    // Blog bo'sh bo'lsa katalogda ko'rsatilmaydi (aniqlanmaguncha ham).
+    final hasNews = ref.watch(hasNewsProvider).value ?? false;
 
     final items = <(IconData, String, String, Color, IconData, String)>[
       (
@@ -51,14 +64,15 @@ class CatalogPage extends ConsumerWidget {
         AppIllustrations.jobs,
         s('cat.desc_jobs'),
       ),
-      (
-        CupertinoIcons.news_solid,
-        s('cat.news'),
-        Routes.news,
-        AppColors.danger,
-        CupertinoIcons.news_solid,
-        s('cat.desc_news'),
-      ),
+      if (hasNews)
+        (
+          CupertinoIcons.news_solid,
+          s('cat.news'),
+          Routes.news,
+          AppColors.danger,
+          CupertinoIcons.news_solid,
+          s('cat.desc_news'),
+        ),
       (
         CupertinoIcons.creditcard_fill,
         s('wallet.title'),
@@ -66,14 +80,6 @@ class CatalogPage extends ConsumerWidget {
         AppColors.accent,
         AppIllustrations.wallet,
         s('cat.desc_wallet'),
-      ),
-      (
-        CupertinoIcons.map_fill,
-        s('map.title'),
-        Routes.map,
-        AppColors.success,
-        AppIllustrations.location,
-        s('cat.desc_map'),
       ),
     ];
 
@@ -94,16 +100,19 @@ class CatalogPage extends ConsumerWidget {
               MediaQuery.textScalerOf(context).scale(AppFontSize.body) * 3.6;
           final rest = items.length % cols;
           final gridCount = items.length - rest;
-          Widget tile((IconData, String, String, Color, IconData, String) it) =>
-              _AppleCatalogTile(
-                icon: it.$1,
-                title: it.$2,
-                route: it.$3,
-                color: it.$4,
-                illustration: it.$5,
-                description: it.$6,
-                isDark: isDark,
-              );
+          Widget tile(
+            (IconData, String, String, Color, IconData, String) it, {
+            bool wide = false,
+          }) => _AppleCatalogTile(
+            wide: wide,
+            icon: it.$1,
+            title: it.$2,
+            route: it.$3,
+            color: it.$4,
+            illustration: it.$5,
+            description: it.$6,
+            isDark: isDark,
+          );
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
@@ -132,7 +141,7 @@ class CatalogPage extends ConsumerWidget {
                         spacing: spacing,
                         children: [
                           for (final it in items.skip(gridCount))
-                            Expanded(child: tile(it)),
+                            Expanded(child: tile(it, wide: rest == 1)),
                         ],
                       ),
                     ),
@@ -156,8 +165,12 @@ class _AppleCatalogTile extends StatelessWidget {
     required this.illustration,
     required this.description,
     required this.isDark,
+    this.wide = false,
   });
 
+  /// Toq sonli oxirgi karta: gorizontal (belgi chapda, matn yonida) —
+  /// keng kartada o'ng tomon bo'sh qolmasin.
+  final bool wide;
   final IconData icon;
   final String title;
   final String route;
@@ -185,30 +198,86 @@ class _AppleCatalogTile extends StatelessWidget {
           ),
         ),
         padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: isDark ? 0.20 : 0.10),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: color.withValues(alpha: isDark ? 0.25 : 0.18),
-                      width: 0.8,
+        child: wide
+            ? _wideBody(context)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: isDark ? 0.20 : 0.10),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: color.withValues(
+                              alpha: isDark ? 0.25 : 0.18,
+                            ),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Icon(illustration, size: 26, color: color),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: AppFontSize.body,
+                      letterSpacing: -0.3,
+                      height: 1.2,
+                      color: isDark
+                          ? CupertinoColors.white
+                          : CupertinoColors.black,
                     ),
                   ),
-                  child: Icon(illustration, size: 26, color: color),
-                ),
-              ],
-            ),
-            const Spacer(),
+                  const SizedBox(height: 3),
+                  Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppFontSize.caption,
+                      color: context.muted,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _wideBody(BuildContext context) => Row(
+    children: [
+      Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.20 : 0.10),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: color.withValues(alpha: isDark ? 0.25 : 0.18),
+            width: 0.8,
+          ),
+        ),
+        child: Icon(illustration, size: 30, color: color),
+      ),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
               title,
               maxLines: 1,
@@ -216,8 +285,6 @@ class _AppleCatalogTile extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: AppFontSize.body,
-                letterSpacing: -0.3,
-                height: 1.2,
                 color: isDark ? CupertinoColors.white : CupertinoColors.black,
               ),
             ),
@@ -235,6 +302,7 @@ class _AppleCatalogTile extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+      Icon(CupertinoIcons.chevron_right, size: 18, color: context.muted),
+    ],
+  );
 }

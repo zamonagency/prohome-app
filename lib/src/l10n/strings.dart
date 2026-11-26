@@ -1134,10 +1134,11 @@ class AppStrings {
     },
     'wallet.topup_hint': {
       AppLang.uz:
-          'To‘lov tasdiqlanishi uchun so‘rov yuboring. To‘lov tekshirilgach balansingizga biriktiriladi.',
-      AppLang.ru: 'Отправьте заявку — после проверки сумма поступит на баланс.',
+          'So‘rov yuboring — administrator to‘lovni tekshiradi va tasdiqlangach tangalar balansingizga tushadi. Narx yoki to‘lov usuli bo‘yicha savol bo‘lsa, Profil → Yordam bo‘limiga yozing.',
+      AppLang.ru:
+          'Отправьте заявку — администратор проверит оплату, и монеты поступят на баланс. Вопросы о цене и способе оплаты — в Профиль → Помощь.',
       AppLang.en:
-          'Send a request and it will be credited to your balance after review.',
+          'Send a request — an admin reviews the payment and coins are credited once approved. Questions about price or payment — Profile → Help.',
     },
     'wallet.amount': {
       AppLang.uz: 'Miqdor',
@@ -1748,6 +1749,142 @@ class AppStrings {
       AppLang.uz: 'E’lonni boshqarish',
       AppLang.ru: 'Управление объявлением',
       AppLang.en: 'Manage listing',
+    },
+    'wallet.boost_confirm_title': {
+      AppLang.uz: 'To‘lovni tasdiqlang',
+      AppLang.ru: 'Подтвердите оплату',
+      AppLang.en: 'Confirm payment',
+    },
+    'wallet.boost_confirm_body': {
+      AppLang.uz:
+          'Hamyoningizdan {cost} yechiladi va e’lon {days} kun TOPda turadi.',
+      AppLang.ru:
+          'С кошелька спишется {cost}, объявление будет в ТОПе {days} дн.',
+      AppLang.en:
+          '{cost} will be charged and the listing stays on TOP for {days} days.',
+    },
+    'filter.reset_all': {
+      AppLang.uz: 'Filtrlarni tozalash',
+      AppLang.ru: 'Сбросить фильтры',
+      AppLang.en: 'Clear filters',
+    },
+    'map.no_listings': {
+      AppLang.uz: 'Hozircha e’lon yo‘q',
+      AppLang.ru: 'Пока нет объявлений',
+      AppLang.en: 'No listings yet',
+    },
+    'notif.read_all_done': {
+      AppLang.uz: 'Hammasi o‘qilgan deb belgilandi',
+      AppLang.ru: 'Все отмечены прочитанными',
+      AppLang.en: 'All marked as read',
+    },
+    'estate.st_active': {
+      AppLang.uz: 'Faol',
+      AppLang.ru: 'Активно',
+      AppLang.en: 'Active',
+    },
+    'estate.st_pending': {
+      AppLang.uz: 'Moderatsiyada',
+      AppLang.ru: 'На модерации',
+      AppLang.en: 'In review',
+    },
+    'estate.st_sold': {
+      AppLang.uz: 'Yopilgan',
+      AppLang.ru: 'Закрыто',
+      AppLang.en: 'Closed',
+    },
+    'estate.st_archived': {
+      AppLang.uz: 'Arxivda',
+      AppLang.ru: 'В архиве',
+      AppLang.en: 'Archived',
+    },
+    'estate.st_rejected': {
+      AppLang.uz: 'Rad etilgan',
+      AppLang.ru: 'Отклонено',
+      AppLang.en: 'Rejected',
+    },
+    'estate.report': {
+      AppLang.uz: 'Shikoyat',
+      AppLang.ru: 'Пожаловаться',
+      AppLang.en: 'Report',
+    },
+    'estate.report_text': {
+      AppLang.uz: 'Shikoyat: e’lon №{id} «{title}». Sabab: ',
+      AppLang.ru: 'Жалоба: объявление №{id} «{title}». Причина: ',
+      AppLang.en: 'Report: listing #{id} "{title}". Reason: ',
+    },
+    'estate.seller_unknown': {
+      AppLang.uz: 'E’lon muallifi',
+      AppLang.ru: 'Автор объявления',
+      AppLang.en: 'Listing author',
+    },
+    'add_listing.amenities_optional': {
+      AppLang.uz: 'Ixtiyoriy: ta’mir, gaz, isitish, suv va boshqalar',
+      AppLang.ru: 'Необязательно: ремонт, газ, отопление, вода и др.',
+      AppLang.en: 'Optional: renovation, gas, heating, water, etc.',
+    },
+    'add_listing.amenities_picked': {
+      AppLang.uz: '{n} ta qulaylik tanlangan',
+      AppLang.ru: 'Выбрано удобств: {n}',
+      AppLang.en: '{n} amenities selected',
+    },
+    'add_listing.amenities_open': {
+      AppLang.uz: 'Ochish ',
+      AppLang.ru: 'Открыть ',
+      AppLang.en: 'Open ',
+    },
+    'master.sort_rating': {
+      AppLang.uz: 'Reyting bo‘yicha',
+      AppLang.ru: 'По рейтингу',
+      AppLang.en: 'By rating',
+    },
+    'auth.password_hint': {
+      AppLang.uz: 'Parolingizni kiriting',
+      AppLang.ru: 'Введите пароль',
+      AppLang.en: 'Enter your password',
+    },
+    'auth.agree_prefix': {
+      AppLang.uz: 'Davom etib, rozilik bildirasiz: ',
+      AppLang.ru: 'Продолжая, вы принимаете ',
+      AppLang.en: 'By continuing you accept the ',
+    },
+    'auth.agree_and': {
+      AppLang.uz: ' va ',
+      AppLang.ru: ' и ',
+      AppLang.en: ' and ',
+    },
+    'auth.agree_suffix': {
+      AppLang.uz: '',
+      AppLang.ru: '',
+      AppLang.en: '',
+    },
+    'room.other_in_project': {
+      AppLang.uz: 'Shu loyihadagi boshqa xonadonlar',
+      AppLang.ru: 'Другие квартиры в этом проекте',
+      AppLang.en: 'Other units in this project',
+    },
+    'account.remove_others': {
+      AppLang.uz: 'Boshqa qurilmalarni o‘chirish',
+      AppLang.ru: 'Удалить другие устройства',
+      AppLang.en: 'Remove other devices',
+    },
+    'account.remove_others_body': {
+      AppLang.uz:
+          '{n} ta boshqa qurilma ro‘yxatdan o‘chiriladi va ularga push xabarlar bormaydi.',
+      AppLang.ru:
+          '{n} других устройств будут удалены, push-уведомления на них приходить не будут.',
+      AppLang.en:
+          '{n} other devices will be removed and stop receiving push notifications.',
+    },
+    'profile.rate_app': {
+      AppLang.uz: 'Ilovani baholash',
+      AppLang.ru: 'Оценить приложение',
+      AppLang.en: 'Rate the app',
+    },
+    'profile.contact_support': {
+      AppLang.uz: 'Yordamga yozish',
+      AppLang.ru: 'Написать в поддержку',
+      AppLang.en: 'Contact support',
     },
     'job.change_status': {
       AppLang.uz: 'Holatni o‘zgartirish',

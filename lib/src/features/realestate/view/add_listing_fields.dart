@@ -218,7 +218,9 @@ extension _AddListingFields on _AddListingPageState {
             backgroundColor: isDark
                 ? AppColors.darkSurfaceAlt
                 : AppColors.lightBorder.withValues(alpha: 0.7),
-            thumbColor: isDark ? const Color(0xFF3A3A3C) : Colors.white,
+            // Tanlangan variant aniq ko'rinsin: yashil fon, oq matn
+            // (qorong'i rejimda kulrang ustida kulrang deyarli ko'rinmasdi).
+            thumbColor: AppColors.primary,
             children: options.map(
               (k, v) => MapEntry(
                 k,
@@ -229,9 +231,12 @@ extension _AddListingFields on _AddListingPageState {
                   ),
                   child: Text(
                     v,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: AppFontSize.footnote,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: k == value
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      color: k == value ? Colors.white : null,
                     ),
                   ),
                 ),

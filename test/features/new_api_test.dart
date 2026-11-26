@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prohome_b2c/src/common/data/locations_repository.dart';
 import 'package:prohome_b2c/src/core/network/api_client.dart';
 import 'package:prohome_b2c/src/core/network/image_upload.dart';
+import 'package:prohome_b2c/src/core/utils/formatters.dart';
 import 'package:prohome_b2c/src/features/app_icon/app_icon.dart';
 import 'package:prohome_b2c/src/features/companies/company_model.dart';
 import 'package:prohome_b2c/src/features/jobs/job_model.dart';
@@ -189,6 +191,48 @@ void main() {
       final r = uzRegions.first;
       expect(r.label(ru.call), 'Ташкент');
       expect(r.label(uz.call), 'Toshkent shahri');
+    });
+  });
+
+  group('UX fixes', () {
+    test('cleanServerText makes wallet history readable', () {
+      expect(
+        cleanServerText('JOB #1 — 7 kunga boost'),
+        'Ish e’loni №1 — 7 kun TOPda',
+      );
+      expect(
+        cleanServerText('REAL_ESTATE #1403 — 1 kunga boost'),
+        'Ko‘chmas mulk e’loni №1403 — 1 kun TOPda',
+      );
+      expect(
+        cleanServerText("Top-up tasdiqlandi (so'rov #12)"),
+        'To‘lov tasdiqlandi',
+      );
+    });
+
+    test('districtLocationId finds a district inside its region', () {
+      final tree = [
+        LocationNode.fromJson({
+          'id': 1,
+          'name': 'O‘zbekiston',
+          'type': 'COUNTRY',
+          'children': [
+            {
+              'id': 324,
+              'name': 'Toshkent shahri',
+              'type': 'REGION',
+              'children': [
+                {'id': 400, 'name': 'Chilonzor tumani', 'type': 'DISTRICT'},
+                {'id': 401, 'name': 'Bektemir tumani', 'type': 'DISTRICT'},
+              ],
+            },
+          ],
+        }),
+      ];
+      final tashkent = uzRegions.first;
+      expect(districtLocationId(tree, tashkent, 'Chilonzor'), 400);
+      expect(districtLocationId(tree, tashkent, 'Bektemir tumani'), 401);
+      expect(districtLocationId(tree, tashkent, 'Yunusobod'), isNull);
     });
   });
 }

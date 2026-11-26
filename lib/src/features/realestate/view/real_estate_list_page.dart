@@ -243,7 +243,8 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
               ],
             ),
           ),
-          if (_filter.bbox != null)
+          if (_filter.bbox != null ||
+              (_filter.areaLabel != null && _filter.locationId != null))
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Align(
@@ -254,10 +255,18 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                     size: 16,
                     color: AppColors.primary,
                   ),
-                  label: Text(s('filter.map_area')),
+                  label: Text(_filter.areaLabel ?? s('filter.map_area')),
                   onDeleted: () {
                     HapticFeedback.selectionClick();
-                    setState(() => _filter = _filter.copyWith(bbox: null));
+                    setState(
+                      () => _filter = _filter.copyWith(
+                        bbox: null,
+                        locationId: _filter.areaLabel != null
+                            ? null
+                            : _filter.locationId,
+                        areaLabel: null,
+                      ),
+                    );
                   },
                 ),
               ),
@@ -278,8 +287,8 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                     )
                   : null,
               itemBuilder: (_, item, _) => _grid
-                  ? RealEstateMiniCard(item: item)
-                  : RealEstateCard(item: item),
+                  ? RealEstateMiniCard(item: item, mine: widget.onlyMine)
+                  : RealEstateCard(item: item, mine: widget.onlyMine),
               emptyImage: AppIllustrations.realEstate,
               emptyMessage: widget.onlyMine
                   ? s('estate.my_empty')
@@ -288,6 +297,14 @@ class _RealEstateListPageState extends ConsumerState<RealEstateListPage> {
                   ? EmptyAction(
                       label: s('estate.add'),
                       onTap: () => context.push(Routes.addListing),
+                    )
+                  : (!_filter.isEmpty || _filter.bbox != null)
+                  ? EmptyAction(
+                      label: s('filter.reset_all'),
+                      onTap: () {
+                        _searchCtrl.clear();
+                        setState(() => _filter = const RealEstateFilter());
+                      },
                     )
                   : null,
             ),

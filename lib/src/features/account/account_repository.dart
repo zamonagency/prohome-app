@@ -29,10 +29,12 @@ class ActiveDevice {
     platform: '${j['platform'] ?? ''}'.toUpperCase(),
     createdAt: DateTime.tryParse('${j['createdAt'] ?? ''}')?.toLocal(),
     tokenPreview: j['tokenPreview']?.toString(),
+    model: (j['deviceModel'] ?? j['model'])?.toString(),
   );
   const ActiveDevice({
     required this.id,
     required this.platform,
+    this.model,
     this.createdAt,
     this.tokenPreview,
   });
@@ -40,6 +42,9 @@ class ActiveDevice {
   final String platform;
   final DateTime? createdAt;
   final String? tokenPreview;
+
+  /// Server `deviceModel`, masalan Xiaomi 23124RA7EO.
+  final String? model;
 }
 
 class ActiveBoost {
