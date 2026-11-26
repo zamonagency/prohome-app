@@ -3187,6 +3187,16 @@ class AppStrings {
       AppLang.ru: 'Цена и контакты',
       AppLang.en: 'Price & contact',
     },
+    'add_listing.currency': {
+      AppLang.uz: 'Valyuta',
+      AppLang.ru: 'Валюта',
+      AppLang.en: 'Currency',
+    },
+    'add_listing.price_uzs': {
+      AppLang.uz: 'Narx (so‘m)',
+      AppLang.ru: 'Цена (сум)',
+      AppLang.en: 'Price (UZS)',
+    },
     'add_listing.price_usd': {
       AppLang.uz: 'Narx (USD)',
       AppLang.ru: 'Цена (USD)',

@@ -11,6 +11,9 @@ import 'app_pressable.dart';
 /// Server joylashuv daraxtidagi O'zbekiston (COUNTRY) ID'si.
 const _uzbekistanId = 1;
 
+/// Eski "Toshkent" (CITY, Toshkent viloyati ichida) — endi ishlatilmaydi.
+const _legacyTashkentCityId = 3;
+
 Future<AppLocation?> showLocationPicker(
   BuildContext context, {
   int? currentId,
@@ -155,13 +158,18 @@ class _LocationPickerSheetState extends ConsumerState<_LocationPickerSheet> {
                     return names.join(' · ');
                   }
 
-                  final list = [...raw]
-                    ..sort((a, b) {
-                      final ua = root(a).id == _uzbekistanId ? 0 : 1;
-                      final ub = root(b).id == _uzbekistanId ? 0 : 1;
-                      if (ua != ub) return ua - ub;
-                      return a.name.compareTo(b.name);
-                    });
+                  final list =
+                      [
+                        // 26.11 dan backend `id 3` (eski "Toshkent", CITY)
+                        // ni yangi e'lonlarda rad etadi — 324 va tumanlari
+                        // ishlatiladi.
+                        ...raw.where((l) => l.id != _legacyTashkentCityId),
+                      ]..sort((a, b) {
+                        final ua = root(a).id == _uzbekistanId ? 0 : 1;
+                        final ub = root(b).id == _uzbekistanId ? 0 : 1;
+                        if (ua != ub) return ua - ub;
+                        return a.name.compareTo(b.name);
+                      });
                   final filtered = _query.isEmpty
                       ? list
                       : list

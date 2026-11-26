@@ -69,6 +69,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   String _buildingCondition = 'NEW';
   bool get _hasBuilding => _category.propertyType != 'LAND';
   PropertyCategory _category = propertyCategories.first;
+
+  /// Narx valyutasi: `USD` | `UZS` (server 26.11 dan qabul qiladi).
+  String _currency = 'USD';
   int? _locationId;
   String? _locationName;
   LatLng? _point;
@@ -129,6 +132,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     if ((e.plotSize ?? 0) > 0) _plotSize.text = _numText(e.plotSize!);
     _phone.text = e.contactPhone;
     _deal = e.dealType;
+    _currency = e.currency == 'UZS' ? 'UZS' : 'USD';
     _postedBy = e.postedBy ?? 'OWNER';
     _buildingCondition = e.buildingCondition ?? 'NEW';
     _category = propertyCategories.firstWhere(
@@ -511,6 +515,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
     'title': _title.text.trim(),
     'description': _desc.text.trim(),
     'price': num.parse(digitsOf(_price.text)),
+    'currency': _currency,
     'propertyType': _category.propertyType,
     'dealType': _deal,
     'postedBy': _postedBy,
@@ -973,13 +978,24 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                   color: AppColors.primaryDeep,
                   title: s('add_listing.price_and_contact'),
                   children: [
+                    _seg(
+                      label: s('add_listing.currency'),
+                      value: _currency,
+                      options: const {'USD': 'USD (\$)', 'UZS': 'So‘m'},
+                      onChanged: (v) => setState(() => _currency = v),
+                    ),
+                    const SizedBox(height: 12),
                     _text(
                       _price,
-                      s('add_listing.price_usd'),
+                      _currency == 'UZS'
+                          ? s('add_listing.price_uzs')
+                          : s('add_listing.price_usd'),
                       required: true,
                       number: true,
-                      decimal: true,
-                      icon: CupertinoIcons.money_dollar,
+                      grouped: true,
+                      icon: _currency == 'UZS'
+                          ? CupertinoIcons.tag
+                          : CupertinoIcons.money_dollar,
                     ),
                     _text(
                       _phone,

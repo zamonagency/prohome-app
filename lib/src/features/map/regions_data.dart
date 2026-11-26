@@ -429,15 +429,12 @@ final regionListingCountsProvider = FutureProvider<Map<String, int>>((
   ).wait;
   final out = <String, int>{};
   void sum(LocationNode n, String slug) {
-    // Legacy data: the city "Toshkent" (CITY under Toshkent viloyati) holds
-    // the capital's listings — count it for Toshkent shahri.
-    final target = n.type == 'CITY' && _norm(n.name) == 'toshkent'
-        ? 'tashkent_city'
-        : slug;
+    // 26.11: backend Toshkent e'lonlarini `id 3` dan `324` va tumanlariga
+    // ko'chirdi — vaqtinchalik qo'shish olib tashlandi.
     final c = counts[n.id];
-    if (c != null) out[target] = (out[target] ?? 0) + c;
+    if (c != null) out[slug] = (out[slug] ?? 0) + c;
     for (final ch in n.children) {
-      sum(ch, target);
+      sum(ch, slug);
     }
   }
 
