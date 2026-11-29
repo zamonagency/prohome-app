@@ -137,18 +137,26 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
                     width: double.infinity,
                     child: CupertinoSlidingSegmentedControl<MasterWorkType>(
                       groupValue: _workType,
+                      // E'lon formasidagi segmentlar bilan bir xil: yashil.
+                      thumbColor: AppColors.primary,
                       onValueChanged: (v) {
                         if (v != null) setState(() => _workType = v);
                       },
                       children: {
-                        MasterWorkType.individual: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(s('master.single')),
-                        ),
-                        MasterWorkType.team: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(s('master.team')),
-                        ),
+                        for (final (t, key) in [
+                          (MasterWorkType.individual, 'master.single'),
+                          (MasterWorkType.team, 'master.team'),
+                        ])
+                          t: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              s(key),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: t == _workType ? Colors.white : null,
+                              ),
+                            ),
+                          ),
                       },
                     ),
                   ),
@@ -214,6 +222,8 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
               height: 52,
               child: CupertinoButton(
                 color: AppColors.primary,
+                // O'zgarish bo'lmaguncha o'chiq — lekin tugma ekani bilinsin.
+                disabledColor: AppColors.primary.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(16),
                 padding: EdgeInsets.zero,
                 onPressed: _busy || !_isDirty() ? null : _save,

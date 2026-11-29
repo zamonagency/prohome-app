@@ -247,8 +247,12 @@ class LocationField extends ConsumerWidget {
     required this.onChanged,
     this.required = false,
     this.showLabel = true,
+    this.hasError = false,
   });
   final bool showLabel;
+
+  /// Validatsiya xatosi — boshqa maydonlar kabi qizil ramka.
+  final bool hasError;
   final int? locationId;
   final ValueChanged<AppLocation> onChanged;
   final bool required;
@@ -287,8 +291,11 @@ class LocationField extends ConsumerWidget {
             const SizedBox(height: 6),
           ],
           InputDecorator(
-            decoration: const InputDecoration(
-              suffixIcon: Icon(CupertinoIcons.chevron_down, size: 16),
+            decoration: InputDecoration(
+              suffixIcon: const Icon(CupertinoIcons.chevron_down, size: 16),
+              // Matn FieldErrorText'da — bu yerda faqat qizil ramka.
+              errorText: hasError ? '' : null,
+              errorStyle: const TextStyle(height: 0, fontSize: 0),
             ),
             child: Text(
               name ?? s('map.pick_region'),

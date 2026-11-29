@@ -818,6 +818,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                   children: [
                     LocationField(
                       key: _keyFor(#location),
+                      hasError: errorOf(#location) != null,
                       locationId: _locationId,
                       required: true,
                       onChanged: (l) {

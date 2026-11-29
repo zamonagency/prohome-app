@@ -613,6 +613,7 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
                     const SizedBox(height: 8),
                     LocationField(
                       key: _keyFor(#location),
+                      hasError: errorOf(#location) != null,
                       locationId: _locationId,
                       required: true,
                       onChanged: (l) {

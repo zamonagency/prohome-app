@@ -1611,6 +1611,11 @@ class AppStrings {
       AppLang.ru: 'Жалоба: мастер №{id} «{name}». Причина: ',
       AppLang.en: 'Report: master #{id} "{name}". Reason: ',
     },
+    'profile.guest_benefits': {
+      AppLang.uz: 'Kiring: e’lon joylash, saqlanganlar, chat va bonuslar',
+      AppLang.ru: 'Войдите: объявления, избранное, чат и бонусы',
+      AppLang.en: 'Sign in for listings, favorites, chat and bonuses',
+    },
     'estate.deal_sale': {
       AppLang.uz: 'Sotuvda',
       AppLang.ru: 'Продажа',

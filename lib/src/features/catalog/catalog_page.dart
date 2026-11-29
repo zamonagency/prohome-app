@@ -64,6 +64,15 @@ class CatalogPage extends ConsumerWidget {
         AppIllustrations.jobs,
         s('cat.desc_jobs'),
       ),
+      // Kompaniyalar sahifasiga ilgari hech qayerdan kirib bo'lmasdi.
+      (
+        CupertinoIcons.person_3_fill,
+        s('cat.companies'),
+        Routes.companies,
+        AppColors.success,
+        CupertinoIcons.person_3_fill,
+        s('cat.desc_companies'),
+      ),
       if (hasNews)
         (
           CupertinoIcons.news_solid,

@@ -272,6 +272,10 @@ class _BecomeMasterPageState extends ConsumerState<BecomeMasterPage>
                           ),
                         ),
                 ),
+              if (!_otpSent) ...[
+                const SizedBox(height: 12),
+                const AgreementNote(),
+              ],
             ],
 
             if (showForm) ...[

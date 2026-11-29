@@ -90,9 +90,9 @@ class MasterDetailPage extends ConsumerWidget {
                 icon: const Icon(CupertinoIcons.flag),
                 onPressed: () => context.push(
                   Routes.support,
-                  extra: s('master.report_text')
-                      .replaceAll('{id}', '${m.id}')
-                      .replaceAll('{name}', m.name),
+                  extra: s(
+                    'master.report_text',
+                  ).replaceAll('{id}', '${m.id}').replaceAll('{name}', m.name),
                 ),
               ),
               orElse: () => const SizedBox.shrink(),

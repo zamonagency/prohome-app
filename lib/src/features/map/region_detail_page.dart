@@ -260,11 +260,21 @@ class _MapActionButton extends StatelessWidget {
         ),
       ],
     );
-    return SizedBox(
+    // Yorug' mavzuda groupedFill sahifa foniga qo'shilib ketardi —
+    // oq karta + ingichka chegara.
+    return Container(
       height: 48,
+      decoration: filled || context.isDark
+          ? null
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: context.hairline),
+            ),
       child: CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        color: filled ? AppColors.primary : context.groupedFill,
+        color: filled
+            ? AppColors.primary
+            : (context.isDark ? context.groupedFill : context.cardColor),
         borderRadius: BorderRadius.circular(14),
         onPressed: () {
           HapticFeedback.lightImpact();

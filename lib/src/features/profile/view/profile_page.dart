@@ -114,7 +114,7 @@ class ProfilePage extends ConsumerWidget {
                       Text(
                         user?.phone != null
                             ? formatPhoneDisplay(user!.phone!)
-                            : s('auth.need_login'),
+                            : s('profile.guest_benefits'),
                         style: TextStyle(
                           color: context.muted,
                           fontSize: AppFontSize.footnote,

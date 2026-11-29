@@ -86,9 +86,9 @@ class RealEstateCard extends ConsumerWidget {
                       ? EstateStatusPill(status: item.status)
                       : FavoriteButton(kind: FavKind.estate, id: item.id),
                 ),
-                if (item.isBoosted)
+                if (item.isBoosted && _live(item, own))
                   const Positioned(left: 10, bottom: 10, child: TopBadge()),
-                if (item.isNew)
+                if (item.isNew && _live(item, own))
                   Positioned(
                     right: 10,
                     bottom: 10,
@@ -247,7 +247,7 @@ class RealEstateMiniCard extends ConsumerWidget {
                 Positioned(
                   left: 8,
                   top: 8,
-                  child: item.isBoosted
+                  child: item.isBoosted && _live(item, own)
                       ? const TopBadge(dense: true)
                       : Pill(
                           label: dealLabel(item.dealType, s),
@@ -265,7 +265,7 @@ class RealEstateMiniCard extends ConsumerWidget {
                       ? EstateStatusPill(status: item.status)
                       : FavoriteButton(kind: FavKind.estate, id: item.id),
                 ),
-                if (item.isNew)
+                if (item.isNew && _live(item, own))
                   Positioned(
                     left: 8,
                     bottom: 8,
@@ -508,3 +508,7 @@ class EstateStatusPill extends ConsumerWidget {
     return Pill(label: s(key), filled: true, color: color, dense: true);
   }
 }
+
+/// Egasining moderatsiyadagi/yopilgan e'loni: TOP va YANGI belgilari
+/// ma'nosiz va holat belgisiga yopishib qolardi — faqat holat ko'rinadi.
+bool _live(RealEstate item, bool own) => !own || item.status == 'ACTIVE';

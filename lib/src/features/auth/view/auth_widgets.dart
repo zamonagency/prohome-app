@@ -1,9 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/field_errors.dart';
+import '../../../core/config/env.dart';
+import '../../../core/utils/actions.dart';
 
 class UzbekPhoneFormatter extends TextInputFormatter {
   @override
@@ -275,6 +279,43 @@ class _ApplePinInputState extends State<ApplePinInput> {
           ),
         );
       },
+    );
+  }
+}
+
+/// "Davom etib, rozilik bildirasiz: Foydalanish qoidalari va Maxfiylik
+/// siyosati" — telefon raqami so'raladigan har bir oqim uchun.
+class AgreementNote extends ConsumerWidget {
+  const AgreementNote({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final muted = TextStyle(
+      color: context.muted,
+      fontSize: AppFontSize.caption,
+    );
+    const link = TextStyle(
+      color: AppColors.primary,
+      fontSize: AppFontSize.caption,
+      fontWeight: FontWeight.w600,
+    );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(s('auth.agree_prefix'), style: muted),
+        GestureDetector(
+          onTap: () => openUrlExternal(context, '${Env.webBaseUrl}/terms'),
+          child: Text(s('profile.terms'), style: link),
+        ),
+        Text(s('auth.agree_and'), style: muted),
+        GestureDetector(
+          onTap: () => openUrlExternal(context, '${Env.webBaseUrl}/privacy'),
+          child: Text(s('profile.privacy'), style: link),
+        ),
+        Text(s('auth.agree_suffix'), style: muted),
+      ],
     );
   }
 }

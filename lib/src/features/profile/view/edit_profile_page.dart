@@ -309,6 +309,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               height: 52,
               child: CupertinoButton(
                 color: AppColors.primary,
+                // O'zgarish bo'lmaguncha o'chiq — lekin tugma ekani bilinsin.
+                disabledColor: AppColors.primary.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(16),
                 padding: EdgeInsets.zero,
                 onPressed: _busy || !_isDirty() ? null : _save,
