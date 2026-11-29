@@ -123,7 +123,16 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
         if (ok && mounted) context.pop(true);
       }
     } on ApiException catch (e) {
-      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+      if (mounted) {
+        // Noto'g'ri kod: maydonni tozalab, tushunarli xabarni maydon ostida.
+        final wrongCode = const {400, 401, 404}.contains(e.statusCode);
+        _ctrl.clear();
+        if (wrongCode) {
+          showFieldError(_ctrl, ref.read(stringsProvider)('auth.otp_wrong'));
+        } else {
+          unawaited(showAppErrorDialog(context, e.message));
+        }
+      }
     } catch (_) {
       if (mounted) {
         unawaited(

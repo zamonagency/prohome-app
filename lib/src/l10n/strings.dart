@@ -1596,6 +1596,11 @@ class AppStrings {
       AppLang.ru: 'Напишите причину жалобы',
       AppLang.en: 'Please write the reason',
     },
+    'auth.otp_wrong': {
+      AppLang.uz: 'Kod noto‘g‘ri yoki muddati o‘tgan. Qayta kiriting.',
+      AppLang.ru: 'Неверный или просроченный код. Введите ещё раз.',
+      AppLang.en: 'Wrong or expired code. Please try again.',
+    },
     'estate.deal_sale': {
       AppLang.uz: 'Sotuvda',
       AppLang.ru: 'Продажа',
@@ -2442,9 +2447,10 @@ class AppStrings {
       AppLang.en: 'Set password',
     },
     'auth.set_password_hint': {
-      AppLang.uz: 'Email bilan ham kira olishingiz uchun parol o‘rnating',
-      AppLang.ru: 'Установите пароль, чтобы входить и по email',
-      AppLang.en: 'Set a password so you can also sign in with email',
+      AppLang.uz:
+          'Telefon raqami va parol bilan ham kira olishingiz uchun parol o‘rnating',
+      AppLang.ru: 'Установите пароль, чтобы входить по номеру и паролю',
+      AppLang.en: 'Set a password to also sign in with your phone and password',
     },
     'auth.password_min8': {
       AppLang.uz: 'Kamida 8 ta belgi',
@@ -2648,9 +2654,9 @@ class AppStrings {
       AppLang.en: 'Your password has been updated',
     },
     'auth.password_too_short': {
-      AppLang.uz: 'Parol kamida 6 belgidan iborat bo‘lishi kerak',
-      AppLang.ru: 'Пароль должен содержать минимум 6 символов',
-      AppLang.en: 'Password must be at least 6 characters',
+      AppLang.uz: 'Parol kamida 8 belgidan iborat bo‘lishi kerak',
+      AppLang.ru: 'Пароль должен содержать минимум 8 символов',
+      AppLang.en: 'Password must be at least 8 characters',
     },
     'auth.passwords_dont_match': {
       AppLang.uz: 'Parollar bir xil emas',
@@ -2658,9 +2664,9 @@ class AppStrings {
       AppLang.en: 'Passwords do not match',
     },
     'auth.enter_phone_first': {
-      AppLang.uz: 'Avval telefon raqamini kiriting',
-      AppLang.ru: 'Сначала введите номер телефона',
-      AppLang.en: 'Enter your phone number first',
+      AppLang.uz: 'Avval telefon raqamini to‘liq kiriting',
+      AppLang.ru: 'Сначала введите номер телефона полностью',
+      AppLang.en: 'Enter your full phone number first',
     },
     'auth.telegram_code_title': {
       AppLang.uz: 'Telegram orqali kirish',

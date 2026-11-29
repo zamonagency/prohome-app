@@ -37,7 +37,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
 
   Future<void> _submit() async {
     final s = ref.read(stringsProvider);
-    if (_password.text.trim().length < 6) {
+    if (_password.text.length < 8) {
       showFieldError(_password, s('auth.password_too_short'));
       return;
     }
@@ -126,12 +126,14 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage>
                     fontSize: AppFontSize.callout,
                     fontWeight: FontWeight.w600,
                   ),
-                  decoration: const InputDecoration(
+                  // "••••••••" namunasi parol allaqachon kiritilganga
+                  // o'xshardi — talabni yozamiz.
+                  decoration: InputDecoration(
                     filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    hintText: '••••••••',
+                    hintText: ref.watch(stringsProvider)('auth.password_min8'),
                   ),
                 ),
               ),

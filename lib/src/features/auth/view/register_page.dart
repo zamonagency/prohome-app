@@ -39,7 +39,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> with FieldErrors {
       showFieldError(_first, s('auth.enter_name'));
       return;
     }
-    if (_password.text.isNotEmpty && _password.text.length < 6) {
+    if (_password.text.isNotEmpty && _password.text.length < 8) {
       showFieldError(_password, s('auth.password_too_short'));
       return;
     }

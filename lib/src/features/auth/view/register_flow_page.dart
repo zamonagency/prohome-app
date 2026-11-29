@@ -19,9 +19,12 @@ import '../auth_repository.dart';
 import 'auth_widgets.dart';
 
 class RegisterFlowPage extends ConsumerStatefulWidget {
-  const RegisterFlowPage({super.key, this.referralCode});
+  const RegisterFlowPage({super.key, this.referralCode, this.initialPhone});
 
   final String? referralCode;
+
+  /// Kirish sahifasida yozilgan raqam (faqat raqamlar, +998 siz).
+  final String? initialPhone;
 
   @override
   ConsumerState<RegisterFlowPage> createState() => _RegisterFlowPageState();
@@ -29,7 +32,9 @@ class RegisterFlowPage extends ConsumerStatefulWidget {
 
 class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage>
     with FieldErrors {
-  final _localPhone = TextEditingController();
+  late final _localPhone = TextEditingController(
+    text: widget.initialPhone ?? '',
+  );
   final _otp = TextEditingController();
   final _first = TextEditingController();
   final _last = TextEditingController();
@@ -121,7 +126,7 @@ class _RegisterFlowPageState extends ConsumerState<RegisterFlowPage>
 
   Future<void> _finish() async {
     final pass = _password.text;
-    if (pass.isNotEmpty && pass.length < 6) {
+    if (pass.isNotEmpty && pass.length < 8) {
       showFieldError(
         _password,
         ref.read(stringsProvider)('auth.password_too_short'),

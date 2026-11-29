@@ -463,6 +463,9 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                   const SizedBox(height: 8),
                   ApplePhoneField(
                     controller: _phone,
+                    // Klaviatura o'zi ochilsa Google/Telegram tugmalarini
+                    // yopib qo'yardi.
+                    autofocus: false,
                     errorText: errorOf(_phone),
                     onChanged: (_) => clearFieldError(_phone),
                     onSubmitted: (_) => _continue(),
@@ -624,8 +627,15 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                         ),
                         onPressed: () async {
                           unawaited(HapticFeedback.lightImpact());
+                          // Kiritilgan raqamni ro'yxatdan o'tishga uzatamiz.
+                          final typed = _phone.text.replaceAll(
+                            RegExp(r'\D'),
+                            '',
+                          );
                           final ok = await context.push<bool>(
-                            Routes.registerFlow,
+                            typed.isEmpty
+                                ? Routes.registerFlow
+                                : '${Routes.registerFlow}?phone=$typed',
                           );
                           if ((ok ?? false) && context.mounted) {
                             context.pop(true);

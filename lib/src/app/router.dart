@@ -443,8 +443,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.registerFlow,
         parentNavigatorKey: _rootKey,
-        builder: (c, s) =>
-            RegisterFlowPage(referralCode: s.uri.queryParameters['ref']),
+        builder: (c, s) => RegisterFlowPage(
+          referralCode: s.uri.queryParameters['ref'],
+          initialPhone: s.uri.queryParameters['phone'],
+        ),
       ),
       GoRoute(
         path: Routes.becomeMaster,

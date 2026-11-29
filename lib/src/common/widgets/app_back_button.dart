@@ -20,7 +20,8 @@ class AppBackButton extends StatelessWidget {
       },
       child: IconButton(
         tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        icon: Icon(Icons.adaptive.arrow_back),
+        // Oddiy BackButton bilan bir xil belgi (temadagi chevron).
+        icon: const BackButtonIcon(),
         onPressed: () => context.go(Routes.home),
       ),
     );
