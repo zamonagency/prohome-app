@@ -151,20 +151,31 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
   }
 
   Future<void> _pickPoint() async {
+    final s = ref.read(stringsProvider);
+    // Hudud tanlanmasa xarita Toshkentda ochilib, nuqta boshqa viloyatga
+    // tushib qolardi (test ishida "Chust" + Toshkentdagi nuqta).
+    if ((_locationName ?? '').trim().isEmpty) {
+      showFieldError(#location, s('add_listing.select_region_first'));
+      return;
+    }
     // Tanlangan tuman markazi (geokoder), bo'lmasa viloyat markazi.
-    final approx = _point == null
-        ? await AreaGeocoder.instance.center(_locationName) ??
-              regionCenterFor(_locationName)
-        : null;
+    final center =
+        await AreaGeocoder.instance.center(_locationName) ??
+        regionCenterFor(_locationName);
     if (!mounted) return;
     final p = await LocationPointPickerPage.show(
       context,
       initial: _point,
-      approximate: approx,
+      approximate: _point == null ? center : null,
     );
     if (p != null) {
       clearFieldError(#point);
       setState(() => _point = p);
+      if (center != null &&
+          const Distance().as(LengthUnit.Kilometer, center, p) > 80 &&
+          mounted) {
+        showAppToast(context, s('add_listing.point_far'));
+      }
     }
   }
 
@@ -348,8 +359,8 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
         _label(label, required: required),
         TextField(
           controller: c,
-          minLines: minLines,
-          maxLines: maxLines,
+          minLines: maxLines > 1 ? minLines : null,
+          maxLines: maxLines > 1 ? null : 1,
           maxLength: maxLength,
           keyboardType:
               keyboard ??

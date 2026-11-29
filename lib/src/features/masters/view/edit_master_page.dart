@@ -201,7 +201,7 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
                   TextField(
                     controller: _bio,
                     minLines: 4,
-                    maxLines: 8,
+                    maxLines: null,
                     maxLength: 1000,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(hintText: s('master.bio_hint')),

@@ -24,23 +24,31 @@ const parkingOptions = ['Yer usti', 'Yer osti', 'Yo‘q'];
 const buildingTypeOptions = ['Panel', 'G‘isht', 'Monolit', 'Blok'];
 
 class PropertyCategory {
-  const PropertyCategory(this.label, this.propertyType);
+  const PropertyCategory(this.label, this.propertyType, this.key);
+
+  /// O'zbekcha nom — avtomatik tavsif va eski qoralamalar uchun.
   final String label;
   final String propertyType;
+
+  /// Ekranda ko'rsatiladigan tarjima kaliti (`add_listing.cat_*`).
+  final String key;
+
+  /// Sutkalik ijara faqat "Ijaraga" bitimida ma'noli.
+  bool get rentOnly => propertyType == 'DAILY_RENTAL';
 }
 
 const propertyCategories = [
-  PropertyCategory('Yangi binoda kvartira', 'NEW_BUILDING'),
-  PropertyCategory('Ikkilamchi kvartira', 'APARTMENT'),
-  PropertyCategory('Hovli - uy', 'HOUSE'),
-  PropertyCategory('Kottej', 'HOUSE'),
-  PropertyCategory('Dacha', 'DACHA'),
-  PropertyCategory('Sutkalik ijara', 'DAILY_RENTAL'),
-  PropertyCategory('Yer uchastkasi', 'LAND'),
-  PropertyCategory('Ofis', 'OFFICE'),
-  PropertyCategory('Bino', 'RETAIL'),
-  PropertyCategory('Garaj / ombor', 'GARAGE_WAREHOUSE'),
-  PropertyCategory('Savdo yer maydoni', 'RETAIL'),
+  PropertyCategory('Yangi binoda kvartira', 'NEW_BUILDING', 'cat_new_apt'),
+  PropertyCategory('Ikkilamchi kvartira', 'APARTMENT', 'cat_secondary_apt'),
+  PropertyCategory('Hovli-uy', 'HOUSE', 'cat_house'),
+  PropertyCategory('Kottej', 'HOUSE', 'cat_cottage'),
+  PropertyCategory('Dacha', 'DACHA', 'cat_dacha'),
+  PropertyCategory('Sutkalik ijara', 'DAILY_RENTAL', 'cat_daily'),
+  PropertyCategory('Yer uchastkasi', 'LAND', 'cat_land'),
+  PropertyCategory('Ofis', 'OFFICE', 'cat_office'),
+  PropertyCategory('Bino', 'RETAIL', 'cat_building'),
+  PropertyCategory('Garaj / ombor', 'GARAGE_WAREHOUSE', 'cat_garage'),
+  PropertyCategory('Savdo maydoni', 'RETAIL', 'cat_retail'),
 ];
 
 String buildAutoDescription({

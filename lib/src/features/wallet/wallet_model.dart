@@ -85,3 +85,10 @@ extension BoostTargetX on BoostTarget {
     BoostTarget.master => 'MASTER',
   };
 }
+
+/// Server valyuta nomini inglizcha "Coin" deb beradi — ilova tilida
+/// ko'rsatamiz (uz: "tanga").
+String walletCurrencyLabel(String serverName, String Function(String) s) =>
+    (serverName.trim().isEmpty || serverName.trim().toLowerCase() == 'coin')
+    ? s('wallet.coin_name')
+    : serverName;

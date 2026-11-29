@@ -14,7 +14,9 @@ import '../../common/widgets/common.dart';
 import '../../common/widgets/state_views.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/utils/formatters.dart';
+import '../jobs/job_repository.dart';
 import '../ratings/rating_repository.dart';
+import '../realestate/real_estate_repository.dart';
 import 'account_repository.dart';
 
 class _Card extends StatelessWidget {
@@ -414,9 +416,9 @@ class MyBoostsPage extends ConsumerWidget {
                     Icon(icon, color: AppColors.accent, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        '$label #${b.entityId}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      child: _BoostTitle(
+                        boost: b,
+                        fallback: '$label #${b.entityId}',
                       ),
                     ),
                     Text(
@@ -600,4 +602,50 @@ bool _isCurrentDevice(ActiveDevice d, String? token) {
   final preview = d.tokenPreview?.replaceAll('.', '').replaceAll('…', '');
   if (token == null || preview == null || preview.length < 4) return false;
   return token.endsWith(preview) || token.startsWith(preview);
+}
+
+/// `my-boosts` faqat id beradi — nomini e'lon/ishning o'zidan olamiz
+/// (`byId`, ko'rishlar soniga qo'shilmaydi). O'chirilgan bo'lsa belgilaymiz.
+final _boostTitleProvider = FutureProvider.autoDispose
+    .family<String?, (String, int)>((ref, key) async {
+      final (type, id) = key;
+      try {
+        return switch (type) {
+          'REAL_ESTATE' =>
+            (await ref.read(realEstateRepositoryProvider).byId(id)).title,
+          'JOB' => (await ref.read(jobRepositoryProvider).byId(id)).title,
+          _ => null,
+        };
+      } on ApiException catch (e) {
+        if (e.statusCode == 404) return '';
+        return null;
+      }
+    });
+
+class _BoostTitle extends ConsumerWidget {
+  const _BoostTitle({required this.boost, required this.fallback});
+  final ActiveBoost boost;
+  final String fallback;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final title = ref
+        .watch(_boostTitleProvider((boost.entityType, boost.entityId)))
+        .value;
+    final text = switch (title) {
+      null => fallback,
+      '' => '$fallback · ${s('account.boost_deleted')}',
+      final t => t,
+    };
+    return Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontWeight: FontWeight.w700,
+        color: title == '' ? context.muted : null,
+      ),
+    );
+  }
 }

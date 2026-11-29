@@ -86,7 +86,7 @@ class _WalletBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final dayCost = ref.watch(_boostDayCostProvider).value;
-    final cur = wallet.currencyName;
+    final cur = walletCurrencyLabel(wallet.currencyName, s.call);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ListView(
@@ -310,7 +310,7 @@ class _BalanceCard extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  wallet.currencyName,
+                  walletCurrencyLabel(wallet.currencyName, s.call),
                   style: const TextStyle(
                     color: onCard,
                     fontWeight: FontWeight.w700,

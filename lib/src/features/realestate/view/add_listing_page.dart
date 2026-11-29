@@ -409,20 +409,31 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
   }
 
   Future<void> _pickPoint() async {
+    final s = ref.read(stringsProvider);
+    // Hudud tanlanmasa xarita Toshkentda ochilib, nuqta boshqa viloyatga
+    // tushib qolardi (test ishida "Chust" + Toshkentdagi nuqta).
+    if ((_locationName ?? '').trim().isEmpty) {
+      showFieldError(#location, s('add_listing.select_region_first'));
+      return;
+    }
     // Tanlangan tuman markazi (geokoder), bo'lmasa viloyat markazi.
-    final approx = _point == null
-        ? await AreaGeocoder.instance.center(_locationName) ??
-              regionCenterFor(_locationName)
-        : null;
+    final center =
+        await AreaGeocoder.instance.center(_locationName) ??
+        regionCenterFor(_locationName);
     if (!mounted) return;
     final p = await LocationPointPickerPage.show(
       context,
       initial: _point,
-      approximate: approx,
+      approximate: _point == null ? center : null,
     );
     if (p != null) {
       clearFieldError(#point);
       setState(() => _point = p);
+      if (center != null &&
+          const Distance().as(LengthUnit.Kilometer, center, p) > 80 &&
+          mounted) {
+        showAppToast(context, s('add_listing.point_far'));
+      }
     }
   }
 
@@ -721,7 +732,14 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                         'SALE': s('estate.deal_sale'),
                         'RENT': s('estate.deal_rent'),
                       },
-                      onChanged: (v) => setState(() => _deal = v),
+                      onChanged: (v) => setState(() {
+                        _deal = v;
+                        // Sotuvda "Sutkalik ijara" ma'nosiz — boshqasiga o'tamiz.
+                        if (v == 'SALE' && _category.rentOnly) {
+                          _category = propertyCategories.first;
+                          _buildingCondition = 'NEW';
+                        }
+                      }),
                     ),
                     const SizedBox(height: 16),
                     _seg(
@@ -772,9 +790,10 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
                       spacing: 8,
                       runSpacing: 8,
                       children: propertyCategories
+                          .where((c) => _deal == 'RENT' || !c.rentOnly)
                           .map(
                             (c) => AppleFilterChip(
-                              label: c.label,
+                              label: s('add_listing.${c.key}'),
                               selected: _category.label == c.label,
                               onTap: () => setState(() {
                                 _category = c;

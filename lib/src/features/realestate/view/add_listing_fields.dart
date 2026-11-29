@@ -160,7 +160,10 @@ extension _AddListingFields on _AddListingPageState {
           const SizedBox(height: 6),
           TextField(
             controller: c,
-            maxLines: maxLines,
+            // Ko'p qatorli maydon o'sib boradi: ichki skroll sahifa
+            // skrolini "ushlab" qolmasin.
+            minLines: maxLines > 1 ? maxLines : null,
+            maxLines: maxLines > 1 ? null : 1,
             onChanged: (_) => clearFieldError(c),
             autofillHints: autofill == null ? null : [autofill],
             textInputAction:

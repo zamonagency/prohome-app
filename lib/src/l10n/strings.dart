@@ -826,7 +826,7 @@ class AppStrings {
       AppLang.en: 'Guesthouse',
     },
     'cat.land': {
-      AppLang.uz: 'Yer maydoni',
+      AppLang.uz: 'Yer uchastkasi',
       AppLang.ru: 'Участок',
       AppLang.en: 'Land',
     },
@@ -983,6 +983,11 @@ class AppStrings {
       AppLang.uz: 'Hamyon',
       AppLang.ru: 'Кошелёк',
       AppLang.en: 'Wallet',
+    },
+    'wallet.coin_name': {
+      AppLang.uz: 'tanga',
+      AppLang.ru: 'монет',
+      AppLang.en: 'coins',
     },
     'wallet.balance': {
       AppLang.uz: 'Balansingiz',
@@ -1515,8 +1520,84 @@ class AppStrings {
       AppLang.ru: 'площадь',
       AppLang.en: 'area',
     },
+    'add_listing.cat_new_apt': {
+      AppLang.uz: 'Yangi binoda kvartira',
+      AppLang.ru: 'Квартира в новостройке',
+      AppLang.en: 'Apartment in a new building',
+    },
+    'add_listing.cat_secondary_apt': {
+      AppLang.uz: 'Ikkilamchi kvartira',
+      AppLang.ru: 'Вторичная квартира',
+      AppLang.en: 'Resale apartment',
+    },
+    'add_listing.cat_house': {
+      AppLang.uz: 'Hovli-uy',
+      AppLang.ru: 'Частный дом',
+      AppLang.en: 'House',
+    },
+    'add_listing.cat_cottage': {
+      AppLang.uz: 'Kottej',
+      AppLang.ru: 'Коттедж',
+      AppLang.en: 'Cottage',
+    },
+    'add_listing.cat_dacha': {
+      AppLang.uz: 'Dacha',
+      AppLang.ru: 'Дача',
+      AppLang.en: 'Dacha',
+    },
+    'add_listing.cat_daily': {
+      AppLang.uz: 'Sutkalik ijara',
+      AppLang.ru: 'Посуточная аренда',
+      AppLang.en: 'Daily rental',
+    },
+    'add_listing.cat_land': {
+      AppLang.uz: 'Yer uchastkasi',
+      AppLang.ru: 'Участок',
+      AppLang.en: 'Land plot',
+    },
+    'add_listing.cat_office': {
+      AppLang.uz: 'Ofis',
+      AppLang.ru: 'Офис',
+      AppLang.en: 'Office',
+    },
+    'add_listing.cat_building': {
+      AppLang.uz: 'Bino',
+      AppLang.ru: 'Здание',
+      AppLang.en: 'Building',
+    },
+    'add_listing.cat_garage': {
+      AppLang.uz: 'Garaj / ombor',
+      AppLang.ru: 'Гараж / склад',
+      AppLang.en: 'Garage / warehouse',
+    },
+    'add_listing.cat_retail': {
+      AppLang.uz: 'Savdo maydoni',
+      AppLang.ru: 'Торговая площадь',
+      AppLang.en: 'Retail space',
+    },
+    'add_listing.select_region_first': {
+      AppLang.uz: 'Avval hududni tanlang — xarita o‘sha joyda ochiladi',
+      AppLang.ru: 'Сначала выберите регион — карта откроется там',
+      AppLang.en: 'Choose the region first — the map will open there',
+    },
+    'add_listing.point_far': {
+      AppLang.uz:
+          'Belgilangan nuqta tanlangan hududdan uzoqda. Tekshirib ko‘ring.',
+      AppLang.ru: 'Точка далеко от выбранного региона. Проверьте, пожалуйста.',
+      AppLang.en: 'The pin is far from the selected region. Please check it.',
+    },
+    'account.boost_deleted': {
+      AppLang.uz: 'o‘chirilgan',
+      AppLang.ru: 'удалено',
+      AppLang.en: 'deleted',
+    },
+    'support.reason_required': {
+      AppLang.uz: 'Shikoyat sababini yozing',
+      AppLang.ru: 'Напишите причину жалобы',
+      AppLang.en: 'Please write the reason',
+    },
     'estate.deal_sale': {
-      AppLang.uz: 'Sotiladi',
+      AppLang.uz: 'Sotuvda',
       AppLang.ru: 'Продажа',
       AppLang.en: 'Sale',
     },
@@ -1532,7 +1613,7 @@ class AppStrings {
       AppLang.en: 'Apartment',
     },
     'estate.type_house': {
-      AppLang.uz: 'Uy',
+      AppLang.uz: 'Hovli-uy',
       AppLang.ru: 'Дом',
       AppLang.en: 'House',
     },
@@ -1733,7 +1814,7 @@ class AppStrings {
       AppLang.en: 'Active',
     },
     'estate.status_SOLD': {
-      AppLang.uz: 'Sotildi / ijaraga berildi',
+      AppLang.uz: 'Sotilgan / ijaraga berilgan',
       AppLang.ru: 'Продано / сдано',
       AppLang.en: 'Sold / rented',
     },

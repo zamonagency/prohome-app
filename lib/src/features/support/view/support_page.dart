@@ -87,7 +87,9 @@ class _SupportPageState extends ConsumerState<SupportPage>
     setState(() {
       _messages
         ..clear()
-        ..addAll(items);
+        ..addAll(items)
+        // Server "oxirgidan birinchiga" berishi mumkin — vaqt bo'yicha.
+        ..sort((a, b) => (a.createdAt ?? '').compareTo(b.createdAt ?? ''));
     });
     _scrollToEnd();
   }
@@ -125,6 +127,15 @@ class _SupportPageState extends ConsumerState<SupportPage>
   Future<void> _sendText() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending) return;
+    // Shikoyat shabloni sababsiz yuborilmasin ("… Sabab:" bilan tugasa).
+    final initial = (widget.initialText ?? '').trim();
+    if (initial.isNotEmpty && text == initial) {
+      showAppToast(
+        context,
+        ref.read(stringsProvider)('support.reason_required'),
+      );
+      return;
+    }
     unawaited(HapticFeedback.selectionClick());
     setState(() => _sending = true);
     try {
@@ -218,9 +229,22 @@ class _SupportPageState extends ConsumerState<SupportPage>
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     itemCount: _messages.length + 1,
-                    itemBuilder: (_, i) => i == 0
-                        ? _intro(isDark)
-                        : _bubble(_messages[i - 1], isDark),
+                    itemBuilder: (_, i) {
+                      if (i == 0) return _intro(isDark);
+                      final m = _messages[i - 1];
+                      final bubble = _bubble(m, isDark);
+                      final day = formatDate(m.createdAt);
+                      final prevDay = i > 1
+                          ? formatDate(_messages[i - 2].createdAt)
+                          : null;
+                      // Sana ajratgichi: faqat soat ko'rinsa, xabarlar
+                      // qaysi kunniki ekani tushunarsiz edi.
+                      if (day.isEmpty || day == prevDay) return bubble;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [_dayChip(day), bubble],
+                      );
+                    },
                   ),
           ),
           _composer(isDark),
@@ -228,6 +252,23 @@ class _SupportPageState extends ConsumerState<SupportPage>
       ),
     );
   }
+
+  Widget _dayChip(String day) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: context.groupedFill,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          day,
+          style: TextStyle(fontSize: AppFontSize.caption, color: context.muted),
+        ),
+      ),
+    ),
+  );
 
   Widget _emptyState(bool isDark) {
     final s = ref.read(stringsProvider);
