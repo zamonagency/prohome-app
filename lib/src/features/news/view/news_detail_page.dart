@@ -14,6 +14,7 @@ import '../../../core/config/env.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/rich_text.dart';
 import '../../auth/auth_controller.dart';
 import '../news_repository.dart';
 
@@ -69,13 +70,14 @@ class NewsDetailPage extends ConsumerWidget {
                 }
               },
             ),
-          IconButton(
-            tooltip: stringsOf(context)('common.share'),
-            onPressed: () => async.whenData(
-              (p) => shareText('${p.title}\n${Env.webBaseUrl}/blog/$id'),
+          if (async.hasValue)
+            IconButton(
+              tooltip: stringsOf(context)('common.share'),
+              onPressed: () => async.whenData(
+                (p) => shareText('${p.title}\n${Env.webBaseUrl}/blog/$id'),
+              ),
+              icon: const Icon(CupertinoIcons.share),
             ),
-            icon: const Icon(CupertinoIcons.share),
-          ),
         ],
       ),
       body: async.when(
@@ -85,9 +87,13 @@ class NewsDetailPage extends ConsumerWidget {
           onRetry: () => ref.invalidate(newsDetailProvider(id)),
         ),
         data: (post) {
-          final text = (post.content?.trim().isNotEmpty ?? false)
-              ? post.content!.trim()
-              : (post.excerpt ?? '');
+          // Admin panel HTML yoki Markdown yuborishi mumkin — teglar xom
+          // ko'rinmasin.
+          final text = richToPlain(
+            (post.content?.trim().isNotEmpty ?? false)
+                ? post.content!.trim()
+                : (post.excerpt ?? ''),
+          );
           final words = text.split(RegExp(r'\s+')).length;
           final readMinutes = (words / 150).ceil().clamp(1, 30);
           final paragraphs = text.split(RegExp(r'\n\s*\n'));

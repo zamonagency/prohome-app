@@ -94,13 +94,19 @@ class ErrorView extends ConsumerWidget {
               : (error as ApiException).message)
         : s('common.error');
     final isNet = error is ApiException && (error as ApiException).isNetwork;
+    // 404 — o'chirilgan e'lon/kompaniya: "Qayta urinish" foydasiz,
+    // qizil xato o'rniga neytral belgi va "Orqaga".
+    final notFound =
+        error is ApiException && (error as ApiException).statusCode == 404;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showIllustration)
+            if (showIllustration && notFound)
+              Icon(CupertinoIcons.search, size: 56, color: context.muted)
+            else if (showIllustration)
               Container(
                 width: 96,
                 height: 96,
@@ -153,6 +159,27 @@ class ErrorView extends ConsumerWidget {
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
                     fontSize: AppFontSize.body,
+                  ),
+                ),
+              ),
+            ] else if (notFound) ...[
+              const SizedBox(height: 20),
+              CupertinoButton(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 10,
+                ),
+                minimumSize: Size.zero,
+                color: context.groupedFill,
+                borderRadius: BorderRadius.circular(14),
+                onPressed: () => Navigator.of(context).canPop()
+                    ? Navigator.of(context).pop()
+                    : context.go('/'),
+                child: Text(
+                  s('common.back'),
+                  style: TextStyle(
+                    color: context.colors.onSurface,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

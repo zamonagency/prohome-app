@@ -118,7 +118,7 @@ class JobGridCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   if (job.price != null && job.price! > 0)
-                    MoneyText.uzs(
+                    MoneyText.sum(
                       job.price,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -236,12 +236,16 @@ class JobCard extends ConsumerWidget {
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 4),
-                  MoneyText.uzs(
-                    job.price,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: context.primaryText,
-                      fontSize: AppFontSize.caption,
+                  // So'mdagi summa uzunroq — tor ekranda qator toshmasin.
+                  Flexible(
+                    flex: 2,
+                    child: MoneyText.sum(
+                      job.price,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: context.primaryText,
+                        fontSize: AppFontSize.caption,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),

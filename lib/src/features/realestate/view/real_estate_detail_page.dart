@@ -50,15 +50,19 @@ class RealEstateDetailPage extends ConsumerWidget {
         leading: const AppBackButton(),
         title: Text(s('cat.estates')),
         actions: [
+          // Moderatsiyadagi/yopilgan e'lonni boshqalar ocholmaydi — ulashish
+          // faqat faol e'lon uchun.
           async.maybeWhen(
-            data: (item) => IconButton(
-              tooltip: stringsOf(context)('common.share'),
-              icon: const Icon(CupertinoIcons.share),
-              onPressed: () => shareText(
-                '${item.title}\n${priceOf(item.price, item.currency, ref.read(settingsProvider))}\n'
-                '${Env.webBaseUrl}/real-estates/${item.id}',
-              ),
-            ),
+            data: (item) => item.status != 'ACTIVE'
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: stringsOf(context)('common.share'),
+                    icon: const Icon(CupertinoIcons.share),
+                    onPressed: () => shareText(
+                      '${item.title}\n${priceOf(item.price, item.currency, ref.read(settingsProvider))}\n'
+                      '${Env.webBaseUrl}/real-estates/${item.id}',
+                    ),
+                  ),
             orElse: () => const SizedBox.shrink(),
           ),
           if (async.value case final item?
@@ -68,7 +72,7 @@ class RealEstateDetailPage extends ConsumerWidget {
               icon: const Icon(CupertinoIcons.ellipsis_circle),
               onPressed: () => _ownerMenu(context, ref, item),
             )
-          else
+          else if (!async.hasError)
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FavoriteButton(

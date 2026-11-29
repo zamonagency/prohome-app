@@ -84,6 +84,8 @@ class Master {
         .whereType<Map>()
         .map((e) => MasterRating.fromJson(Map<String, dynamic>.from(e)))
         .toList(),
+    serverAvgRating: asDouble(j['avgRating']) ?? 0,
+    serverRatingCount: asInt(j['ratingCount'] ?? j['ratingsCount']) ?? 0,
     boostedUntil: j['boostedUntil']?.toString(),
     isHidden: j['isHidden'] == true,
     similar: (j['similar'] is List ? j['similar'] as List : const [])
@@ -108,6 +110,8 @@ class Master {
     this.user,
     this.skills = const [],
     this.ratings = const [],
+    this.serverAvgRating = 0,
+    this.serverRatingCount = 0,
     this.similar = const [],
     this.boostedUntil,
     this.isHidden = false,
@@ -130,6 +134,10 @@ class Master {
   final List<MasterSkill> skills;
   final List<MasterRating> ratings;
 
+  /// Ro'yxat javobida `ratings` yo'q, faqat tayyor o'rtacha va son keladi.
+  final double serverAvgRating;
+  final int serverRatingCount;
+
   final List<Master> similar;
 
   final String? boostedUntil;
@@ -150,7 +158,7 @@ class Master {
   List<String> get portfolio => workImgs.map(mediaUrl).toList();
 
   double get avgRating {
-    if (ratings.isEmpty) return 0;
+    if (ratings.isEmpty) return serverAvgRating;
     final sum = ratings.fold<int>(0, (a, b) => a + b.rating);
     return sum / ratings.length;
   }

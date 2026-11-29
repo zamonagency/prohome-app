@@ -573,7 +573,8 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
                 _card([
                   _field(
                     _price,
-                    s('job.budget'),
+                    // Server byudjetni so'mda saqlaydi — valyuta noma'lum edi.
+                    s('job.budget_sum'),
                     hint: s('job.negotiable'),
                     helper: s('jobs.budget_hint'),
                     keyboard: TextInputType.number,

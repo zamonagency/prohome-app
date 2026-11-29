@@ -1601,6 +1601,16 @@ class AppStrings {
       AppLang.ru: 'Неверный или просроченный код. Введите ещё раз.',
       AppLang.en: 'Wrong or expired code. Please try again.',
     },
+    'master.report': {
+      AppLang.uz: 'Shikoyat qilish',
+      AppLang.ru: 'Пожаловаться',
+      AppLang.en: 'Report',
+    },
+    'master.report_text': {
+      AppLang.uz: 'Shikoyat: usta №{id} «{name}». Sabab: ',
+      AppLang.ru: 'Жалоба: мастер №{id} «{name}». Причина: ',
+      AppLang.en: 'Report: master #{id} "{name}". Reason: ',
+    },
     'estate.deal_sale': {
       AppLang.uz: 'Sotuvda',
       AppLang.ru: 'Продажа',
@@ -2060,6 +2070,11 @@ class AppStrings {
       AppLang.uz: 'Ochiq',
       AppLang.ru: 'Открыт',
       AppLang.en: 'Open',
+    },
+    'job.budget_sum': {
+      AppLang.uz: 'Byudjet (so‘m)',
+      AppLang.ru: 'Бюджет (сум)',
+      AppLang.en: 'Budget (UZS)',
     },
     'job.budget': {
       AppLang.uz: 'Byudjet',
@@ -3448,7 +3463,7 @@ class AppStrings {
 
     'job.negotiable': {
       AppLang.uz: 'Kelishilgan',
-      AppLang.ru: 'По договорённости',
+      AppLang.ru: 'Договорная',
       AppLang.en: 'Negotiable',
     },
 

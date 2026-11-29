@@ -29,7 +29,7 @@ String money(
   if (n == null || n == 0) {
     return switch (lang) {
       AppLang.uz => 'Kelishilgan',
-      AppLang.ru => 'По договорённости',
+      AppLang.ru => 'Договорная',
       AppLang.en => 'Negotiable',
     };
   }

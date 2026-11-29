@@ -149,7 +149,7 @@ class JobDetailPage extends ConsumerWidget {
                       ),
                     ),
                     if (job.price != null && job.price! > 0)
-                      MoneyText.uzs(
+                      MoneyText.sum(
                         job.price,
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
