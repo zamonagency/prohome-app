@@ -299,6 +299,11 @@ class AppStrings {
       AppLang.ru: 'Неудовлетворительно',
       AppLang.en: 'Poor',
     },
+    'master.rating_tap': {
+      AppLang.uz: 'Baholash uchun yulduzchani bosing',
+      AppLang.ru: 'Нажмите на звезду, чтобы оценить',
+      AppLang.en: 'Tap a star to rate',
+    },
     'master.rating_label_1': {
       AppLang.uz: 'Yomon',
       AppLang.ru: 'Плохо',
@@ -1714,6 +1719,13 @@ class AppStrings {
       AppLang.uz: 'Bekor qilingan',
       AppLang.ru: 'Отменён',
       AppLang.en: 'Cancelled',
+    },
+    'estate.boost_only_active': {
+      AppLang.uz:
+          'E’lon faol bo‘lgach (moderatsiyadan o‘tgach) TOPga chiqarish mumkin.',
+      AppLang.ru:
+          'Поднять в ТОП можно после того, как объявление станет активным.',
+      AppLang.en: 'You can boost the listing once it is active (approved).',
     },
     'estate.status_ACTIVE': {
       AppLang.uz: 'Faol',

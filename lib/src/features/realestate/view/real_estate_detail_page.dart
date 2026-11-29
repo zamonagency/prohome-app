@@ -455,6 +455,18 @@ class _ContactBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(currentUserProvider);
     if (me != null && item.user?.id == me.id) {
+      // Moderatsiyadagi / yopilgan e'lon hech kimga ko'rinmaydi — TOP uchun
+      // tanga behuda ketmasin (29.11: PENDING_REVIEW e'longa 1500 tanga).
+      if (item.status != 'ACTIVE') {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(24, 12, 24, context.bottomBarPadding),
+          child: Text(
+            s('estate.boost_only_active'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.muted, fontSize: 13),
+          ),
+        );
+      }
       return OwnerBoostBar(
         target: BoostTarget.realEstate,
         entityId: item.id,

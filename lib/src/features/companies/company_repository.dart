@@ -41,9 +41,15 @@ class CompanyRepository {
     );
   }
 
-  Future<Company> byId(int id) async {
-    final found = (await all()).where((c) => c.id == id).firstOrNull;
+  Future<Company> byId(int id, {String? name}) async {
+    final list = await all();
+    final found = list.where((c) => c.id == id).firstOrNull;
     if (found != null) return found;
+    final key = _norm(name);
+    if (key.isNotEmpty) {
+      final byName = list.where((c) => _norm(c.name) == key).firstOrNull;
+      if (byName != null) return byName;
+    }
     throw ApiException('Kompaniya topilmadi', statusCode: 404);
   }
 }
@@ -52,10 +58,14 @@ final companyRepositoryProvider = Provider<CompanyRepository>(
   (ref) => CompanyRepository(ref.watch(apiClientProvider)),
 );
 
-final companyDetailProvider = FutureProvider.family<Company, int>((
+String _norm(String? v) =>
+    (v ?? '').toLowerCase().replaceAll(RegExp(r'[^a-z0-9а-яё]'), '');
+
+/// Kalit: (id, nom). Nom B2B xonadonidan kelganda id mos kelmasa kerak bo'ladi.
+final companyDetailProvider = FutureProvider.family<Company, (int, String?)>((
   ref,
-  id,
+  key,
 ) async {
   final repo = ref.watch(companyRepositoryProvider);
-  return repo.byId(id);
+  return repo.byId(key.$1, name: key.$2);
 });

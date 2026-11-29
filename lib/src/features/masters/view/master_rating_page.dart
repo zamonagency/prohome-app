@@ -23,7 +23,8 @@ class MasterRatingPage extends StatefulWidget {
 }
 
 class _MasterRatingPageState extends State<MasterRatingPage> {
-  int _rating = 5;
+  // 0 — hali tanlanmagan: oldindan 5★ qo'yilsa reyting sun'iy oshadi.
+  int _rating = 0;
   final _comment = TextEditingController();
   bool _submitting = false;
 
@@ -43,8 +44,9 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
     return null;
   }
 
-  String _ratingLabel(int r) =>
-      widget.ref.read(stringsProvider)('master.rating_label_${r.clamp(1, 5)}');
+  String _ratingLabel(int r) => widget.ref.read(stringsProvider)(
+    r == 0 ? 'master.rating_tap' : 'master.rating_label_${r.clamp(1, 5)}',
+  );
 
   Future<void> _submit() async {
     setState(() => _submitting = true);
@@ -205,7 +207,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(16),
                   padding: EdgeInsets.zero,
-                  onPressed: _submitting ? null : _submit,
+                  onPressed: _submitting || _rating == 0 ? null : _submit,
                   child: _submitting
                       ? const CupertinoActivityIndicator(
                           color: Colors.white,

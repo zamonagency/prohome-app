@@ -240,7 +240,12 @@ class RoomDetailPage extends ConsumerWidget {
                     AppPressable(
                       onTap: room.companyId == null
                           ? null
-                          : () => context.push(Routes.company(room.companyId!)),
+                          : () => context.push(
+                              Routes.company(
+                                room.companyId!,
+                                name: room.companyName,
+                              ),
+                            ),
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(

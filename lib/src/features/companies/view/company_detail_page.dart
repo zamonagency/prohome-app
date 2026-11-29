@@ -17,12 +17,13 @@ import '../../../core/utils/formatters.dart';
 import '../company_repository.dart';
 
 class CompanyDetailPage extends ConsumerWidget {
-  const CompanyDetailPage({super.key, required this.id});
+  const CompanyDetailPage({super.key, required this.id, this.name});
   final int id;
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(companyDetailProvider(id));
+    final async = ref.watch(companyDetailProvider((id, name)));
     final s = ref.watch(stringsProvider);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -47,10 +48,11 @@ class CompanyDetailPage extends ConsumerWidget {
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
           error: e,
-          onRetry: () => ref.invalidate(companyDetailProvider(id)),
+          onRetry: () => ref.invalidate(companyDetailProvider((id, name))),
         ),
         data: (c) => RefreshableListView(
-          onRefresh: () => ref.refresh(companyDetailProvider(id).future),
+          onRefresh: () =>
+              ref.refresh(companyDetailProvider((id, name)).future),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
           children: [
             Container(

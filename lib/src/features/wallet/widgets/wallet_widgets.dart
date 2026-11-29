@@ -135,15 +135,28 @@ class WalletTxTile extends ConsumerWidget {
           fontSize: AppFontSize.subhead,
         ),
       ),
-      subtitle: Text(
-        [
+      // Tavsif uzun bo'lsa ham sana kesilib qolmasin: alohida qatorda.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           if ((tx.description ?? '').isNotEmpty)
-            cleanServerText(tx.description!),
-          formatDateTime(tx.createdAt),
-        ].join('\n'),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: AppFontSize.caption, color: context.muted),
+            Text(
+              cleanServerText(tx.description!),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppFontSize.caption,
+                color: context.muted,
+              ),
+            ),
+          Text(
+            formatDateTime(tx.createdAt),
+            style: TextStyle(
+              fontSize: AppFontSize.caption,
+              color: context.muted,
+            ),
+          ),
+        ],
       ),
       trailing: Text(
         '${tx.isCredit ? '+' : ''}${formatPrice(tx.amount)}',

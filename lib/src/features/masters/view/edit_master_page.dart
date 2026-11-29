@@ -9,6 +9,7 @@ import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/thousands_formatter.dart';
 import '../master_model.dart';
 import '../master_repository.dart';
 
@@ -27,7 +28,7 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
   );
   late final _salary = TextEditingController(
     text: (widget.master.salary ?? 0) > 0
-        ? widget.master.salary!.round().toString()
+        ? groupThousands(widget.master.salary!.round().toString())
         : '',
   );
   late MasterWorkType _workType = widget.master.workType;
@@ -57,7 +58,7 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
   bool _isDirty() =>
       _bio.text.trim() != (widget.master.bio ?? '').trim() ||
       (int.tryParse(_experience.text) ?? 0) != widget.master.experience ||
-      (num.tryParse(_salary.text) ?? 0) !=
+      (num.tryParse(digitsOf(_salary.text)) ?? 0) !=
           (widget.master.salary ?? 0).round() ||
       _workType != widget.master.workType;
 
@@ -68,7 +69,7 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
       setState(() => _error = s('become_master.enter_experience'));
       return;
     }
-    final salary = num.tryParse(_salary.text.trim());
+    final salary = num.tryParse(digitsOf(_salary.text));
     unawaited(HapticFeedback.mediumImpact());
     setState(() => _busy = true);
     try {
@@ -184,12 +185,10 @@ class _EditMasterPageState extends ConsumerState<EditMasterPage> {
                             TextField(
                               controller: _salary,
                               keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
+                              inputFormatters: const [ThousandsFormatter()],
                               textInputAction: TextInputAction.next,
                               decoration: const InputDecoration(
-                                hintText: '200000',
+                                hintText: '200 000',
                               ),
                             ),
                           ],

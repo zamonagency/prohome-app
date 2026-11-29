@@ -98,7 +98,13 @@ class Routes {
   static String room(int id) => '/newbuilds/$id';
   static String master(int id) => '/masters/$id';
   static String job(int id) => '/jobs/$id';
-  static String company(int id) => '/companies/$id';
+
+  /// [name] — B2B xonadonidagi kompaniya id'si B2C ro'yxatidagi id bilan
+  /// mos kelmaydi (128 ↔ 4), shuning uchun nom bo'yicha ham qidiriladi.
+  static String company(int id, {String? name}) =>
+      (name == null || name.isEmpty)
+      ? '/companies/$id'
+      : '/companies/$id?name=${Uri.encodeQueryComponent(name)}';
   static String newsItem(int id) => '/news/$id';
 }
 
@@ -314,7 +320,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (c, s) {
           final id = int.tryParse(s.pathParameters['id'] ?? '');
           if (id == null) return const NotFoundPage();
-          return CompanyDetailPage(id: id);
+          return CompanyDetailPage(id: id, name: s.uri.queryParameters['name']);
         },
       ),
       GoRoute(
