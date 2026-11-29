@@ -3013,9 +3013,12 @@ class AppStrings {
       AppLang.en: 'Add at least 1 photo',
     },
     'add_listing.posted_success': {
-      AppLang.uz: 'E’loningiz muvaffaqiyatli joylashtirildi.',
-      AppLang.ru: 'Ваше объявление успешно размещено.',
-      AppLang.en: 'Your listing has been posted successfully.',
+      AppLang.uz:
+          'E’loningiz moderatsiyaga yuborildi. Tasdiqlangach hamma ko‘radi.',
+      AppLang.ru:
+          'Объявление отправлено на модерацию. После проверки его увидят все.',
+      AppLang.en:
+          'Your listing was sent for review. Everyone will see it once approved.',
     },
     'add_listing.deal_and_category': {
       AppLang.uz: 'Bitim va toifa',
