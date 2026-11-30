@@ -47,21 +47,23 @@ final googleAuthServiceProvider = Provider<GoogleAuthService>(
   (_) => GoogleAuthService(),
 );
 
-/// Remote Config `google_login_enabled` (default off). The button stays hidden
-/// until the Android OAuth client is registered in Google Cloud, so it can be
-/// switched on without a new release.
+/// Remote Config `google_login_enabled` — Google login o'chirish kaliti.
+///
+/// Google login ishlaydi (30.11 da tekshirilgan), shuning uchun standart
+/// holat — yoqilgan. Tugma faqat serverdan aniq `false` kelsa yashiriladi;
+/// tarmoq sekin yoki Remote Config yuklanmagan bo'lsa ham ko'rinadi.
 final googleLoginEnabledProvider = FutureProvider<bool>((ref) async {
   if (kIsWeb) return false;
+  if (!GoogleSignIn.instance.supportsAuthenticate()) return false;
+  final rc = FirebaseRemoteConfig.instance;
   try {
-    final rc = FirebaseRemoteConfig.instance;
     await rc.fetchAndActivate().timeout(const Duration(seconds: 6));
-    return rc.getBool('google_login_enabled') &&
-        GoogleSignIn.instance.supportsAuthenticate();
+  } catch (_) {}
+  try {
+    final v = rc.getValue('google_login_enabled');
+    if (v.source == ValueSource.valueStatic) return true;
+    return v.asBool();
   } catch (_) {
-    try {
-      return FirebaseRemoteConfig.instance.getBool('google_login_enabled');
-    } catch (_) {
-      return false;
-    }
+    return true;
   }
 });

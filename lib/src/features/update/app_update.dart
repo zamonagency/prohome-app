@@ -55,7 +55,7 @@ class AppUpdateController extends Notifier<UpdateState> {
         'min_version': '0.0.0',
         'latest_version': '0.0.0',
         'update_url': _playUrl,
-        'google_login_enabled': false,
+        'google_login_enabled': true,
         'app_icon': 'default',
         'juma_icon': true,
       });
