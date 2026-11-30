@@ -166,10 +166,13 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
         ),
       ),
       body: SafeArea(
-        child: Center(
+        // Yuqoriga tekislangan: klaviatura yopiq bo'lsa o'rtadagi kontent
+        // tepada katta bo'shliq qoldirardi.
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
