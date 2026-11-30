@@ -826,7 +826,8 @@ class AppStrings {
       AppLang.en: 'Guesthouse',
     },
     'cat.land': {
-      AppLang.uz: 'Yer uchastkasi',
+      // Bosh sahifa ikonkasi ostida "Yer uchastkasi" kesilib qolardi.
+      AppLang.uz: 'Uchastka',
       AppLang.ru: 'Участок',
       AppLang.en: 'Land',
     },

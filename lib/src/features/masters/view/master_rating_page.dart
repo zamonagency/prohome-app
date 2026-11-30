@@ -205,6 +205,7 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
                 height: 52,
                 child: CupertinoButton(
                   color: AppColors.primary,
+                  disabledColor: AppColors.primary.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(16),
                   padding: EdgeInsets.zero,
                   onPressed: _submitting || _rating == 0 ? null : _submit,
