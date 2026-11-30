@@ -55,6 +55,7 @@ class ActiveBoost {
     days: int.tryParse('${j['days'] ?? 0}') ?? 0,
     daysLeft: int.tryParse('${j['daysLeft'] ?? 0}') ?? 0,
     expiresAt: DateTime.tryParse('${j['expiresAt'] ?? ''}')?.toLocal(),
+    title: (j['title'] as String?)?.trim(),
   );
   const ActiveBoost({
     required this.id,
@@ -63,6 +64,7 @@ class ActiveBoost {
     required this.days,
     required this.daysLeft,
     this.expiresAt,
+    this.title,
   });
   final int id;
 
@@ -71,6 +73,9 @@ class ActiveBoost {
   final int days;
   final int daysLeft;
   final DateTime? expiresAt;
+
+  /// E'lon/ish nomi (backend 30.11). Usta, yangilik, reels uchun null.
+  final String? title;
 }
 
 List<Map<String, dynamic>> _list(dynamic res) {

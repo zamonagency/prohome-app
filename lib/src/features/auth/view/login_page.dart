@@ -79,7 +79,17 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
         if (ok && mounted) context.pop(true);
       }
     } on ApiException catch (e) {
-      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+      if (!mounted) return;
+      // Backend 30.11: parol endi kamida 8 belgi. Eski 6–7 belgili parol
+      // 400 qaytaradi — foydalanuvchiga tiklash yo'lini aytamiz.
+      if (_usePassword && e.statusCode == 400 && _password.text.length < 8) {
+        showFieldError(
+          _password,
+          ref.read(stringsProvider)('auth.password_old_short'),
+        );
+      } else {
+        unawaited(showAppErrorDialog(context, e.message));
+      }
     } catch (_) {
       if (mounted) {
         unawaited(

@@ -213,11 +213,13 @@ class ProfilePage extends ConsumerWidget {
                     title: s('auth.verify_phone'),
                     onTap: () => context.push(Routes.verifyPhone),
                   ),
-                if (user?.requiresPassword ?? false)
+                // Backend 30.11: SMS/Telegram/Google — hamma o'rnata yoki
+                // o'zgartira oladi (ilgari faqat Google'dagilar).
+                if (user != null)
                   _AppleListTile(
                     icon: CupertinoIcons.lock_fill,
                     iconColor: AppColors.warning,
-                    title: s('auth.set_password'),
+                    title: s('auth.password_manage'),
                     onTap: () => context.push(Routes.passwordSetup),
                   ),
                 _AppleListTile(

@@ -155,8 +155,12 @@ class AuthController extends StateNotifier<AuthState> {
     return isNew;
   }
 
-  Future<void> setupPassword(String password, String confirm) async {
-    await _repo.setupPassword(password, confirm);
+  Future<void> setupPassword(
+    String password,
+    String confirm, {
+    String? current,
+  }) async {
+    await _repo.setupPassword(password, confirm, current: current);
     await refreshMe();
   }
 

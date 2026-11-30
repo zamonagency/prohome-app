@@ -630,9 +630,12 @@ class _BoostTitle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
-    final title = ref
-        .watch(_boostTitleProvider((boost.entityType, boost.entityId)))
-        .value;
+    // Server nomni o'zi beradi; bo'lmasa (eski javob) e'londan olamiz.
+    final title = (boost.title?.isNotEmpty ?? false)
+        ? boost.title
+        : ref
+              .watch(_boostTitleProvider((boost.entityType, boost.entityId)))
+              .value;
     final text = switch (title) {
       null => fallback,
       '' => '$fallback · ${s('account.boost_deleted')}',

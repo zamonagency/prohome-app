@@ -1616,6 +1616,29 @@ class AppStrings {
       AppLang.ru: 'Войдите: объявления, избранное, чат и бонусы',
       AppLang.en: 'Sign in for listings, favorites, chat and bonuses',
     },
+    'auth.password_manage': {
+      AppLang.uz: 'Parol o‘rnatish / o‘zgartirish',
+      AppLang.ru: 'Установить / сменить пароль',
+      AppLang.en: 'Set / change password',
+    },
+    'auth.current_password_required': {
+      AppLang.uz: 'Joriy parolni kiriting',
+      AppLang.ru: 'Введите текущий пароль',
+      AppLang.en: 'Enter your current password',
+    },
+    'auth.change_password': {
+      AppLang.uz: 'Parolni o‘zgartirish',
+      AppLang.ru: 'Сменить пароль',
+      AppLang.en: 'Change password',
+    },
+    'auth.password_old_short': {
+      AppLang.uz:
+          'Parol endi kamida 8 belgi bo‘lishi kerak. Eski qisqa parol bo‘lsa, «Parolni unutdingizmi?» orqali yangilang.',
+      AppLang.ru:
+          'Пароль теперь от 8 символов. Если старый короче — обновите его через «Забыли пароль?».',
+      AppLang.en:
+          'Passwords now need 8+ characters. If yours is shorter, reset it via “Forgot password?”.',
+    },
     'estate.deal_sale': {
       AppLang.uz: 'Sotuvda',
       AppLang.ru: 'Продажа',

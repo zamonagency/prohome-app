@@ -99,10 +99,20 @@ class AuthRepository {
     return (_authResult(m), m['isNewAccount'] == true);
   }
 
-  Future<void> setupPassword(String password, String confirm) async {
+  /// Parol o'rnatish yoki o'zgartirish (SMS/Telegram/Google — hamma uchun).
+  /// Paroli bor foydalanuvchi [current] ni yuboradi.
+  Future<void> setupPassword(
+    String password,
+    String confirm, {
+    String? current,
+  }) async {
     await _api.post(
       '/auth/password/setup',
-      body: {'password': password, 'confirmPassword': confirm},
+      body: {
+        'password': password,
+        'confirmPassword': confirm,
+        if (current != null && current.isNotEmpty) 'currentPassword': current,
+      },
     );
   }
 

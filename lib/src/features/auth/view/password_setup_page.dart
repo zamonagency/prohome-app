@@ -21,6 +21,7 @@ class PasswordSetupPage extends ConsumerStatefulWidget {
 
 class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
     with FieldErrors {
+  final _current = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _obscure = true;
@@ -28,6 +29,7 @@ class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
 
   @override
   void dispose() {
+    _current.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
@@ -35,6 +37,11 @@ class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
 
   Future<void> _save() async {
     final s = ref.read(stringsProvider);
+    final hasPassword =
+        !(ref.read(currentUserProvider)?.requiresPassword ?? true);
+    if (hasPassword && _current.text.isEmpty) {
+      return showFieldError(_current, s('auth.current_password_required'));
+    }
     if (_password.text.length < 8) {
       return showFieldError(_password, s('auth.password_min8'));
     }
@@ -46,12 +53,18 @@ class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .setupPassword(_password.text, _confirm.text);
+          .setupPassword(_password.text, _confirm.text, current: _current.text);
       if (!mounted) return;
       showAppToast(context, s('auth.password_set_success'));
       Navigator.of(context).pop();
     } on ApiException catch (e) {
-      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+      if (!mounted) return;
+      // 409 — joriy parol kerak, 403 — joriy parol noto'g'ri.
+      if (e.statusCode == 409 || e.statusCode == 403) {
+        showFieldError(_current, e.message);
+      } else {
+        unawaited(showAppErrorDialog(context, e.message));
+      }
     } catch (_) {
       if (mounted) unawaited(showAppErrorDialog(context, s('common.error')));
     } finally {
@@ -59,13 +72,19 @@ class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
     }
   }
 
-  Widget _field(TextEditingController c, String label) => Padding(
+  Widget _field(
+    TextEditingController c,
+    String label, {
+    bool current = false,
+  }) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: TextField(
       controller: c,
       obscureText: _obscure,
       maxLength: 72,
-      autofillHints: const [AutofillHints.newPassword],
+      autofillHints: [
+        current ? AutofillHints.password : AutofillHints.newPassword,
+      ],
       onChanged: (_) => clearFieldError(c),
       decoration: InputDecoration(
         labelText: label,
@@ -88,7 +107,15 @@ class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
     final s = ref.watch(stringsProvider);
     final email = ref.watch(currentUserProvider)?.email;
     return Scaffold(
-      appBar: AppBar(title: Text(s('auth.set_password'))),
+      appBar: AppBar(
+        title: Text(
+          s(
+            (ref.watch(currentUserProvider)?.requiresPassword ?? true)
+                ? 'auth.set_password'
+                : 'auth.change_password',
+          ),
+        ),
+      ),
       body: AutofillGroup(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
@@ -102,6 +129,10 @@ class _PasswordSetupPageState extends ConsumerState<PasswordSetupPage>
               Text(email, style: const TextStyle(fontWeight: FontWeight.w700)),
             ],
             const SizedBox(height: 20),
+            // requiresPassword: true — parol hali yo'q (SMS hisoblari ham):
+            // joriy parol so'ralmaydi. Aks holda majburiy (serverda 409).
+            if (!(ref.watch(currentUserProvider)?.requiresPassword ?? true))
+              _field(_current, s('auth.current_password'), current: true),
             _field(
               _password,
               '${s('auth.new_password')} · ${s('auth.password_min8')}',
