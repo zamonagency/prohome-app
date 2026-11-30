@@ -101,44 +101,59 @@ class JobGridCard extends ConsumerWidget {
                   ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    job.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppFontSize.footnote,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  if (job.price != null && job.price! > 0)
-                    MoneyText.sum(
-                      job.price,
-                      style: TextStyle(
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      job.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: context.primaryText,
-                        fontSize: AppFontSize.caption,
+                        fontSize: AppFontSize.footnote,
                       ),
-                    )
-                  else if (job.status == 'OPEN')
-                    Pill(
-                      label: s('job.status_open'),
-                      color: AppColors.success,
-                      dense: true,
                     ),
-                  const SizedBox(height: 4),
-                  StatCounters(
-                    viewCount: job.viewCount,
-                    likeCount: job.likeCount,
-                    size: 11,
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    if (job.price != null && job.price! > 0)
+                      MoneyText.sum(
+                        job.price,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: context.primaryText,
+                          fontSize: AppFontSize.caption,
+                        ),
+                      )
+                    else if (job.status == 'OPEN')
+                      Pill(
+                        label: s('job.status_open'),
+                        color: AppColors.success,
+                        dense: true,
+                      ),
+                    // Ish turi va hudud — kartada faqat sarlavha va narx qolib,
+                    // pastda bo'sh joy bo'lardi.
+                    if (_meta(job).isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        _meta(job),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AppFontSize.caption,
+                          color: context.muted,
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    StatCounters(
+                      viewCount: job.viewCount,
+                      likeCount: job.likeCount,
+                      size: 11,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -147,6 +162,11 @@ class JobGridCard extends ConsumerWidget {
     );
   }
 }
+
+String _meta(Job job) => [
+  if ((job.skillTypeName ?? '').isNotEmpty) job.skillTypeName!,
+  if (job.locationName.isNotEmpty) job.locationName,
+].join(' · ');
 
 class JobCard extends ConsumerWidget {
   const JobCard({super.key, required this.job});

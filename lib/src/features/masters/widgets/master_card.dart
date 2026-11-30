@@ -248,82 +248,85 @@ class MasterGridCard extends ConsumerWidget {
                   ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    master.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppFontSize.footnote,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    master.primarySkill,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: context.primaryText,
-                      fontSize: AppFontSize.caption,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      Pill(
-                        label: master.isFree
-                            ? s('master.free_now')
-                            : s('master.busy'),
-                        color: master.isFree
-                            ? AppColors.success
-                            : context.muted,
-                        dense: true,
-                      ),
-                      if (master.workType.isTeam)
-                        Pill(
-                          label: s('master.team'),
-                          icon: CupertinoIcons.person_2_fill,
-                          dense: true,
-                        ),
-                    ],
-                  ),
-                  if ((master.salary ?? 0) > 0 || master.experience > 0) ...[
-                    const SizedBox(height: 4),
+            // Kontent qolgan balandlikni egallaydi, statistika pastda —
+            // kartalar bir xil chiziqda tugaydi (ichida bo'sh "tirqish" yo'q).
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      [
-                        if ((master.salary ?? 0) > 0)
-                          servicePriceOf(
-                            master.salary!,
-                            master.currency,
-                            ref.watch(settingsProvider),
-                          ),
-                        if (master.experience > 0)
-                          s.count('master.years', master.experience),
-                      ].join(' · '),
+                      master.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppFontSize.footnote,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      master.primarySkill,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppFontSize.caption,
-                        fontWeight: FontWeight.w600,
                         color: context.primaryText,
+                        fontSize: AppFontSize.caption,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        Pill(
+                          label: master.isFree
+                              ? s('master.free_now')
+                              : s('master.busy'),
+                          color: master.isFree
+                              ? AppColors.success
+                              : context.muted,
+                          dense: true,
+                        ),
+                        if (master.workType.isTeam)
+                          Pill(
+                            label: s('master.team'),
+                            icon: CupertinoIcons.person_2_fill,
+                            dense: true,
+                          ),
+                      ],
+                    ),
+                    if ((master.salary ?? 0) > 0 || master.experience > 0) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          if ((master.salary ?? 0) > 0)
+                            servicePriceOf(
+                              master.salary!,
+                              master.currency,
+                              ref.watch(settingsProvider),
+                            ),
+                          if (master.experience > 0)
+                            s.count('master.years', master.experience),
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AppFontSize.caption,
+                          fontWeight: FontWeight.w600,
+                          color: context.primaryText,
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    StatCounters(
+                      viewCount: master.viewCount,
+                      likeCount: master.likeCount,
+                      size: 11,
+                    ),
                   ],
-                  const SizedBox(height: 4),
-                  StatCounters(
-                    viewCount: master.viewCount,
-                    likeCount: master.likeCount,
-                    size: 11,
-                  ),
-                ],
+                ),
               ),
             ),
           ],
