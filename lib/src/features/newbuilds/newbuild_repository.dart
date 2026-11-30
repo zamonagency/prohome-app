@@ -83,6 +83,7 @@ final projectRoomsProvider = FutureProvider.autoDispose
     .family<List<B2CRoom>, int>((ref, projectId) async {
       final page = await ref
           .watch(newBuildRepositoryProvider)
-          .rooms(projectId: projectId, limit: 10);
+          // Faqat sotuvdagilar — "Band" xonadonlar xaridorga foydasiz.
+          .rooms(projectId: projectId, status: 'EMPTY', limit: 10);
       return page.items;
     });
