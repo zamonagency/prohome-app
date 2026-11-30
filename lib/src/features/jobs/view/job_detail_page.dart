@@ -338,22 +338,25 @@ class JobDetailPage extends ConsumerWidget {
             child: Row(
               children: [
                 // Ish beruvchiga yozish (ilgari faqat qo'ng'iroq bor edi).
-                SizedBox(
-                  width: 50,
-                  height: 50,
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    color: context.groupedFill,
-                    borderRadius: BorderRadius.circular(14),
-                    onPressed: () => _openJobChat(context, ref, job),
-                    child: const Icon(
-                      CupertinoIcons.chat_bubble_2_fill,
-                      color: AppColors.primary,
-                      size: 22,
+                // Backend: chat faqat OPEN holatdagi ish uchun ochiladi.
+                if (job.status == 'OPEN') ...[
+                  SizedBox(
+                    width: 50,
+                    height: 50,
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      color: context.groupedFill,
+                      borderRadius: BorderRadius.circular(14),
+                      onPressed: () => _openJobChat(context, ref, job),
+                      child: const Icon(
+                        CupertinoIcons.chat_bubble_2_fill,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: SizedBox(
                     height: 50,
