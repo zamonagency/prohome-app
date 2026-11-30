@@ -103,11 +103,15 @@ class AuthController extends StateNotifier<AuthState> {
     await _ref
         .read(tokenStorageProvider)
         .save(access: result.accessToken, refresh: result.refreshToken);
-    AppUser? user = result.user;
-    if (user == null) {
-      try {
-        user = await _repo.me();
-      } catch (_) {
+    // Login javobidagi `user` da `master` yo'q — masterId bo'sh qolib, o'z
+    // usta profiliga "Yozish" chiqardi, chatlarda o'z ismi ko'rinardi.
+    // Shuning uchun to'liq profil har doim /users/me dan olinadi.
+    AppUser? user;
+    try {
+      user = await _repo.me();
+    } catch (_) {
+      user = result.user;
+      if (user == null) {
         await _ref.read(tokenStorageProvider).clear();
         rethrow;
       }

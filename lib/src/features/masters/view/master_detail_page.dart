@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
+import '../../../common/models/user.dart';
 import '../../../common/widgets/app_back_button.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../common/widgets/common.dart';
@@ -51,9 +52,7 @@ class MasterDetailPage extends ConsumerWidget {
 
     final me = ref.watch(currentUserProvider);
     final isOwner = async.maybeWhen(
-      data: (m) =>
-          me?.masterId == m.id ||
-          ((me?.phone?.isNotEmpty ?? false) && me?.phone == m.phone),
+      data: (m) => isMasterOwner(me, m),
       orElse: () => false,
     );
 
@@ -139,9 +138,7 @@ class _Body extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final me = ref.watch(currentUserProvider);
-    final isOwner =
-        me?.masterId == master.id ||
-        ((me?.phone?.isNotEmpty ?? false) && me?.phone == master.phone);
+    final isOwner = isMasterOwner(me, master);
 
     return RefreshableListView(
       onRefresh: () async {
@@ -706,7 +703,10 @@ class _ActionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(currentUserProvider);
-    if (me?.masterId != null && me!.masterId == master.id) {
+    // Sarlavha va kontent bilan bir xil qoida: `/users/me` da masterId
+    // bo'lmasa ham telefon bo'yicha egasi aniqlanadi (aks holda o'z
+    // profiliga "Yozish"/"Qo'ng'iroq" chiqardi).
+    if (isMasterOwner(me, master)) {
       return OwnerBoostBar(
         target: BoostTarget.master,
         entityId: master.id,
@@ -781,3 +781,9 @@ class _ActionBar extends ConsumerWidget {
     );
   }
 }
+
+/// Usta profili egasimi: `masterId` yoki (bo'lmasa) telefon raqami bo'yicha.
+bool isMasterOwner(AppUser? me, Master m) =>
+    me != null &&
+    (me.masterId == m.id ||
+        ((me.phone?.isNotEmpty ?? false) && me.phone == m.phone));

@@ -383,15 +383,17 @@ class _ActionIcons extends ConsumerWidget {
             () => openTelegram(context, item.contactPhone),
           ),
         ],
-        _btn(
-          context,
-          CupertinoIcons.share,
-          context.muted,
-          () => shareText(
-            '${item.title}\n${priceOf(item.price, item.currency, ref.read(settingsProvider))}\n'
-            '${Env.webBaseUrl}/real-estates/${item.id}',
+        // Moderatsiyadagi/yopilgan e'lon havolasini boshqalar ocholmaydi.
+        if (item.status == 'ACTIVE')
+          _btn(
+            context,
+            CupertinoIcons.share,
+            context.muted,
+            () => shareText(
+              '${item.title}\n${priceOf(item.price, item.currency, ref.read(settingsProvider))}\n'
+              '${Env.webBaseUrl}/real-estates/${item.id}',
+            ),
           ),
-        ),
       ],
     );
   }
