@@ -25,7 +25,8 @@ class ChatRepository {
   Future<Paginated<Chat>> myChats({int page = 1, int limit = 20}) async {
     final res = await _api.get(
       '/chats/my',
-      query: {'page': page, 'limit': limit},
+      // E'lon va ish bo'yicha suhbatlar ham (backend 30.11).
+      query: {'page': page, 'limit': limit, 'includeListingChats': true},
     );
     return Paginated.parse(res, Chat.fromJson);
   }

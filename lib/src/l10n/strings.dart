@@ -1602,6 +1602,11 @@ class AppStrings {
       AppLang.ru: 'Неверный или просроченный код. Введите ещё раз.',
       AppLang.en: 'Wrong or expired code. Please try again.',
     },
+    'master.rate_need_contact': {
+      AppLang.uz: 'Baho berish uchun avval usta bilan chatda yozishing.',
+      AppLang.ru: 'Чтобы оценить мастера, сначала напишите ему в чате.',
+      AppLang.en: 'To rate this master, message them in chat first.',
+    },
     'master.report': {
       AppLang.uz: 'Shikoyat qilish',
       AppLang.ru: 'Пожаловаться',

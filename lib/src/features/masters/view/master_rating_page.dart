@@ -71,10 +71,27 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
           ),
         );
       }
-    } catch (e) {
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      // Backend 30.11: baho faqat usta bilan yozishgan foydalanuvchidan.
+      unawaited(
+        showAppErrorDialog(
+          context,
+          e.statusCode == 403
+              ? widget.ref.read(stringsProvider)('master.rate_need_contact')
+              : e.message,
+        ),
+      );
+    } catch (_) {
       if (mounted) {
         setState(() => _submitting = false);
-        unawaited(showAppErrorDialog(context, e.toString()));
+        unawaited(
+          showAppErrorDialog(
+            context,
+            widget.ref.read(stringsProvider)('common.error'),
+          ),
+        );
       }
     }
   }
@@ -233,3 +250,4 @@ class _MasterRatingPageState extends State<MasterRatingPage> {
     );
   }
 }
+

@@ -269,6 +269,35 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                       ),
                                   ],
                                 ),
+                                // Suhbat qaysi e'lon/ish haqida (backend 30.11).
+                                if ((c.listingTitle ?? '').isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          c.jobId != null
+                                              ? CupertinoIcons.briefcase_fill
+                                              : CupertinoIcons.house_fill,
+                                          size: 12,
+                                          color: AppColors.primary,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Expanded(
+                                          child: Text(
+                                            c.listingTitle!,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: AppFontSize.caption,
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 const SizedBox(height: 3),
                                 Row(
                                   children: [
@@ -282,17 +311,52 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: AppFontSize.footnote,
-                                          color: context.muted,
+                                          color: c.unreadCount > 0
+                                              ? context.colors.onSurface
+                                              : context.muted,
+                                          fontWeight: c.unreadCount > 0
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
                                           letterSpacing: -0.2,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    const Icon(
-                                      CupertinoIcons.chevron_right,
-                                      size: 13,
-                                      color: CupertinoColors.systemGrey3,
-                                    ),
+                                    // O'qilmaganlar soni — iOS Messages kabi
+                                    // yashil "badge", bo'lmasa chevron.
+                                    if (c.unreadCount > 0)
+                                      Container(
+                                        constraints: const BoxConstraints(
+                                          minWidth: 20,
+                                        ),
+                                        height: 20,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                        ),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          c.unreadCount > 99
+                                              ? '99+'
+                                              : '${c.unreadCount}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: AppFontSize.caption,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      const Icon(
+                                        CupertinoIcons.chevron_right,
+                                        size: 13,
+                                        color: CupertinoColors.systemGrey3,
+                                      ),
                                   ],
                                 ),
                               ],

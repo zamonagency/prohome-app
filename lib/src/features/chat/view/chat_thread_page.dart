@@ -635,14 +635,32 @@ class _Bubble extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 2),
-            Text(
-              formatTime(message.createdAt),
-              style: TextStyle(
-                fontSize: AppFontSize.micro,
-                color: mine
-                    ? Colors.white.withValues(alpha: 0.75)
-                    : CupertinoColors.systemGrey,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  formatTime(message.createdAt),
+                  style: TextStyle(
+                    fontSize: AppFontSize.micro,
+                    color: mine
+                        ? Colors.white.withValues(alpha: 0.75)
+                        : CupertinoColors.systemGrey,
+                  ),
+                ),
+                // O'z xabarim: ✓ yuborildi, ✓✓ o'qildi (backend 30.11).
+                if (mine) ...[
+                  const SizedBox(width: 3),
+                  Icon(
+                    message.isRead
+                        ? Icons.done_all_rounded
+                        : Icons.done_rounded,
+                    size: 13,
+                    color: Colors.white.withValues(
+                      alpha: message.isRead ? 0.95 : 0.6,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ),

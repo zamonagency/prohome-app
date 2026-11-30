@@ -13,7 +13,8 @@ class ChatMessage {
     content: j['content']?.toString(),
     fileUrl: j['fileUrl']?.toString(),
     fileType: asString(j['fileType'], 'TEXT'),
-    isRead: asBool(j['isRead']),
+    // readAt (backend 30.11) yoki eski isRead.
+    isRead: asBool(j['isRead']) || (j['readAt'] != null),
     createdAt: j['createdAt']?.toString(),
   );
   const ChatMessage({
@@ -71,6 +72,17 @@ class Chat {
           : null,
       lastMessage: last,
       createdAt: j['createdAt']?.toString(),
+      realEstateId: asInt(j['realEstateId']),
+      jobId: asInt(j['jobId']),
+      unreadCount: asInt(j['unreadCount']) ?? 0,
+      listingOwnerId: asInt(j['listingOwnerId']),
+      listingOwner: j['listingOwner'] is Map
+          ? AppUser.fromJson(Map<String, dynamic>.from(j['listingOwner']))
+          : null,
+      listingTitle:
+          ((j['job'] is Map ? j['job']['title'] : null) ??
+                  (j['realEstate'] is Map ? j['realEstate']['title'] : null))
+              ?.toString(),
     );
   }
   const Chat({
@@ -81,6 +93,12 @@ class Chat {
     this.user,
     this.lastMessage,
     this.createdAt,
+    this.realEstateId,
+    this.jobId,
+    this.unreadCount = 0,
+    this.listingOwnerId,
+    this.listingOwner,
+    this.listingTitle,
   });
 
   final int id;
@@ -91,6 +109,17 @@ class Chat {
   final ChatMessage? lastMessage;
   final String? createdAt;
 
+  /// E'lon yoki ish bo'yicha suhbat (backend 30.11). Bunda masterId yo'q,
+  /// suhbatdosh — e'lon/ish egasi ([listingOwner]).
+  final int? realEstateId;
+  final int? jobId;
+  final int unreadCount;
+  final int? listingOwnerId;
+  final AppUser? listingOwner;
+  final String? listingTitle;
+
+  bool get isListingChat => realEstateId != null || jobId != null;
+
   String get title => master?.name ?? user?.fullName ?? 'Suhbat';
   String get avatar => mediaUrl(master?.profileImg ?? master?.user?.profileImg);
 
@@ -99,10 +128,23 @@ class Chat {
 
   bool isSelf(AppUser? me) => me != null && _iAmMaster(me) && userId == me.id;
 
-  String titleFor(AppUser? me) => _iAmMaster(me)
-      ? ((user?.fullName ?? '').trim().isNotEmpty ? user!.fullName : title)
-      : title;
+  String titleFor(AppUser? me) {
+    if (isListingChat) {
+      final iOwn = me != null && me.id == listingOwnerId;
+      final other = iOwn ? user : listingOwner;
+      final name = (other?.fullName ?? '').trim();
+      return name.isNotEmpty ? name : (listingTitle ?? 'Suhbat');
+    }
+    return _iAmMaster(me)
+        ? ((user?.fullName ?? '').trim().isNotEmpty ? user!.fullName : title)
+        : title;
+  }
 
-  String avatarFor(AppUser? me) =>
-      _iAmMaster(me) ? mediaUrl(user?.profileImg) : avatar;
+  String avatarFor(AppUser? me) {
+    if (isListingChat) {
+      final iOwn = me != null && me.id == listingOwnerId;
+      return mediaUrl((iOwn ? user : listingOwner)?.profileImg);
+    }
+    return _iAmMaster(me) ? mediaUrl(user?.profileImg) : avatar;
+  }
 }
