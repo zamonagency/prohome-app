@@ -80,12 +80,22 @@ class B2CRoom {
       block: (j['block'] ?? j['dom'] ?? dom['name'])?.toString(),
       images: imgs,
       description: (j['description'] ?? j['desc'])?.toString(),
-      phoneNumber: (j['phoneNumber'] ?? company['phoneNumber'])?.toString(),
+      // Backend 30.11: contactPhone — qo'ng'iroq uchun asosiy raqam
+      // (B2C kompaniya telefoni, bo'lmasa B2B).
+      phoneNumber:
+          (company['contactPhone'] ??
+                  j['phoneNumber'] ??
+                  company['phoneNumber'])
+              ?.toString(),
       companyName: company['name']?.toString(),
       completionDate:
           (j['constructionEndDate'] ?? project['constructionEndDate'])
               ?.toString(),
-      companyId: asInt(company['id']) ?? asInt(j['companyId']),
+      // B2C kompaniya sahifasi uchun b2cCompanyId (B2B id 128 ≠ B2C id 4).
+      companyId:
+          asInt(company['b2cCompanyId']) ??
+          asInt(company['id']) ??
+          asInt(j['companyId']),
       projectId: asInt(project['id']) ?? asInt(j['projectId']),
     );
   }

@@ -120,6 +120,7 @@ class JobGridCard extends ConsumerWidget {
                     if (job.price != null && job.price! > 0)
                       MoneyText.sum(
                         job.price,
+                        currency: job.currency,
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: context.primaryText,
@@ -261,6 +262,7 @@ class JobCard extends ConsumerWidget {
                     flex: 2,
                     child: MoneyText.sum(
                       job.price,
+                      currency: job.currency,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: context.primaryText,

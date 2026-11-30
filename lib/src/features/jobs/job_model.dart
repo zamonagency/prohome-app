@@ -13,6 +13,8 @@ class Job {
       title: asString(j['title']),
       description: asString(j['description']),
       price: asDouble(j['price']),
+      currency: asString(j['currency'], 'UZS').toUpperCase(),
+      employerName: (j['employerName'] as String?)?.trim(),
       contactPhone: asString(j['contactPhone']),
       status: asString(j['status'], 'OPEN'),
       viewCount: asInt(j['viewCount']) ?? 0,
@@ -45,6 +47,8 @@ class Job {
     required this.title,
     this.description = '',
     this.price,
+    this.currency = 'UZS',
+    this.employerName,
     this.contactPhone = '',
     this.status = 'OPEN',
     this.viewCount = 0,
@@ -65,6 +69,12 @@ class Job {
   final String title;
   final String description;
   final num? price;
+
+  /// Byudjet valyutasi (backend 30.11): UZS yoki USD.
+  final String currency;
+
+  /// Ish beruvchi ismi (backend 30.11).
+  final String? employerName;
   final String contactPhone;
   final String status;
   final int viewCount;

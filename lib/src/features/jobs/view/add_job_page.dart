@@ -51,6 +51,9 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
   SkillType? _skillType;
   final Set<int> _skillIds = {};
   bool _remote = false;
+
+  /// Byudjet valyutasi (backend 30.11: UZS | USD, standart UZS).
+  String _currency = 'UZS';
   int? _locationId;
   String? _locationName;
   LatLng? _point;
@@ -251,6 +254,7 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
           'skillTypeId': _skillType!.id,
           if (_skillIds.isNotEmpty) 'skillIds': _skillIds.toList(),
           if (price != null && price > 0) 'price': price,
+          if (price != null && price > 0) 'currency': _currency,
           'isRemote': _remote,
           if (!_remote) ...{
             'locationId': _locationId,
@@ -571,10 +575,38 @@ class _AddJobPageState extends ConsumerState<AddJobPage> with FieldErrors {
                     SkillPickerPlaceholder(s: s),
                 ]),
                 _card([
+                  SizedBox(
+                    width: double.infinity,
+                    child: CupertinoSlidingSegmentedControl<String>(
+                      groupValue: _currency,
+                      thumbColor: AppColors.primary,
+                      onValueChanged: (v) {
+                        if (v != null) setState(() => _currency = v);
+                      },
+                      children: {
+                        for (final (k, label) in [
+                          ('UZS', s('common.sum')),
+                          ('USD', r'USD ($)'),
+                        ])
+                          k: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              label,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: k == _currency ? Colors.white : null,
+                              ),
+                            ),
+                          ),
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   _field(
                     _price,
-                    // Server byudjetni so'mda saqlaydi — valyuta noma'lum edi.
-                    s('job.budget_sum'),
+                    _currency == 'USD'
+                        ? '${s('job.budget')} (USD)'
+                        : s('job.budget_sum'),
                     hint: s('job.negotiable'),
                     helper: s('jobs.budget_hint'),
                     keyboard: TextInputType.number,

@@ -24,6 +24,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
 import '../../../core/utils/formatters.dart';
 import '../../auth/auth_controller.dart';
+import '../../chat/chat_repository.dart';
 import '../../favorites/favorites_controller.dart';
 import '../../wallet/view/wallet_sheets.dart';
 import '../../wallet/wallet_model.dart';
@@ -120,6 +121,32 @@ class JobDetailPage extends ConsumerWidget {
                     Pill(label: job.locationName, color: context.muted),
                 ],
               ),
+              // Ish beruvchi (backend 30.11: employerName).
+              if (job.employerName?.isNotEmpty ?? false) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.person_crop_circle_fill,
+                      size: 18,
+                      color: context.muted,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${s('job.employer')}: ',
+                      style: TextStyle(color: context.muted),
+                    ),
+                    Flexible(
+                      child: Text(
+                        job.employerName!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 16),
 
               Container(
@@ -151,6 +178,7 @@ class JobDetailPage extends ConsumerWidget {
                     if (job.price != null && job.price! > 0)
                       MoneyText.sum(
                         job.price,
+                        currency: job.currency,
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: AppFontSize.callout,
@@ -307,41 +335,64 @@ class JobDetailPage extends ConsumerWidget {
               ),
             ),
             padding: EdgeInsets.fromLTRB(16, 12, 16, context.bottomBarPadding),
-            child: SizedBox(
-              height: 50,
-              child: CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(14),
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  dialPhone(context, job.contactPhone);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      CupertinoIcons.phone_fill,
-                      color: Colors.white,
-                      size: 18,
+            child: Row(
+              children: [
+                // Ish beruvchiga yozish (ilgari faqat qo'ng'iroq bor edi).
+                SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    color: context.groupedFill,
+                    borderRadius: BorderRadius.circular(14),
+                    onPressed: () => _openJobChat(context, ref, job),
+                    child: const Icon(
+                      CupertinoIcons.chat_bubble_2_fill,
+                      color: AppColors.primary,
+                      size: 22,
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '${s('job.respond')} · ${job.contactPhone}',
-                          style: const TextStyle(
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 50,
+                    child: CupertinoButton(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(14),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        dialPhone(context, job.contactPhone);
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            CupertinoIcons.phone_fill,
                             color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: AppFontSize.body,
+                            size: 18,
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${s('job.respond')} · ${job.contactPhone}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: AppFontSize.body,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           );
         },
@@ -593,5 +644,24 @@ class _OwnerPhotosState extends ConsumerState<_OwnerPhotos> {
         ),
       ],
     );
+  }
+}
+
+Future<void> _openJobChat(BuildContext context, WidgetRef ref, Job job) async {
+  unawaited(HapticFeedback.lightImpact());
+  if (!await ensureAuth(context, ref)) return;
+  try {
+    final chat = await ref.read(chatRepositoryProvider).startForJob(job.id);
+    if (!context.mounted) return;
+    final title = (job.employerName?.isNotEmpty ?? false)
+        ? job.employerName!
+        : job.title;
+    unawaited(
+      context.push(
+        '${Routes.chat(chat.id)}?title=${Uri.encodeComponent(title)}',
+      ),
+    );
+  } on ApiException catch (e) {
+    if (context.mounted) unawaited(showAppErrorDialog(context, e.message));
   }
 }

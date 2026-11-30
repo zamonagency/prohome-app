@@ -2105,6 +2105,11 @@ class AppStrings {
       AppLang.ru: 'Бюджет (сум)',
       AppLang.en: 'Budget (UZS)',
     },
+    'job.employer': {
+      AppLang.uz: 'Ish beruvchi',
+      AppLang.ru: 'Заказчик',
+      AppLang.en: 'Employer',
+    },
     'job.budget': {
       AppLang.uz: 'Byudjet',
       AppLang.ru: 'Бюджет',

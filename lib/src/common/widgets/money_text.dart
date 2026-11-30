@@ -7,23 +7,32 @@ import '../../core/utils/formatters.dart';
 class MoneyText extends ConsumerWidget {
   const MoneyText(this.value, {super.key, this.style})
     : inUzs = false,
-      keepSum = false;
+      keepSum = false,
+      currency = 'UZS';
 
   const MoneyText.uzs(this.value, {super.key, this.style})
     : inUzs = true,
-      keepSum = false;
+      keepSum = false,
+      currency = 'UZS';
 
   /// Xizmat haqi (ish byudjeti) — so'mda qoldiriladi, dollarga
   /// aylantirilmaydi: 55 555 so'm "$4" bo'lib ko'rinardi.
-  const MoneyText.sum(this.value, {super.key, this.style})
-    : inUzs = true,
-      keepSum = true;
+  const MoneyText.sum(
+    this.value, {
+    super.key,
+    this.style,
+    this.currency = 'UZS',
+  }) : inUzs = true,
+       keepSum = true;
 
   final dynamic value;
   final TextStyle? style;
 
   final bool inUzs;
   final bool keepSum;
+
+  /// [MoneyText.sum] uchun: xizmat haqi qaysi valyutada kiritilgan.
+  final String currency;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +41,7 @@ class MoneyText extends ConsumerWidget {
     final n = value is num ? value as num : num.tryParse('$value');
     if (keepSum && n != null) {
       return Text(
-        sumOf(n, s),
+        servicePriceOf(n, currency, s),
         style: style,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

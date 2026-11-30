@@ -16,6 +16,12 @@ class ChatRepository {
     return Chat.fromJson(unwrap(res));
   }
 
+  /// Ish e'loni egasi bilan suhbat (backend 30.11: `POST /chats {jobId}`).
+  Future<Chat> startForJob(int jobId) async {
+    final res = await _api.post('/chats', body: {'jobId': jobId});
+    return Chat.fromJson(unwrap(res));
+  }
+
   Future<Paginated<Chat>> myChats({int page = 1, int limit = 20}) async {
     final res = await _api.get(
       '/chats/my',
