@@ -94,19 +94,19 @@ String capitalizeWords(String v) => v
     .join(' ');
 
 const _entityNames = {
-  'JOB': 'Ish e’loni',
-  'REAL_ESTATE': 'Ko‘chmas mulk e’loni',
-  'MASTER': 'Usta profili',
-  'MASTER_PROFILE': 'Usta profili',
+  'JOB': ('Ish e’loni', 'Заказ', 'Job post'),
+  'REAL_ESTATE': ('Ko‘chmas mulk e’loni', 'Объявление', 'Listing'),
+  'MASTER': ('Usta profili', 'Профиль мастера', 'Master profile'),
+  'MASTER_PROFILE': ('Usta profili', 'Профиль мастера', 'Master profile'),
 };
 
 /// Hamyon tarixidagi texnik yozuvlarni odam o'qiydigan ko'rinishga keltiradi:
 /// `JOB #1 — 7 kunga boost` → `Ish e’loni №1 — 7 kun TOPda`,
 /// `Top-up tasdiqlandi (so'rov #12)` → `To‘lov tasdiqlandi`.
-String cleanServerText(String v) => v
+String cleanServerText(String v, [AppLang lang = AppLang.uz]) => v
     .replaceAllMapped(
       RegExp(r'\b(JOB|REAL_ESTATE|MASTER_PROFILE|MASTER)\s*#(\d+)'),
-      (m) => '${_entityNames[m[1]]} №${m[2]}',
+      (m) => '${_entityName(m[1]!, lang)} №${m[2]}',
     )
     .replaceAllMapped(
       RegExp(r'(\d+)\s*kunga\s+boost', caseSensitive: false),
@@ -136,4 +136,14 @@ String formatPhoneDisplay(String raw) {
         '${d.substring(8, 10)} ${d.substring(10)}';
   }
   return raw;
+}
+
+String _entityName(String key, AppLang lang) {
+  final n = _entityNames[key];
+  if (n == null) return key;
+  return switch (lang) {
+    AppLang.ru => n.$2,
+    AppLang.en => n.$3,
+    AppLang.uz => n.$1,
+  };
 }

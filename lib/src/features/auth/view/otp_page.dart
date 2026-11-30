@@ -11,7 +11,6 @@ import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../l10n/strings.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
 import 'auth_widgets.dart';
@@ -73,11 +72,7 @@ class _OtpPageState extends ConsumerState<OtpPage> with FieldErrors {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(switch (ref.read(stringsProvider).lang) {
-              AppLang.ru => 'Новый код отправлен',
-              AppLang.en => 'New code sent',
-              AppLang.uz => 'Yangi tasdiqlash kodi yuborildi',
-            }),
+            content: Text(ref.read(stringsProvider)('auth.otp_resent')),
           ),
         );
       }

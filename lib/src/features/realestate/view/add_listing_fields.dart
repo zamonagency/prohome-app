@@ -118,7 +118,7 @@ extension _AddListingFields on _AddListingPageState {
             children: options
                 .map(
                   (o) => AppleFilterChip(
-                    label: o,
+                    label: amenityLabel(o, ref.read(stringsProvider).lang),
                     selected: value == o,
                     onTap: () => onChanged(value == o ? null : o),
                   ),

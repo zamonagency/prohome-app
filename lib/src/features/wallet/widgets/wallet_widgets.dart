@@ -141,7 +141,7 @@ class WalletTxTile extends ConsumerWidget {
         children: [
           if ((tx.description ?? '').isNotEmpty)
             Text(
-              cleanServerText(tx.description!),
+              cleanServerText(tx.description!, s.lang),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

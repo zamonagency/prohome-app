@@ -1,5 +1,7 @@
 library;
 
+import '../../../l10n/strings.dart';
+
 class AmenityOption {
   const AmenityOption(this.value, this.icon);
   final String value;
@@ -22,6 +24,65 @@ const waterOptions = ['Yo‘q', 'Markaziy', 'Quduq', 'Doimiy'];
 const electricityOptions = ['Yo‘q', 'Markaziy', 'Quyosh batareyalik'];
 const parkingOptions = ['Yer usti', 'Yer osti', 'Yo‘q'];
 const buildingTypeOptions = ['Panel', 'G‘isht', 'Monolit', 'Blok'];
+
+/// Qulayliklar qiymati serverga o'zbekcha matn sifatida ketadi (avtomatik
+/// tavsif ham shundan tuziladi) — ekranda esa tanlangan tilda ko'rsatamiz.
+const _amenityRu = {
+  'Ta’mirsiz': 'Без ремонта',
+  'Yangi ta’mir': 'Свежий ремонт',
+  'Qora suvoq': 'Черновая отделка',
+  'Oq suvoq': 'Предчистовая отделка',
+  'Evro ta’mir': 'Евроремонт',
+  'Dizayner ta’mir': 'Дизайнерский ремонт',
+  'O‘rtacha': 'Средний',
+  'Yo‘q': 'Нет',
+  'Magistral': 'Магистральный',
+  'Gaz balloni': 'Газовый баллон',
+  'Markaziy': 'Центральное',
+  'Avtonom': 'Автономное',
+  'Elektr': 'Электрическое',
+  'Septik': 'Септик',
+  'Quduq': 'Колодец',
+  'Doimiy': 'Постоянно',
+  'Quyosh batareyalik': 'Солнечные панели',
+  'Yer usti': 'Наземная',
+  'Yer osti': 'Подземная',
+  'Panel': 'Панельный',
+  'G‘isht': 'Кирпичный',
+  'Monolit': 'Монолитный',
+  'Blok': 'Блочный',
+};
+const _amenityEn = {
+  'Ta’mirsiz': 'No renovation',
+  'Yangi ta’mir': 'New renovation',
+  'Qora suvoq': 'Rough finish',
+  'Oq suvoq': 'Pre-finish',
+  'Evro ta’mir': 'Euro renovation',
+  'Dizayner ta’mir': 'Designer renovation',
+  'O‘rtacha': 'Average',
+  'Yo‘q': 'None',
+  'Magistral': 'Mains',
+  'Gaz balloni': 'Gas cylinder',
+  'Markaziy': 'Central',
+  'Avtonom': 'Autonomous',
+  'Elektr': 'Electric',
+  'Septik': 'Septic tank',
+  'Quduq': 'Well',
+  'Doimiy': 'Constant',
+  'Quyosh batareyalik': 'Solar panels',
+  'Yer usti': 'Surface',
+  'Yer osti': 'Underground',
+  'Panel': 'Panel',
+  'G‘isht': 'Brick',
+  'Monolit': 'Monolithic',
+  'Blok': 'Block',
+};
+
+String amenityLabel(String value, AppLang lang) => switch (lang) {
+  AppLang.ru => _amenityRu[value] ?? value,
+  AppLang.en => _amenityEn[value] ?? value,
+  AppLang.uz => value,
+};
 
 class PropertyCategory {
   const PropertyCategory(this.label, this.propertyType, this.key);

@@ -78,7 +78,7 @@ class AppStrings {
       AppLang.en: 'Keep editing',
     },
     'master.rating_comment_hint': {
-      AppLang.uz: 'Fikringiz, tavsiya yoki izohingizni yozing (ixtiyoriy)...',
+      AppLang.uz: 'Fikringiz, tavsiya yoki izohingizni yozing (ixtiyoriy)…',
       AppLang.ru: 'Ваш отзыв, рекомендация или комментарий (необязательно)...',
       AppLang.en: 'Your feedback, tips or comment (optional)...',
     },
@@ -93,7 +93,7 @@ class AppStrings {
       AppLang.en: 'Attach photo',
     },
     'map.pick_point_hint': {
-      AppLang.uz: 'Xaritani surib, uyning aniq joyini belgining',
+      AppLang.uz: 'Xaritani surib, aniq joyni belgilang',
       AppLang.ru: 'Передвиньте карту и отметьте точное место',
       AppLang.en: 'Move the map to mark the exact spot',
     },
@@ -367,7 +367,7 @@ class AppStrings {
     'estate.fact_plot': {
       AppLang.uz: 'sotix',
       AppLang.ru: 'соток',
-      AppLang.en: 'sotix',
+      AppLang.en: 'ares',
     },
     'master.price': {
       AppLang.uz: 'Xizmat narxi',
@@ -434,7 +434,7 @@ class AppStrings {
     },
     'support.topics': {
       AppLang.uz:
-          'E’lon joylash|Hisobga kirish|Hamyon va coin|Usta profili|Shikoyat|Taklif',
+          'E’lon joylash|Hisobga kirish|Hamyon va tangalar|Usta profili|Shikoyat|Taklif',
       AppLang.ru:
           'Размещение объявления|Вход в аккаунт|Кошелёк и монеты|Профиль мастера|Жалоба|Предложение',
       AppLang.en:
@@ -692,7 +692,7 @@ class AppStrings {
           'Agree on a safe deal with the employer: confirm the scope of work, deadline and payment terms in advance.',
     },
     'wallet.no_data': {
-      AppLang.uz: 'Hamyon maʼlumotlari topilmadi',
+      AppLang.uz: 'Hamyon ma’lumotlari topilmadi',
       AppLang.ru: 'Данные кошелька не найдены',
       AppLang.en: 'Wallet data not found',
     },
@@ -821,9 +821,9 @@ class AppStrings {
     },
     'cat.dacha': {AppLang.uz: 'Dacha', AppLang.ru: 'Дача', AppLang.en: 'Dacha'},
     'cat.daily': {
-      AppLang.uz: 'Mehmonxona',
-      AppLang.ru: 'Гостиница',
-      AppLang.en: 'Guesthouse',
+      AppLang.uz: 'Sutkalik',
+      AppLang.ru: 'Посуточно',
+      AppLang.en: 'Daily rent',
     },
     'cat.land': {
       // Bosh sahifa ikonkasi ostida "Yer uchastkasi" kesilib qolardi.
@@ -837,7 +837,7 @@ class AppStrings {
       AppLang.en: 'Office',
     },
     'cat.retail': {
-      AppLang.uz: 'Savdo joyi',
+      AppLang.uz: 'Savdo maydoni',
       AppLang.ru: 'Торговое помещение',
       AppLang.en: 'Retail space',
     },
@@ -871,7 +871,7 @@ class AppStrings {
       AppLang.en: 'Write your question, administrators will reply.',
     },
     'support.hint': {
-      AppLang.uz: 'Xabar yozing...',
+      AppLang.uz: 'Xabar yozing…',
       AppLang.ru: 'Напишите сообщение...',
       AppLang.en: 'Write a message...',
     },
@@ -886,7 +886,7 @@ class AppStrings {
       AppLang.en: 'Rate the master',
     },
     'master.rate_thanks': {
-      AppLang.uz: 'Bahoyingiz qabul qilindi! Rahmat.',
+      AppLang.uz: 'Bahoingiz qabul qilindi. Rahmat!',
       AppLang.ru: 'Ваша оценка принята! Спасибо.',
       AppLang.en: 'Your rating was accepted! Thank you.',
     },
@@ -911,7 +911,7 @@ class AppStrings {
       AppLang.en: 'Success',
     },
     'common.not_found': {
-      AppLang.uz: 'Maʼlumot topilmadi',
+      AppLang.uz: 'Ma’lumot topilmadi',
       AppLang.ru: 'Не найдено',
       AppLang.en: 'Not found',
     },
@@ -1052,7 +1052,7 @@ class AppStrings {
     },
     'wallet.earn_daily_d': {
       AppLang.uz:
-          'Ilovaga har kuni kiring — har kun bonus, ketma-ketlik o‘sib boradi',
+          'Har kuni ilovaga kiring va bonus oling — ketma-ket kunlar soni oshgan sari bonus ham o‘sadi',
       AppLang.ru: 'Заходите каждый день — бонус и серия растут',
       AppLang.en: 'Open the app every day — bonus and streak grow',
     },
@@ -1326,7 +1326,7 @@ class AppStrings {
       AppLang.en: 'Hello, {name}',
     },
     'home.sec_recommended': {
-      AppLang.uz: 'Siz uchun tavsiya',
+      AppLang.uz: 'Siz uchun tavsiyalar',
       AppLang.ru: 'Рекомендуем вам',
       AppLang.en: 'Recommended for you',
     },
@@ -1381,7 +1381,7 @@ class AppStrings {
       AppLang.en: 'News',
     },
     'home.sec_feed': {
-      AppLang.uz: 'Barcha e‘lonlar',
+      AppLang.uz: 'Barcha e’lonlar',
       AppLang.ru: 'Все объявления',
       AppLang.en: 'All listings',
     },
@@ -1429,7 +1429,7 @@ class AppStrings {
       AppLang.en: 'Open on map',
     },
     'notif.read_all': {
-      AppLang.uz: 'Hammasini o‘qish',
+      AppLang.uz: 'Hammasi o‘qildi',
       AppLang.ru: 'Прочитать все',
       AppLang.en: 'Read all',
     },
@@ -1597,13 +1597,18 @@ class AppStrings {
       AppLang.ru: 'Напишите причину жалобы',
       AppLang.en: 'Please write the reason',
     },
+    'auth.otp_resent': {
+      AppLang.uz: 'Yangi kod yuborildi',
+      AppLang.ru: 'Новый код отправлен',
+      AppLang.en: 'New code sent',
+    },
     'auth.otp_wrong': {
       AppLang.uz: 'Kod noto‘g‘ri yoki muddati o‘tgan. Qayta kiriting.',
       AppLang.ru: 'Неверный или просроченный код. Введите ещё раз.',
       AppLang.en: 'Wrong or expired code. Please try again.',
     },
     'master.rate_need_contact': {
-      AppLang.uz: 'Baho berish uchun avval usta bilan chatda yozishing.',
+      AppLang.uz: 'Baho berish uchun avval ustaga chatda yozing.',
       AppLang.ru: 'Чтобы оценить мастера, сначала напишите ему в чате.',
       AppLang.en: 'To rate this master, message them in chat first.',
     },
@@ -1858,14 +1863,14 @@ class AppStrings {
       AppLang.en: 'You can boost the listing once it is active (approved).',
     },
     'estate.status_ACTIVE': {
-      AppLang.uz: 'Faol',
-      AppLang.ru: 'Активно',
-      AppLang.en: 'Active',
+      AppLang.uz: 'Qayta faollashtirish',
+      AppLang.ru: 'Снова активировать',
+      AppLang.en: 'Reactivate',
     },
     'estate.status_SOLD': {
-      AppLang.uz: 'Sotilgan / ijaraga berilgan',
-      AppLang.ru: 'Продано / сдано',
-      AppLang.en: 'Sold / rented',
+      AppLang.uz: 'Sotildi / ijaraga berildi deb belgilash',
+      AppLang.ru: 'Отметить как продано / сдано',
+      AppLang.en: 'Mark as sold / rented',
     },
     'estate.status_ARCHIVED': {
       AppLang.uz: 'Arxivga olish',
@@ -1931,9 +1936,9 @@ class AppStrings {
       AppLang.en: 'In review',
     },
     'estate.st_sold': {
-      AppLang.uz: 'Yopilgan',
-      AppLang.ru: 'Закрыто',
-      AppLang.en: 'Closed',
+      AppLang.uz: 'Sotilgan',
+      AppLang.ru: 'Продано',
+      AppLang.en: 'Sold',
     },
     'estate.st_archived': {
       AppLang.uz: 'Arxivda',
@@ -2008,11 +2013,11 @@ class AppStrings {
     },
     'account.remove_others_body': {
       AppLang.uz:
-          '{n} ta boshqa qurilma ro‘yxatdan o‘chiriladi va ularga push xabarlar bormaydi.',
+          '{n} ta boshqa qurilma ro‘yxatdan o‘chiriladi va ularga bildirishnomalar kelmaydi.',
       AppLang.ru:
-          '{n} других устройств будут удалены, push-уведомления на них приходить не будут.',
+          'Остальные устройства ({n}) будут удалены и перестанут получать уведомления.',
       AppLang.en:
-          '{n} other devices will be removed and stop receiving push notifications.',
+          'Other devices ({n}) will be removed and stop receiving notifications.',
     },
     'profile.rate_app': {
       AppLang.uz: 'Ilovani baholash',
@@ -2197,7 +2202,7 @@ class AppStrings {
     },
     'account.blocked_empty': {
       AppLang.uz:
-          'Hech kimni bloklamagansiz. Chatda ⋯ → "Bloklash" orqali bloklash mumkin.',
+          'Hech kimni bloklamagansiz. Chatda ⋯ → «Bloklash» orqali bloklash mumkin.',
       AppLang.ru:
           'Вы никого не блокировали. Заблокировать можно в чате: ⋯ → «Заблокировать».',
       AppLang.en: 'You haven\'t blocked anyone. Block from a chat: ⋯ → Block.',
@@ -2322,7 +2327,7 @@ class AppStrings {
     },
     'master.profile_hidden_hint': {
       AppLang.uz:
-          'Yashirilganda ma’lumotlar o‘chmaydi, faqat ro‘yxat va qidiruvda chiqmaydi',
+          'Yashirilsa ham ma’lumotlar saqlanadi — profil faqat ro‘yxat va qidiruvda ko‘rinmaydi',
       AppLang.ru:
           'Данные не удаляются — профиль просто не показывается в списке и поиске',
       AppLang.en:
@@ -2466,11 +2471,10 @@ class AppStrings {
     },
     'auth.google_failed': {
       AppLang.uz:
-          'Google orqali kirish hozircha ishlamayapti. Iltimos, SMS-kod yoki parol bilan kiring.',
+          'Google orqali kirib bo‘lmadi. Qayta urinib ko‘ring yoki SMS-kod bilan kiring.',
       AppLang.ru:
-          'Вход через Google сейчас недоступен. Войдите по SMS-коду или паролю.',
-      AppLang.en:
-          'Google sign-in is unavailable right now. Please use an SMS code or password.',
+          'Не удалось войти через Google. Попробуйте ещё раз или войдите по SMS-коду.',
+      AppLang.en: 'Couldn’t sign in with Google. Try again or use an SMS code.',
     },
     'auth.google_link_title': {
       AppLang.uz: 'Hisobni bog‘lash',
@@ -2575,12 +2579,12 @@ class AppStrings {
       AppLang.en: 'No account yet?',
     },
     'auth.has_account': {
-      AppLang.uz: 'Akkauntingiz bormi?',
+      AppLang.uz: 'Hisobingiz bormi?',
       AppLang.ru: 'Уже есть аккаунт?',
       AppLang.en: 'Already have an account?',
     },
     'auth.register_subtitle': {
-      AppLang.uz: 'Akkaunt yaratish uchun ma’lumotlaringizni kiriting',
+      AppLang.uz: 'Hisob yaratish uchun ma’lumotlaringizni kiriting',
       AppLang.ru: 'Введите свои данные, чтобы создать аккаунт',
       AppLang.en: 'Enter your details to create an account',
     },
@@ -2600,7 +2604,7 @@ class AppStrings {
       AppLang.en: 'Enter your full phone number',
     },
     'auth.enter_otp_6digits': {
-      AppLang.uz: 'Tasdiqlash kodini 6 ta raqam shaklida kiriting',
+      AppLang.uz: '6 xonali kodni to‘liq kiriting',
       AppLang.ru: 'Введите 6-значный код подтверждения',
       AppLang.en: 'Enter the 6-digit confirmation code',
     },
@@ -2610,7 +2614,7 @@ class AppStrings {
       AppLang.en: 'Enter your name',
     },
     'register_flow.create_account_title': {
-      AppLang.uz: 'Akkaunt yaratish',
+      AppLang.uz: 'Hisob yaratish',
       AppLang.ru: 'Создание аккаунта',
       AppLang.en: 'Create account',
     },
@@ -2654,15 +2658,14 @@ class AppStrings {
       AppLang.en: 'Security',
     },
     'register_flow.security_subtitle': {
-      AppLang.uz:
-          'Akkauntingizni parol bilan himoyalashingiz mumkin (ixtiyoriy)',
+      AppLang.uz: 'Hisobingizni parol bilan himoyalashingiz mumkin (ixtiyoriy)',
       AppLang.ru: 'Вы можете защитить аккаунт паролем (необязательно)',
       AppLang.en: 'You can protect your account with a password (optional)',
     },
     'register_flow.password_hint': {
-      AppLang.uz: 'Parol (kamida 6 ta belgi)',
-      AppLang.ru: 'Пароль (минимум 6 символов)',
-      AppLang.en: 'Password (at least 6 characters)',
+      AppLang.uz: 'Parol (kamida 8 ta belgi)',
+      AppLang.ru: 'Пароль (минимум 8 символов)',
+      AppLang.en: 'Password (at least 8 characters)',
     },
     'auth.guest': {
       AppLang.uz: 'Mehmon',
@@ -2777,7 +2780,7 @@ class AppStrings {
       AppLang.en: 'Notifications',
     },
     'notif.mark_all_read': {
-      AppLang.uz: 'Hammasini o‘qish',
+      AppLang.uz: 'Hammasi o‘qildi',
       AppLang.ru: 'Прочитать все',
       AppLang.en: 'Mark all read',
     },
@@ -3074,7 +3077,7 @@ class AppStrings {
       AppLang.en: 'Select a field',
     },
     'become_master.direction_example': {
-      AppLang.uz: 'Masalan: Santexnika, Mebel, Elektr...',
+      AppLang.uz: 'Masalan: Santexnika, Mebel, Elektr…',
       AppLang.ru: 'Например: Сантехника, Мебель, Электрика...',
       AppLang.en: 'E.g.: Plumbing, Furniture, Electrical...',
     },
@@ -3084,7 +3087,7 @@ class AppStrings {
       AppLang.en: 'Profession field',
     },
     'become_master.search_hint': {
-      AppLang.uz: 'Qidirish...',
+      AppLang.uz: 'Qidirish…',
       AppLang.ru: 'Поиск...',
       AppLang.en: 'Search...',
     },
@@ -3279,7 +3282,7 @@ class AppStrings {
       AppLang.en: 'Amenities',
     },
     'add_listing.repair': {
-      AppLang.uz: 'Ta’mirlash',
+      AppLang.uz: 'Ta’mir holati',
       AppLang.ru: 'Ремонт',
       AppLang.en: 'Renovation',
     },
