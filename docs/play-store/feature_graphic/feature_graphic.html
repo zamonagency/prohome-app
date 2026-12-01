@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1024px;height:500px;overflow:hidden}
+body{font-family:Manrope,system-ui,sans-serif;position:relative;
+ background:radial-gradient(circle at 78% 30%,#1fa874 0%,rgba(31,168,116,0) 45%),
+ radial-gradient(circle at 10% 110%,#0f6b4b 0%,rgba(15,107,75,0) 50%),
+ linear-gradient(135deg,#062a1f 0%,#0a4a35 55%,#0d6a4a 100%);}
+.grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;
+ -webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 60%)}
+.left{position:absolute;left:64px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.logo{width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.logo img{width:50px;height:50px}
+.name{color:#fff;font-weight:800;font-size:30px;letter-spacing:-.5px}
+h1{color:#fff;font-weight:800;font-size:46px;line-height:1.06;letter-spacing:-1.2px}
+h1 span{color:#3ee39c}
+p{color:rgba(255,255,255,.78);font-weight:500;font-size:19px;margin-top:16px}
+.chips{display:flex;gap:10px;margin-top:26px}
+.chip{padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:15px}
+.phone{position:absolute;width:250px;height:445px;border-radius:30px;overflow:hidden;background:#111;border:7px solid #0b0b0b;
+ box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+.phone img{position:absolute;width:338px;left:-51px;top:-162px}
+.p1{left:575px;top:110px;transform:rotate(-7deg)}
+.p2{left:760px;top:52px;transform:rotate(5deg);z-index:2}
+</style></head><body>
+<div class="grid"></div>
+<div class="left">
+ <div class="brand"><div class="logo"><img src="logo.png"></div><div class="name">ProHome</div></div>
+ <h1>Uy-joy, usta va ish —<br><span>hammasi bir joyda</span></h1>
+ <p>Kvartira, hovli, ijara, yangi binolar va ishonchli ustalar</p>
+ <div class="chips"><div class="chip">🏠 Uy-joy</div><div class="chip">🏢 Yangi binolar</div><div class="chip">🛠 Ustalar</div></div>
+</div>
+<div class="phone p1"><img src="06_masters.png"></div>
+<div class="phone p2"><img src="01_home.png"></div>
+</body></html>
