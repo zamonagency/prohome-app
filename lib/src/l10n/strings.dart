@@ -2477,6 +2477,18 @@ class AppStrings {
       AppLang.ru: 'Войти через Google',
       AppLang.en: 'Continue with Google',
     },
+    'auth.apple': {
+      AppLang.uz: 'Apple orqali kirish',
+      AppLang.ru: 'Войти через Apple',
+      AppLang.en: 'Sign in with Apple',
+    },
+    'auth.apple_failed': {
+      AppLang.uz:
+          'Apple orqali kirib bo‘lmadi. Qayta urinib ko‘ring yoki SMS-kod bilan kiring.',
+      AppLang.ru:
+          'Не удалось войти через Apple. Попробуйте ещё раз или войдите по SMS-коду.',
+      AppLang.en: 'Couldn’t sign in with Apple. Try again or use an SMS code.',
+    },
     'auth.google_failed': {
       AppLang.uz:
           'Google orqali kirib bo‘lmadi. Qayta urinib ko‘ring yoki SMS-kod bilan kiring.',

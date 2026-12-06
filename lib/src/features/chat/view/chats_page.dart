@@ -14,6 +14,7 @@ import '../../../common/widgets/app_pressable.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/utils/time_ago.dart';
 import '../../auth/auth_controller.dart';
+import '../../notifications/push_notifications_controller.dart';
 import '../chat_model.dart';
 import '../chat_repository.dart';
 import '../chat_socket.dart';
@@ -45,6 +46,14 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref
+            .read(pushNotificationsControllerProvider)
+            .requestPermissionIfNeeded(),
+      );
+    });
     _socketSub = ref.read(chatSocketProvider)?.events.listen((_) {
       if (mounted) unawaited(_load(refresh: true));
     });

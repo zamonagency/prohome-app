@@ -9,6 +9,7 @@ import '../../app/settings_controller.dart';
 import '../../common/models/user.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/utils/error_reporter.dart';
 import '../favorites/favorites_controller.dart';
 import '../home/recently_viewed_controller.dart';
 import '../masters/master_repository.dart';
@@ -70,7 +71,9 @@ class AuthController extends StateNotifier<AuthState> {
             Map<String, dynamic>.from(jsonDecode(cachedRaw) as Map),
           ),
         );
-      } catch (_) {}
+      } catch (e, st) {
+        reportError(e, st, 'auth.restoreCachedUser');
+      }
     }
 
     for (var attempt = 0; attempt < 4; attempt++) {
@@ -155,6 +158,13 @@ class AuthController extends StateNotifier<AuthState> {
       credential,
       accountPassword: accountPassword,
     );
+    await _applyAuth(r);
+    return isNew;
+  }
+
+  /// Returns `true` when Apple created a brand-new account.
+  Future<bool> loginWithApple(Map<String, dynamic> credential) async {
+    final (r, isNew) = await _repo.loginApple(credential);
     await _applyAuth(r);
     return isNew;
   }
@@ -260,7 +270,9 @@ class AuthController extends StateNotifier<AuthState> {
       final fresh = await _repo.me();
       await _cacheUser(fresh);
       state = state.copyWith(user: fresh);
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'auth.refreshMe');
+    }
   }
 
   Future<void> updateProfile(Map<String, dynamic> patch) async {

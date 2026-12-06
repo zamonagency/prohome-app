@@ -17,6 +17,7 @@ import '../../../core/utils/time_ago.dart';
 import '../../../l10n/strings.dart';
 import '../../auth/auth_controller.dart';
 import '../notifications_repository.dart';
+import '../push_notifications_controller.dart';
 
 final _notificationsProvider = FutureProvider.autoDispose((ref) async {
   if (!ref.watch(isAuthenticatedProvider)) return <AppNotification>[];
@@ -85,6 +86,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref
+            .read(pushNotificationsControllerProvider)
+            .requestPermissionIfNeeded(),
+      );
+    });
     _scroll.addListener(_onScroll);
     _load(refresh: true);
   }

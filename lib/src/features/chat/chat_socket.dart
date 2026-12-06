@@ -30,13 +30,26 @@ class ChatSocket {
   final _events = StreamController<ChatSocketEvent>.broadcast();
   final connected = ValueNotifier<bool>(false);
   io.Socket? _socket;
+  Timer? _retry;
+  int _attempts = 0;
+  bool _disposed = false;
+  static const _maxAttempts = 6;
 
   Stream<ChatSocketEvent> get events => _events.stream;
 
   Future<void> connect() async {
-    if (_socket != null) return;
+    if (_socket != null || _disposed) return;
     final token = await _tokens.readAccess();
-    if (token == null || token.isEmpty) return;
+    if (_socket != null || _disposed) return;
+    if (token == null || token.isEmpty) {
+      // Login endigina tugagan bo'lsa token hali yozilmagan bo'lishi mumkin —
+      // bir martalik urinish bilan to'xtab qolmasdan, oraliq bilan qayta uramiz.
+      if (_attempts++ < _maxAttempts) {
+        _retry?.cancel();
+        _retry = Timer(Duration(seconds: 2 * _attempts), connect);
+      }
+      return;
+    }
     final socket = io.io(
       '${Env.apiBaseUrl}/chat',
       io.OptionBuilder()
@@ -85,6 +98,8 @@ class ChatSocket {
   static int? _asInt(Object? v) => v is int ? v : int.tryParse('${v ?? ''}');
 
   void dispose() {
+    _disposed = true;
+    _retry?.cancel();
     _socket
       ?..clearListeners()
       ..dispose();

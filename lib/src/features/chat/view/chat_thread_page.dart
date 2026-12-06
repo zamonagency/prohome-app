@@ -17,9 +17,11 @@ import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/protected_network_image.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/error_reporter.dart';
 import '../../../core/utils/formatters.dart';
 import '../../account/account_pages.dart';
 import '../../auth/auth_controller.dart';
+import '../../notifications/push_notifications_controller.dart';
 import '../chat_model.dart';
 import '../chat_repository.dart';
 import '../chat_socket.dart';
@@ -34,7 +36,9 @@ final _chatMetaProvider = FutureProvider.autoDispose.family<Chat?, int>((
     for (final c in page.items) {
       if (c.id == id) return c;
     }
-  } catch (_) {}
+  } catch (e, st) {
+    reportError(e, st, 'chat.findChat');
+  }
   return null;
 });
 
@@ -97,7 +101,9 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
             }
             return;
           }
-        } catch (_) {}
+        } catch (e, st) {
+          reportError(e, st, 'chat.socketMessage');
+        }
       }
       unawaited(_pollSilent());
     });
@@ -118,6 +124,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     _scroll.removeListener(_onScroll);
     WidgetsBinding.instance.removeObserver(this);
     _pollTimer?.cancel();
+    _pollTimer = null;
     unawaited(_socketSub?.cancel());
     _socket?.connected.removeListener(_startPolling);
     _input.dispose();
@@ -132,16 +139,26 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       _pollSilent();
     } else if (state == AppLifecycleState.paused) {
       _pollTimer?.cancel();
+      _pollTimer = null;
     }
   }
+
+  /// Ketma-ket "bo'sh" (yangi xabarsiz) so'rovlar soni. Socket ulanmagan
+  /// paytda polling 4 soniyadan boshlanadi va suhbat jim bo'lsa 15 soniyagacha
+  /// sekinlashadi — backend'da `afterId` yo'q, har so'rov butun sahifani oladi.
+  int _idlePolls = 0;
 
   void _startPolling() {
     _pollTimer?.cancel();
     final live = _socket?.connected.value ?? false;
-    _pollTimer = Timer.periodic(
-      Duration(seconds: live ? 20 : 4),
-      (_) => _pollSilent(),
-    );
+    final secs = live ? 20 : (4 + _idlePolls * 2).clamp(4, 15);
+    late final Timer timer;
+    timer = Timer(Duration(seconds: secs), () async {
+      await _pollSilent();
+      // Sahifa yopilgan yoki ilova fonga o'tgan bo'lsa qayta rejalashtirilmaydi.
+      if (mounted && identical(_pollTimer, timer)) _startPolling();
+    });
+    _pollTimer = timer;
   }
 
   Future<void> _loadOlder() async {
@@ -205,11 +222,13 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
       final brandNew = fetched.where((m) => !currentIds.contains(m.id)).toList()
         ..sort((a, b) => a.id.compareTo(b.id));
 
+      if (brandNew.isEmpty) _idlePolls++;
       if (brandNew.isNotEmpty) {
         final wasAtBottom =
             !_scroll.hasClients ||
             (_scroll.position.maxScrollExtent - _scroll.position.pixels) < 80;
 
+        _idlePolls = 0;
         setState(() {
           _messages.addAll(brandNew);
         });
@@ -272,6 +291,7 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     _input.clear();
+    _idlePolls = 0;
     try {
       final msg = await ref
           .read(chatRepositoryProvider)
@@ -281,6 +301,12 @@ class _ChatThreadPageState extends ConsumerState<ChatThreadPage>
         if (!_messages.any((m) => m.id == msg.id)) _messages.add(msg);
       });
       _jumpToEnd();
+      // Birinchi xabardan keyin javobni o'tkazib yubormaslik uchun.
+      unawaited(
+        ref
+            .read(pushNotificationsControllerProvider)
+            .requestPermissionIfNeeded(),
+      );
     } on ApiException catch (e) {
       if (mounted) {
         unawaited(showAppErrorDialog(context, e.message));

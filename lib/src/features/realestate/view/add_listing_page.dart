@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +19,7 @@ import '../../../common/widgets/location_picker.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
 import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/utils/error_reporter.dart';
 import '../../../core/utils/geocode.dart';
 import '../../../core/utils/thousands_formatter.dart';
 import '../../../l10n/strings.dart';
@@ -222,7 +222,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
           });
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'addListing.restoreDraft');
+    }
     final myPhone = ref.read(currentUserProvider)?.phone ?? '';
     if (mounted && _phone.text.trim().isEmpty && myPhone.isNotEmpty) {
       setState(() => _phone.text = myPhone);
@@ -326,7 +328,9 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
       if (_cloudDraftId != null) {
         await ref.read(draftsRepositoryProvider).deleteDraft(_cloudDraftId!);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'addListing.clearDraft');
+    }
   }
 
   @override

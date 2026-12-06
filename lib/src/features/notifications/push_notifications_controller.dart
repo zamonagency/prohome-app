@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/router.dart';
+import '../../core/utils/error_reporter.dart';
 import '../auth/auth_controller.dart';
 import 'notifications_repository.dart';
 
@@ -40,7 +41,9 @@ class PushNotificationsController {
     if (fid == null || !_ref.read(isAuthenticatedProvider)) return;
     try {
       await _repo.registerInstallation(fid, _platform);
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'push.registerInstallation');
+    }
   }
 
   NotificationsRepository get _repo =>
@@ -73,7 +76,9 @@ class PushNotificationsController {
           if (raw == null || raw.isEmpty) return;
           try {
             _handlePayload(Map<String, dynamic>.from(jsonDecode(raw) as Map));
-          } catch (_) {}
+          } catch (e, st) {
+            reportError(e, st, 'push.notificationTap');
+          }
         },
       );
 
@@ -170,24 +175,45 @@ class PushNotificationsController {
     }
   }
 
+  /// Bildirishnoma ruxsatini login paytida emas, foydalanuvchi uning
+  /// foydasini ko'radigan joyda so'raydi: chatlar yoki bildirishnomalar
+  /// sahifasi ochilganda va birinchi xabar yuborilganda. Bir marta
+  /// so'raladi — javob berilgach tizim qayta so'ramaydi.
+  Future<void> requestPermissionIfNeeded() async {
+    if (!_ref.read(isAuthenticatedProvider) || Firebase.apps.isEmpty) return;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      final current = await messaging.getNotificationSettings();
+      if (current.authorizationStatus != AuthorizationStatus.notDetermined) {
+        return;
+      }
+      final res = await messaging.requestPermission();
+      if (res.authorizationStatus == AuthorizationStatus.authorized ||
+          res.authorizationStatus == AuthorizationStatus.provisional) {
+        await registerToken();
+      }
+    } catch (e, st) {
+      reportError(e, st, 'push.requestPermission');
+    }
+  }
+
   Future<void> registerToken() async {
     try {
-      final settings = await FirebaseMessaging.instance
-          .getNotificationSettings();
-      if (settings.authorizationStatus == AuthorizationStatus.notDetermined) {
-        await FirebaseMessaging.instance.requestPermission();
-      }
       // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
       if (kDebugMode) debugPrint('FCM TOKEN: $token');
       await _repo.registerDeviceToken(token, _platform);
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'push.registerToken');
+    }
     // New FID flow: onRegistered delivers the FID → /notifications/installations.
     try {
       if (_fid != null) unawaited(_sendFid());
       await FirebaseMessaging.instance.register();
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'push.registerFid');
+    }
   }
 
   Future<void> unregisterToken() async {
@@ -196,7 +222,9 @@ class PushNotificationsController {
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
       await _repo.deleteDeviceToken(token);
-    } catch (_) {}
+    } catch (e, st) {
+      reportError(e, st, 'push.unregisterToken');
+    }
   }
 }
 

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/settings_controller.dart';
 import '../../core/providers.dart';
+import '../../core/utils/error_reporter.dart';
 
 enum FavKind { estate, master, job }
 
@@ -114,7 +115,9 @@ class FavoritesController extends StateNotifier<Set<String>> {
       if (id == null) continue;
       try {
         await api.post('/real-estates/$id/favorite');
-      } catch (_) {}
+      } catch (e, st) {
+        reportError(e, st, 'favorites.syncGuest');
+      }
     }
   }
 

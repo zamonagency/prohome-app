@@ -99,6 +99,14 @@ class AuthRepository {
     return (_authResult(m), m['isNewAccount'] == true);
   }
 
+  /// `POST /auth/apple` — Sign in with Apple. Javob `/auth/google` bilan bir
+  /// xil shaklda kutiladi: tokenlar + `isNewAccount`.
+  Future<(AuthResult, bool)> loginApple(Map<String, dynamic> body) async {
+    final res = await _api.post('/auth/apple', auth: false, body: body);
+    final m = expectMap(res);
+    return (_authResult(m), m['isNewAccount'] == true);
+  }
+
   /// Parol o'rnatish yoki o'zgartirish (SMS/Telegram/Google — hamma uchun).
   /// Paroli bor foydalanuvchi [current] ni yuboradi.
   Future<void> setupPassword(

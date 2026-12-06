@@ -5,10 +5,23 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    // Firebase (push notification/FCM).
-    id("com.google.gms.google-services")
-    // Crashlytics (xato hisobotlari, native crash symbol yuklash).
-    id("com.google.firebase.crashlytics")
+}
+
+// Firebase (FCM push, Crashlytics). google-services.json maxfiy va
+// .gitignore'da — fayl bo'lmasa debug build to'xtamaydi (ilova Firebase'siz
+// ishga tushadi, main.dart buni ko'taradi), lekin release build xato beradi.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+} else {
+    logger.warn("OGOHLANTIRISH: android/app/google-services.json yo'q — Firebase o'chiq.")
+    gradle.taskGraph.whenReady {
+        if (allTasks.any { it.name.contains("Release") }) {
+            throw GradleException(
+                "android/app/google-services.json yo'q — release build Firebase'siz bo'lardi.",
+            )
+        }
+    }
 }
 
 // Keystore faylini yuklash

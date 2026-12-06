@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F1A5E0C12F00AA0100C0FFEE /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F1A5E0C22F00AA0100C0FFEE /* GoogleService-Info.plist */; };
 		F1A5E0D12F00AA0100C0FFEE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F1A5E0D22F00AA0100C0FFEE /* PrivacyInfo.xcprivacy */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
@@ -162,8 +161,10 @@
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
+				F1A5E0D42F00AA0100C0FFEE /* Copy GoogleService-Info.plist */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				F1A5E0D32F00AA0100C0FFEE /* Upload Crashlytics dSYM */,
 			);
 			buildRules = (
 			);
@@ -235,7 +236,6 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
-				F1A5E0C12F00AA0100C0FFEE /* GoogleService-Info.plist in Resources */,
 				F1A5E0D12F00AA0100C0FFEE /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -273,6 +273,40 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		F1A5E0D32F00AA0100C0FFEE /* Upload Crashlytics dSYM */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Upload Crashlytics dSYM";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Crashlytics: release/profile build'larda dSYM'ni Firebase'ga yuklaydi,\n# shunda iOS crash'lari fayl/qator bilan ko'rinadi. Debug'da o'tkazib yuboriladi.\nif [ \"$CONFIGURATION\" = \"Debug\" ]; then exit 0; fi\nif [ ! -f \"${PROJECT_DIR}/Runner/GoogleService-Info.plist\" ]; then\n  echo \"warning: GoogleService-Info.plist yo'q - dSYM yuklanmadi\"; exit 0\nfi\nRUN=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n[ -x \"$RUN\" ] || RUN=\"${PODS_ROOT}/FirebaseCrashlytics/run\"\nif [ ! -x \"$RUN\" ]; then\n  echo \"warning: Crashlytics run skripti topilmadi - dSYM yuklanmadi\"; exit 0\nfi\n\"$RUN\"\n";
+		};
+		F1A5E0D42F00AA0100C0FFEE /* Copy GoogleService-Info.plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy GoogleService-Info.plist";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# GoogleService-Info.plist maxfiy va .gitignore'da. Fayl bo'lsa ilovaga\n# qo'shiladi; bo'lmasa build to'xtamaydi - ilova Firebase'siz ishga tushadi\n# (main.dart buni ko'taradi). Release'da fayl majburiy.\nSRC=\"${PROJECT_DIR}/Runner/GoogleService-Info.plist\"\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ -f \"$SRC\" ]; then\n  cp \"$SRC\" \"$DST\"\n  chmod 644 \"$DST\"\nelif [ \"$CONFIGURATION\" = \"Release\" ]; then\n  echo \"error: ios/Runner/GoogleService-Info.plist yo'q - release build Firebase'siz bo'lardi\"; exit 1\nelse\n  rm -f \"$DST\"\n  echo \"warning: ios/Runner/GoogleService-Info.plist yo'q - Firebase (push, Crashlytics, Remote Config) o'chiq\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
@@ -12,6 +13,7 @@ import '../../../common/widgets/common.dart';
 import '../../../core/config/env.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/actions.dart';
+import '../apple_auth.dart';
 import '../auth_controller.dart';
 import '../auth_repository.dart';
 import '../google_auth.dart';
@@ -183,6 +185,46 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
     } catch (_) {
       if (mounted) {
         unawaited(showAppErrorDialog(context, s('auth.google_failed')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _appleLogin() async {
+    final s = ref.read(stringsProvider);
+    unawaited(HapticFeedback.lightImpact());
+    final AppleCredential credential;
+    try {
+      credential = await ref.read(appleAuthServiceProvider).signIn();
+    } on AppleSignInCancelled {
+      return;
+    } catch (_) {
+      if (mounted) {
+        unawaited(showAppErrorDialog(context, s('auth.apple_failed')));
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      final isNew = await ref
+          .read(authControllerProvider.notifier)
+          .loginWithApple(credential.toJson());
+      if (!mounted) return;
+      final router = GoRouter.of(context);
+      context.pop(true);
+      if (isNew) unawaited(router.push(Routes.editProfile));
+    } on PendingDeletionException {
+      if (mounted) {
+        final ok = await handlePendingDeletion(context, ref);
+        if (ok && mounted) context.pop(true);
+      }
+    } on ApiException catch (e) {
+      if (mounted) unawaited(showAppErrorDialog(context, e.message));
+    } catch (_) {
+      if (mounted) {
+        unawaited(showAppErrorDialog(context, s('auth.apple_failed')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -691,6 +733,27 @@ class _LoginPageState extends ConsumerState<LoginPage> with FieldErrors {
                       ),
                     ),
                   ),
+                  // Apple qoidasi (4.8): Google bilan birga Apple ham, kamida
+                  // shunday ko'rinarli bo'lishi kerak — shuning uchun tepada.
+                  if (ref.watch(appleLoginEnabledProvider).value ?? false) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 52,
+                      child: SignInWithAppleButton(
+                        text: s('auth.apple'),
+                        height: 52,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(14),
+                        ),
+                        style: isDark
+                            ? SignInWithAppleButtonStyle.white
+                            : SignInWithAppleButtonStyle.black,
+                        onPressed: () {
+                          if (!_busy) unawaited(_appleLogin());
+                        },
+                      ),
+                    ),
+                  ],
                   if (ref.watch(googleLoginEnabledProvider).value ?? false) ...[
                     const SizedBox(height: 10),
                     // Google brendlash: oq fon, ingichka chegara — boshqa
