@@ -43,6 +43,18 @@ class Env {
         '374344345181-n7khqivui2ev8s64scc80f1asrjhgdf8.apps.googleusercontent.com',
   );
 
+  /// iOS OAuth client (`CLIENT_ID` in GoogleService-Info.plist). Empty →
+  /// Google login is hidden on iOS: without it (and the matching
+  /// REVERSED_CLIENT_ID URL scheme in Info.plist) GoogleSignIn crashes.
+  static const String googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
+
+  /// Numeric App Store id (`apps.apple.com/app/id<ID>`). Empty → iOS has no
+  /// store page to open (rate / update links are hidden instead of sending
+  /// iPhone users to Google Play).
+  static const String appStoreId = String.fromEnvironment('APP_STORE_ID');
+
   static const int playIntegrityCloudProjectNumber = int.fromEnvironment(
     'PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER',
     defaultValue: 759817709897,

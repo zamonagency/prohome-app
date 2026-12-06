@@ -6,12 +6,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../app/router.dart';
 import '../../../app/settings_controller.dart';
 import '../../../app/theme.dart';
 import '../../../common/widgets/common.dart';
 import '../../../common/widgets/photo_source_sheet.dart';
+import '../../../common/widgets/state_views.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/formatters.dart';
@@ -19,17 +22,44 @@ import '../../auth/auth_controller.dart';
 import '../support_model.dart';
 import '../support_repository.dart';
 
-class SupportPage extends ConsumerStatefulWidget {
+class SupportPage extends ConsumerWidget {
   const SupportPage({super.key, this.initialText});
 
   /// Masalan e'londan "Shikoyat qilish" bosilganda tayyor matn.
   final String? initialText;
 
   @override
-  ConsumerState<SupportPage> createState() => _SupportPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Mehmonga server xabari ("Authorization header missing") o'rniga
+    // tushunarli "tizimga kiring" ekrani.
+    if (!ref.watch(isAuthenticatedProvider)) {
+      final s = ref.watch(stringsProvider);
+      return Scaffold(
+        appBar: AppBar(title: Text(s('support.title'))),
+        body: EmptyView(
+          icon: CupertinoIcons.lock_shield_fill,
+          imagePath: CupertinoIcons.lock_shield_fill,
+          message: s('auth.gate_support'),
+          action: EmptyAction(
+            label: s('auth.login'),
+            onTap: () => context.push(Routes.login),
+          ),
+        ),
+      );
+    }
+    return _SupportChat(initialText: initialText);
+  }
 }
 
-class _SupportPageState extends ConsumerState<SupportPage>
+class _SupportChat extends ConsumerStatefulWidget {
+  const _SupportChat({this.initialText});
+  final String? initialText;
+
+  @override
+  ConsumerState<_SupportChat> createState() => _SupportPageState();
+}
+
+class _SupportPageState extends ConsumerState<_SupportChat>
     with WidgetsBindingObserver {
   late final _input = TextEditingController(text: widget.initialText ?? '');
   final _scroll = ScrollController();

@@ -60,7 +60,13 @@ class PushNotificationsController {
       await _local.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@drawable/ic_notification'),
-          iOS: DarwinInitializationSettings(),
+          // Ruxsat bu yerda emas, login'dan keyin registerToken() da
+          // so'raladi — aks holda iOS ilova ochilishi bilanoq so'raydi.
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
         ),
         onDidReceiveNotificationResponse: (resp) {
           final raw = resp.payload;

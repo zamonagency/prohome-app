@@ -276,25 +276,32 @@ class MasterGridCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 4,
-                      runSpacing: 4,
+                    // Bitta qator: Wrap ikki qatorga o'tib, "Jamoa" + tajriba
+                    // bo'lgan kartada pastki statistikani toshirib yuborardi
+                    // (overflow). Sig'masa, belgilar matni qisqaradi.
+                    Row(
                       children: [
-                        Pill(
-                          label: master.isFree
-                              ? s('master.free_now')
-                              : s('master.busy'),
-                          color: master.isFree
-                              ? AppColors.success
-                              : context.muted,
-                          dense: true,
-                        ),
-                        if (master.workType.isTeam)
-                          Pill(
-                            label: s('master.team'),
-                            icon: CupertinoIcons.person_2_fill,
+                        Flexible(
+                          child: Pill(
+                            label: master.isFree
+                                ? s('master.free_now')
+                                : s('master.busy'),
+                            color: master.isFree
+                                ? AppColors.success
+                                : context.muted,
                             dense: true,
                           ),
+                        ),
+                        if (master.workType.isTeam) ...[
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Pill(
+                              label: s('master.team'),
+                              icon: CupertinoIcons.person_2_fill,
+                              dense: true,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     if ((master.salary ?? 0) > 0 || master.experience > 0) ...[

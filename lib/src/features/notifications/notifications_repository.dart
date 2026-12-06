@@ -6,6 +6,7 @@ import '../../common/models/paginated.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/formatters.dart';
+import '../auth/auth_controller.dart';
 
 class AppNotification {
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
@@ -111,6 +112,8 @@ final notificationsRepositoryProvider = Provider<NotificationsRepository>(
 );
 
 final unreadCountProvider = FutureProvider<int>((ref) async {
+  // Mehmon uchun so'rov yuborilmaydi — server baribir 401 qaytaradi.
+  if (!ref.watch(isAuthenticatedProvider)) return 0;
   final auth = ref.watch(apiClientProvider);
   try {
     return await NotificationsRepository(auth).unreadCount();

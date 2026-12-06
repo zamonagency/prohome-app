@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,17 @@ import '../../wallet/wallet_repository.dart';
 import '../../wallet/widgets/wallet_widgets.dart';
 
 const _feedbackGroupUrl = 'https://t.me/prohome_group';
+
+/// iOS'da Play Store havolasi ochilmasligi uchun platformaga mos do'kon
+/// sahifasi; App Store id berilmagan bo'lsa `null` (tugma yashiriladi).
+String? get _rateUrl {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    return Env.appStoreId.isEmpty
+        ? null
+        : 'https://apps.apple.com/app/id${Env.appStoreId}?action=write-review';
+  }
+  return 'https://play.google.com/store/apps/details?id=uz.prohome.b2c';
+}
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -351,16 +363,14 @@ class ProfilePage extends ConsumerWidget {
                           ),
                         ),
                         actions: [
-                          CupertinoDialogAction(
-                            onPressed: () {
-                              Navigator.pop(c);
-                              openUrlExternal(
-                                context,
-                                'https://play.google.com/store/apps/details?id=uz.prohome.b2c',
-                              );
-                            },
-                            child: Text(s('profile.rate_app')),
-                          ),
+                          if (_rateUrl != null)
+                            CupertinoDialogAction(
+                              onPressed: () {
+                                Navigator.pop(c);
+                                openUrlExternal(context, _rateUrl!);
+                              },
+                              child: Text(s('profile.rate_app')),
+                            ),
                           CupertinoDialogAction(
                             onPressed: () {
                               Navigator.pop(c);

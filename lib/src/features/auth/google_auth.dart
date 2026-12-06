@@ -7,6 +7,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/config/env.dart';
 
+bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
 /// Thrown when the user closes the Google account picker.
 class GoogleSignInCancelled implements Exception {}
 
@@ -16,6 +18,7 @@ class GoogleAuthService {
   Future<void>? _init;
 
   Future<void> _ensureInit() => _init ??= GoogleSignIn.instance.initialize(
+    clientId: _isIOS ? Env.googleIosClientId : null,
     serverClientId: Env.googleServerClientId,
   );
 
@@ -54,6 +57,8 @@ final googleAuthServiceProvider = Provider<GoogleAuthService>(
 /// tarmoq sekin yoki Remote Config yuklanmagan bo'lsa ham ko'rinadi.
 final googleLoginEnabledProvider = FutureProvider<bool>((ref) async {
   if (kIsWeb) return false;
+  // iOS: client id / URL scheme sozlanmagan bo'lsa GoogleSignIn crash beradi.
+  if (_isIOS && Env.googleIosClientId.isEmpty) return false;
   if (!GoogleSignIn.instance.supportsAuthenticate()) return false;
   final rc = FirebaseRemoteConfig.instance;
   try {

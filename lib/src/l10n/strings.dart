@@ -2045,6 +2045,14 @@ class AppStrings {
       AppLang.en:
           'Sign in to post a job.\nThen: masters contact you directly and you control the job status.',
     },
+    'auth.gate_support': {
+      AppLang.uz:
+          'Yordam xizmatiga yozish uchun tizimga kiring.\nKirgach: savolingizga administratorlar shu yerda javob beradi.',
+      AppLang.ru:
+          'Войдите, чтобы написать в поддержку.\nПосле входа администраторы ответят вам здесь.',
+      AppLang.en:
+          'Sign in to message support.\nThen: our team will reply to you right here.',
+    },
     'add_listing.point_marked': {
       AppLang.uz: 'Xaritada belgilandi ✓',
       AppLang.ru: 'Отмечено на карте ✓',

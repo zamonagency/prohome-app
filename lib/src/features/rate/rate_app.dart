@@ -13,9 +13,12 @@ class RateAppController {
   static const _afterTime = Duration(minutes: 2);
   static const _afterScreens = 6;
   static const _snooze = Duration(days: 3);
+  // Yangi foydalanuvchidan birinchi kunlardayoq baho so'ralmaydi.
+  static const _minAge = Duration(days: 3);
 
   static const _kDone = 'ph_rate_done';
   static const _kNextAt = 'ph_rate_next_at';
+  static const _kFirstSeen = 'ph_rate_first_seen';
 
   bool _started = false;
   bool _shown = false;
@@ -28,8 +31,15 @@ class RateAppController {
     _started = true;
     final prefs = _ref.read(sharedPrefsProvider);
     if (prefs.getBool(_kDone) ?? false) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final firstSeen = prefs.getInt(_kFirstSeen);
+    if (firstSeen == null) {
+      prefs.setInt(_kFirstSeen, now);
+      return;
+    }
+    if (now - firstSeen < _minAge.inMilliseconds) return;
     final nextAt = prefs.getInt(_kNextAt) ?? 0;
-    if (DateTime.now().millisecondsSinceEpoch < nextAt) return;
+    if (now < nextAt) return;
 
     _timer = Timer(_afterTime, _maybeShow);
     _ref.read(routerProvider).routerDelegate.addListener(_onNavigate);

@@ -162,6 +162,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootKey,
     initialLocation: Routes.home,
     redirect: (context, state) => webLinkToAppPath(state.uri),
+    // Noma'lum havola (masalan prohome.uz/... dan kelgan eski link) —
+    // go_router'ning xom "GoException" ekrani o'rniga.
+    errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
       ShellRoute(
         navigatorKey: _shellKey,

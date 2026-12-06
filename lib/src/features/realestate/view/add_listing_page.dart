@@ -174,7 +174,7 @@ class _AddListingPageState extends ConsumerState<AddListingPage>
               prefs.getString('${_draftPrefix}buildingCondition') ??
               'SECONDARY';
         });
-      } else {
+      } else if (ref.read(isAuthenticatedProvider)) {
         final drafts = await ref.read(draftsRepositoryProvider).list();
         final reDraft = drafts
             .where((d) => d.type == 'real-estate')

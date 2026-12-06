@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/settings_controller.dart';
 import '../../app/theme.dart';
+import '../../core/config/env.dart';
 import '../app_icon/app_icon.dart';
 
 enum UpdateKind { none, optional, required }
@@ -29,6 +30,20 @@ class UpdateState {
 }
 
 const _playUrl = 'https://play.google.com/store/apps/details?id=uz.prohome.b2c';
+
+bool get _isIOS => !kIsWeb && Platform.isIOS;
+
+/// iOS'da Android kalitlari (`min_version`, `update_url`) ishlatilmaydi —
+/// aks holda Android versiyasi oshganda iPhone foydalanuvchisi Play Store
+/// havolali yopib bo'lmaydigan oynada qolib ketadi. iOS uchun alohida
+/// `*_ios` kalitlari o'qiladi.
+String _key(String base) => _isIOS ? '${base}_ios' : base;
+
+String get _defaultStoreUrl => _isIOS
+    ? (Env.appStoreId.isEmpty
+          ? ''
+          : 'https://apps.apple.com/app/id${Env.appStoreId}')
+    : _playUrl;
 
 class AppUpdateController extends Notifier<UpdateState> {
   StreamSubscription<RemoteConfigUpdate>? _sub;
@@ -55,6 +70,9 @@ class AppUpdateController extends Notifier<UpdateState> {
         'min_version': '0.0.0',
         'latest_version': '0.0.0',
         'update_url': _playUrl,
+        'min_version_ios': '0.0.0',
+        'latest_version_ios': '0.0.0',
+        'update_url_ios': '',
         'google_login_enabled': true,
         'app_icon': 'default',
         'juma_icon': true,
@@ -99,15 +117,19 @@ class AppUpdateController extends Notifier<UpdateState> {
       juma: rc.getBool('juma_icon'),
     );
     final current = (await PackageInfo.fromPlatform()).version;
-    final url = rc.getString('update_url').trim();
-    final kind = _compare(current, rc.getString('min_version')) < 0
+    final rawUrl = rc.getString(_key('update_url')).trim();
+    final url = rawUrl.isEmpty ? _defaultStoreUrl : rawUrl;
+    // Ochadigan do'kon havolasi bo'lmasa, oyna ko'rsatilmaydi.
+    final kind = url.isEmpty
+        ? UpdateKind.none
+        : _compare(current, rc.getString(_key('min_version'))) < 0
         ? UpdateKind.required
-        : _compare(current, rc.getString('latest_version')) < 0
+        : _compare(current, rc.getString(_key('latest_version'))) < 0
         ? UpdateKind.optional
         : UpdateKind.none;
     state = UpdateState(
       kind: kind,
-      url: url.isEmpty ? _playUrl : url,
+      url: url,
       flexibleReady: state.flexibleReady,
     );
   }
