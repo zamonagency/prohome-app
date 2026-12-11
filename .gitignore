@@ -1,0 +1,69 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Visual Studio Code related
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-plugin-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+pubspec.lock
+
+# Release symbols & builds
+v1.0.0/
+*.symbols
+coverage/
+
+# Asset manba arxivlari (allaqachon assets/images/ ichiga chiqarilgan,
+# o'zi ishlatilmaydi, faqat repo hajmini oshiradi).
+assets.zip
+assets/*.zip
+
+# Android studio
+android/.gradle
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/app.framework
+play-service-account.json
+
+# Firebase config — mahalliyda saqlanadi, CI'da secret sifatida inject
+# qilinadi (API kalit git tarixiga tushgan edi — docs/AUDIT.md P1 #1).
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart

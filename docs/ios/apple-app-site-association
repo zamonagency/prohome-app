@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.uz.prohome.prohomeB2c"],
+        "components": [
+          { "/": "/*" }
+        ]
+      }
+    ]
+  }
+}

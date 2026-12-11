@@ -1,0 +1,177 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- Atrofdagi e'lonlarni ko'rsatish uchun (bosh sahifa, "yaqin atrofda"). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- E'longa rasm biriktirishda kamera bilan olish uchun. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Push (FCM) bildirishnomasini ko'rsatish uchun — Android 13+ da
+         bu ruxsat so'ralmasa, bildirishnoma umuman ko'rinmaydi. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- FCM'ning fon rejimida ishlashi uchun tavsiya etiladigan ruxsat. -->
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+
+    <!-- Portrait majburiy emas: planshet, desktop va XR qurilmalarda ham o'rnatilsin.
+         Ilova baribir portretga qulflangan (MainActivity screenOrientation). -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false"/>
+
+    <application
+        android:label="ProHome"
+        android:usesCleartextTraffic="false"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- App Links: https://prohome.uz/... ulashilganda, agar bu ilova
+                 o'rnatilgan bo'lsa, brauzer o'rniga to'g'ridan-to'g'ri shu
+                 ilova ochiladi. Bu qism faqat android:autoVerify uchun kerak —
+                 amalda ishlashi uchun serverda
+                 https://prohome.uz/.well-known/assetlinks.json fayli ham
+                 joylashtirilishi (hostlanishi) kerak, aks holda tizim
+                 havolani baribir brauzerda ochadi (xavfsiz fallback). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="prohome.uz"/>
+                <data android:host="www.prohome.uz"/>
+                <!-- Faqat ilova ko'rsata oladigan sahifalar; qolganlari
+                     (admin, privacy va h.k.) saytda ochilaveradi. -->
+                <data android:pathPrefix="/real-estates/"/>
+                <data android:pathPrefix="/masters/"/>
+                <data android:pathPrefix="/jobs/"/>
+                <data android:pathPrefix="/rooms/"/>
+                <data android:pathPrefix="/companies/"/>
+                <data android:pathPrefix="/blog/"/>
+                <data android:path="/register"/>
+            </intent-filter>
+        </activity>
+        <!-- Bosh ekrandagi ikonka variantlari. Faqat bittasi yoqiq bo'ladi;
+             juma kunlari `juma`, aks holda Remote Config `app_icon` (default | green | dark | newyear),
+             1-dekabr – 15-yanvar oralig'ida `newyear`.
+             Hozir o'rnatilganda `newyear` yoqiq (mavsumdan keyin default'ga qaytadi) orqali
+             AppIconChannel almashtiradi. Yangi variant qo'shilsa —
+             AppIconChannel.ALIASES ga ham qo'shing. -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherGreen"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_green"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherDark"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_dark"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherJuma"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_juma"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherNewYear"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_newyear"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+        <!-- FCM: ilova yopiq/fon holatida kelgan push shu ikonka/kanal bilan
+             ko'rsatiladi (kanalning o'zi kodda, ilk ishga tushishda yaratiladi). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_color" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="prohome_default_channel" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="http"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND"/>
+            <data android:mimeType="*/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="geo"/>
+        </intent>
+    </queries>
+</manifest>
